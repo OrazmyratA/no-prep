@@ -85,6 +85,33 @@ describe('ImportExport', () => {
     expect(exported.items.map((item: any) => item.imageText)).toEqual(['a big farm animal', undefined]);
   });
 
+  describe('.noprep topic files', () => {
+    const topicFile = JSON.stringify({
+      version: '1.0',
+      exportDate: new Date().toISOString(),
+      topics: [{ name: 'Weather', createdAt: '2026-11-01', updatedAt: '2026-11-01', items: [{ text: 'sunny', order: 0 }] }]
+    });
+
+    it('saves a topic as "<name>.noprep", so double-clicking it opens No-Prep', async () => {
+      const saved: string[] = [];
+      const exporter = new ImportExportService({} as any, { saveJson: async (_: unknown, name: string) => { saved.push(name); } } as any);
+      const id = await db.topics.add({ name: 'Unit 3: Food?', createdAt: new Date(), updatedAt: new Date() });
+      await exporter.exportTopic(id);
+      await db.topics.delete(id);
+      expect(saved).toEqual(['Unit 3 Food.noprep']);
+    });
+
+    it('reads an opened file, also one saved again by Notepad (byte-order mark)', async () => {
+      expect((await service.readImportText(topicFile))?.topics[0].name).toBe('Weather');
+      expect((await service.readImportText('﻿' + topicFile))?.topics[0].name).toBe('Weather');
+    });
+
+    it('says no to a file that is not a topic', async () => {
+      expect(await service.readImportText('PK\u0003\u0004 a zip')).toBeNull();
+      expect(await service.readImportText('{"hello": "world"}')).toBeNull();
+    });
+  });
+
   it('rejects remote media URLs in topic imports', () => {
     const data = {
       version: '1.0',

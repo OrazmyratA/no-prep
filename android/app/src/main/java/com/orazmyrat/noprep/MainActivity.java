@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(NativeAudioRecorderPlugin.class);
         registerPlugin(NativeBookStoragePlugin.class);
         registerPlugin(AppUpdaterPlugin.class);
+        registerPlugin(OpenedFilePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

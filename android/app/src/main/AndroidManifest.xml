@@ -26,6 +26,39 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Topic files (.noprep): "Open with No-Prep" from Files, WhatsApp, Telegram...
+                 Chat apps and file managers send an unknown file type as octet-stream, so that is
+                 accepted too; the app checks it is a topic and says so when it is not. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/x-noprep" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-noprep" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <!-- A file manager that gives the real path: by its extension. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.noprep" />
+                <data android:pathPattern=".*\\..*\\.noprep" />
+                <data android:pathPattern=".*\\..*\\..*\\.noprep" />
+            </intent-filter>
+
         </activity>
 
         <provider

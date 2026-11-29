@@ -1,9 +1,9 @@
 // Why text-to-speech failed, shared by the desktop (electron/main/speech-service.js sends these
 // codes) and the web bridge, so the teacher gets a reason they can act on instead of silence.
 export type SpeechProvider = 'edge' | 'openai' | 'gemini' | 'windows';
-export type SpeechErrorCode = 'NOT_LINKED' | 'NO_VOICE_FOR_LANGUAGE' | 'KEY_REJECTED' | 'NO_CREDIT' | 'RATE_LIMITED' | 'UNAVAILABLE';
+export type SpeechErrorCode = 'NOT_LINKED' | 'NO_VOICE_FOR_LANGUAGE' | 'KEY_REJECTED' | 'NO_CREDIT' | 'RATE_LIMITED' | 'UNAVAILABLE' | 'MISREAD';
 
-const CODES: readonly SpeechErrorCode[] = ['NOT_LINKED', 'NO_VOICE_FOR_LANGUAGE', 'KEY_REJECTED', 'NO_CREDIT', 'RATE_LIMITED', 'UNAVAILABLE'];
+const CODES: readonly SpeechErrorCode[] = ['NOT_LINKED', 'NO_VOICE_FOR_LANGUAGE', 'KEY_REJECTED', 'NO_CREDIT', 'RATE_LIMITED', 'UNAVAILABLE', 'MISREAD'];
 
 export class SpeechError extends Error {
   constructor(readonly code: SpeechErrorCode) {
@@ -25,6 +25,8 @@ export function speechErrorMessageKey(error: unknown): string {
     KEY_REJECTED: 'speechErrorKeyRejected',
     NO_CREDIT: 'speechErrorNoCredit',
     RATE_LIMITED: 'speechErrorRateLimited',
-    UNAVAILABLE: 'speechErrorUnavailable'
+    UNAVAILABLE: 'speechErrorUnavailable',
+    // ChatGPT's voice said something other than the text (it may answer a question instead).
+    MISREAD: 'speechErrorMisread'
   }[code];
 }

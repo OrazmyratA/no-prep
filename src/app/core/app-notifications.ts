@@ -43,7 +43,8 @@ const TIPS: TipDefinition[] = [
 const BUILT_IN_WHATS_NEW: Record<string, string> = {
   '1.25.0': 'whatsNew_1_25_0',
   '1.26.0': 'whatsNew_1_26_0',
-  '1.27.0': 'whatsNew_1_27_0'
+  '1.27.0': 'whatsNew_1_27_0',
+  '1.28.0': 'whatsNew_1_28_0'
 };
 
 const SEEN_IDS_KEY = 'notificationSeenIds';

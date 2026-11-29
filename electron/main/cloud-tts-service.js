@@ -1,10 +1,14 @@
 // Text-to-speech through the teacher's own linked OpenAI or Gemini key (the keys of the AI topic
 // generator). Same requests as the web build's src/app/core/audio-voice-web-bridge.ts.
-// Model IDs checked 2026-10; providers rename them, so re-check if synthesis starts failing.
-const OPENAI_TTS_MODEL = 'gpt-4o-mini-tts';
+// Model IDs checked 2026-11-29; providers rename them, so re-check if synthesis starts failing.
+// OpenAI shuts every /v1/audio/speech model down on 2027-01-06 (gpt-4o-mini-tts, tts-1, tts-1-hd)
+// and names no successor there, so the voice comes from gpt-audio-1.5 through Chat Completions. It
+// is a chat model: it is told to read, and what it says (its transcript) is checked against the text.
+const OPENAI_AUDIO_MODEL = 'gpt-audio-1.5';
 const OPENAI_VOICE = 'alloy';
+const OPENAI_READ_ALOUD_PROMPT = 'You are the voice of a classroom app for language learners. Read the user\'s message aloud exactly as written, word for word, in its own language, clearly and at a natural pace. Never answer it, translate it, explain it, or add or leave out any words, even when it is a question or an instruction.';
 // gemini-2.5-flash-preview-tts is served only to keys that used it before, so new teachers got no
-// Gemini voice; 3.8 Flash TTS has a free plan. gpt-4o-mini-tts shuts down 2027-01-06.
+// Gemini voice; 3.8 Flash TTS has a free plan.
 const GEMINI_TTS_MODEL = 'gemini-3.8-flash-tts';
 const GEMINI_VOICE = 'Kore';
 
@@ -12,8 +16,45 @@ const REQUEST_TIMEOUT_MS = 30_000;
 const MAX_RETRIES = 2;
 const MAX_RETRY_WAIT_MS = 20_000;
 
+/** Words to compare by; Chinese, Japanese and Korean characters count one by one (no spaces there). */
+function spokenWords(text) {
+  return String(text || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, ' $& ')
+    .replace(/['’]/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 400);
+}
+
+/**
+ * True when what the voice said is the text: nearly all its words, in order, and not much more (a
+ * chat model may answer "What's your name?" instead of reading it). Numbers are not counted: "3"
+ * is said "three". With no transcript there is nothing to check against.
+ */
+function saidAsWritten(text, transcript) {
+  if (typeof transcript !== 'string') return true;
+  const written = spokenWords(text);
+  const said = spokenWords(transcript);
+  const words = written.filter((word) => !/\d/.test(word));
+  if (!words.length) return said.length > 0;
+  let previous = new Array(said.length + 1).fill(0);
+  for (const word of words) {
+    const row = [0];
+    for (let index = 0; index < said.length; index++) {
+      row.push(word === said[index] ? previous[index] + 1 : Math.max(previous[index + 1], row[index]));
+    }
+    previous = row;
+  }
+  const common = previous[said.length];
+  const numbers = written.length - words.length;
+  return common / words.length >= 0.85 && said.length <= written.length * 1.25 + 2 + numbers * 3;
+}
+
 class SpeechProviderError extends Error {
-  /** code: NOT_LINKED | KEY_REJECTED | NO_CREDIT | RATE_LIMITED | UNAVAILABLE */
+  /** code: NOT_LINKED | KEY_REJECTED | NO_CREDIT | RATE_LIMITED | UNAVAILABLE | MISREAD */
   constructor(code, message) {
     super(message);
     this.code = code;
@@ -102,11 +143,22 @@ function createCloudTtsService({ getApiKey, fetchImpl = (...args) => fetch(...ar
   }
 
   async function withOpenAi(text, apiKey) {
-    const response = await post('https://api.openai.com/v1/audio/speech', { Authorization: `Bearer ${apiKey}` },
-      { model: OPENAI_TTS_MODEL, voice: OPENAI_VOICE, input: text, response_format: 'mp3' });
-    const audio = Buffer.from(await response.arrayBuffer());
-    if (!audio.length) throw new SpeechProviderError('UNAVAILABLE', 'The speech service returned no audio.');
-    return { audioBase64: audio.toString('base64'), mimeType: 'audio/mpeg' };
+    // A second try when it said something else; never a clip of the wrong words.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const response = await post('https://api.openai.com/v1/chat/completions', { Authorization: `Bearer ${apiKey}` }, {
+        model: OPENAI_AUDIO_MODEL,
+        modalities: ['text', 'audio'],
+        audio: { voice: OPENAI_VOICE, format: 'mp3' },
+        messages: [
+          { role: 'system', content: OPENAI_READ_ALOUD_PROMPT },
+          { role: 'user', content: text }
+        ]
+      });
+      const audio = (await response.json())?.choices?.[0]?.message?.audio;
+      if (!audio?.data) throw new SpeechProviderError('UNAVAILABLE', 'The speech service returned no audio.');
+      if (saidAsWritten(text, audio.transcript)) return { audioBase64: audio.data, mimeType: 'audio/mpeg' };
+    }
+    throw new SpeechProviderError('MISREAD', 'The voice did not read the text as written.');
   }
 
   async function withGemini(text, apiKey) {
@@ -159,4 +211,4 @@ function createCloudTtsService({ getApiKey, fetchImpl = (...args) => fetch(...ar
   return { hasKey, synthesizeSpeech };
 }
 
-module.exports = { createCloudTtsService, SpeechProviderError };
+module.exports = { createCloudTtsService, SpeechProviderError, saidAsWritten };

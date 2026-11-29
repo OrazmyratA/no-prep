@@ -28,9 +28,10 @@ export class PlatformFileService {
   async saveJson(data: unknown, filename: string): Promise<void> {
     const safeFilename = this.sanitizeFilename(filename);
     const json = JSON.stringify(data, null, 2);
+    const mimeType = this.mimeTypeOf(safeFilename);
 
     if (this.platform.isAndroid()) {
-      await this.saveAndroidText(json, safeFilename, 'application/json');
+      await this.saveAndroidText(json, safeFilename, mimeType);
       return;
     }
 
@@ -39,7 +40,15 @@ export class PlatformFileService {
       return;
     }
 
-    this.downloadBrowserJson(json, safeFilename);
+    this.downloadBrowserText(json, safeFilename, mimeType);
+  }
+
+  /**
+   * A topic file (.noprep) is saved as plain data: told "JSON", Android's Downloads folder and
+   * some browsers put ".json" on the end, and the file would no longer open No-Prep.
+   */
+  private mimeTypeOf(filename: string): string {
+    return /\.noprep$/i.test(filename) ? 'application/octet-stream' : 'application/json';
   }
 
   /**
@@ -63,7 +72,7 @@ export class PlatformFileService {
       const used = new Set<string>();
       for (const item of items) {
         const name = this.uniqueName(item.name, used);
-        await this.saveAndroidText(item.content, name, 'application/json', `Download/${folder}`);
+        await this.saveAndroidText(item.content, name, this.mimeTypeOf(name), `Download/${folder}`);
       }
       return `Download/${folder}`;
     }
@@ -93,17 +102,19 @@ export class PlatformFileService {
     // Browsers without folder access: one download per file (the browser may ask once to allow it).
     const used = new Set<string>();
     for (const item of items) {
-      this.downloadBrowserJson(item.content, this.uniqueName(item.name, used));
+      const name = this.uniqueName(item.name, used);
+      this.downloadBrowserText(item.content, name, this.mimeTypeOf(name));
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
     return '';
   }
 
-  /** "Animals.json", then "Animals (2).json" for a second topic with the same name. */
+  /** "Animals.noprep", then "Animals (2).noprep" for a second topic with the same name. */
   private uniqueName(name: string, used: Set<string>): string {
-    const stem = name.replace(/\.json$/i, '');
-    let candidate = `${stem}.json`;
-    for (let n = 2; used.has(candidate.toLowerCase()); n++) candidate = `${stem} (${n}).json`;
+    const ext = /\.noprep$/i.test(name) ? '.noprep' : '.json';
+    const stem = name.replace(/\.(json|noprep)$/i, '');
+    let candidate = `${stem}${ext}`;
+    for (let n = 2; used.has(candidate.toLowerCase()); n++) candidate = `${stem} (${n})${ext}`;
     used.add(candidate.toLowerCase());
     return candidate;
   }
@@ -205,10 +216,6 @@ export class PlatformFileService {
       files: [result.uri],
       dialogTitle: 'Save or share topic export'
     });
-  }
-
-  private downloadBrowserJson(json: string, filename: string): void {
-    this.downloadBrowserText(json, filename, 'application/json');
   }
 
   private downloadBrowserText(content: string, filename: string, mimeType: string): void {

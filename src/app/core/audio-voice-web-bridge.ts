@@ -10,12 +10,16 @@ import { encodeWavBlob, wavPcm } from './audio-wav';
 import { SpeechError, SpeechErrorCode, SpeechProvider } from './speech-error';
 import type { VoiceSource } from './ai-topic/ai-choices';
 
-// Model IDs checked 2026-10 — like the image-gen models in ai-topic-service.js, providers rename
+// Model IDs checked 2026-11-29 — like the image-gen models in ai-topic-service.js, providers rename
 // these; re-check before release if synthesis starts failing with an "unknown model" error.
-const OPENAI_TTS_MODEL = 'gpt-4o-mini-tts';
+// OpenAI shuts every /v1/audio/speech model down on 2027-01-06 (gpt-4o-mini-tts, tts-1, tts-1-hd)
+// and names no successor there, so the voice comes from gpt-audio-1.5 through Chat Completions. It
+// is a chat model: it is told to read, and what it says (its transcript) is checked against the text.
+const OPENAI_AUDIO_MODEL = 'gpt-audio-1.5';
 const OPENAI_VOICE = 'alloy';
+const OPENAI_READ_ALOUD_PROMPT = 'You are the voice of a classroom app for language learners. Read the user\'s message aloud exactly as written, word for word, in its own language, clearly and at a natural pace. Never answer it, translate it, explain it, or add or leave out any words, even when it is a question or an instruction.';
 // gemini-2.5-flash-preview-tts is served only to keys that used it before, so new teachers got no
-// Gemini voice; 3.8 Flash TTS has a free plan. gpt-4o-mini-tts shuts down 2027-01-06.
+// Gemini voice; 3.8 Flash TTS has a free plan.
 const GEMINI_TTS_MODEL = 'gemini-3.8-flash-tts';
 const GEMINI_VOICE = 'Kore';
 
@@ -104,15 +108,62 @@ async function post(url: string, headers: Record<string, string>, body: unknown)
 }
 
 async function synthesizeWithOpenAi(text: string, apiKey: string): Promise<{ blob: Blob; mimeType: string }> {
-  const response = await post('https://api.openai.com/v1/audio/speech', { Authorization: `Bearer ${apiKey}` }, {
-    model: OPENAI_TTS_MODEL,
-    voice: OPENAI_VOICE,
-    input: text,
-    response_format: 'mp3'
-  });
-  const blob = await response.blob();
-  if (!blob.size) throw new SpeechError('UNAVAILABLE');
-  return { blob, mimeType: 'audio/mpeg' };
+  // A second try when it said something else; never a clip of the wrong words.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await post('https://api.openai.com/v1/chat/completions', { Authorization: `Bearer ${apiKey}` }, {
+      model: OPENAI_AUDIO_MODEL,
+      modalities: ['text', 'audio'],
+      audio: { voice: OPENAI_VOICE, format: 'mp3' },
+      messages: [
+        { role: 'system', content: OPENAI_READ_ALOUD_PROMPT },
+        { role: 'user', content: text }
+      ]
+    });
+    const audio = (await response.json())?.choices?.[0]?.message?.audio;
+    if (!audio?.data) throw new SpeechError('UNAVAILABLE');
+    if (saidAsWritten(text, audio.transcript)) {
+      return { blob: new Blob([base64ToBytes(audio.data) as BlobPart], { type: 'audio/mpeg' }), mimeType: 'audio/mpeg' };
+    }
+  }
+  throw new SpeechError('MISREAD');
+}
+
+/** Words to compare by; Chinese, Japanese and Korean characters count one by one (no spaces there). */
+function spokenWords(text: string): string[] {
+  return String(text || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu, ' $& ')
+    .replace(/['’]/g, '')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 400);
+}
+
+/**
+ * True when what the voice said is the text: nearly all its words, in order, and not much more (a
+ * chat model may answer "What's your name?" instead of reading it). Numbers are not counted: "3"
+ * is said "three". With no transcript there is nothing to check against. Same rule as
+ * electron/main/cloud-tts-service.js.
+ */
+export function saidAsWritten(text: string, transcript: unknown): boolean {
+  if (typeof transcript !== 'string') return true;
+  const written = spokenWords(text);
+  const said = spokenWords(transcript);
+  const words = written.filter(word => !/\d/.test(word));
+  if (!words.length) return said.length > 0;
+  let previous: number[] = new Array(said.length + 1).fill(0);
+  for (const word of words) {
+    const row = [0];
+    for (let index = 0; index < said.length; index++) {
+      row.push(word === said[index] ? previous[index] + 1 : Math.max(previous[index + 1], row[index]));
+    }
+    previous = row;
+  }
+  const common = previous[said.length];
+  const numbers = written.length - words.length;
+  return common / words.length >= 0.85 && said.length <= written.length * 1.25 + 2 + numbers * 3;
 }
 
 async function synthesizeWithGemini(text: string, apiKey: string): Promise<{ blob: Blob; mimeType: string }> {
