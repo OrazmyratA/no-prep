@@ -11,10 +11,19 @@ app.setName('No-Prep');
 // the first, and could not save settings. Now it just brings the open window forward. Runs from
 // source are left alone, so a dev launch still works next to the installed app.
 const isPrimaryInstance = !app.isPackaged || app.requestSingleInstanceLock();
+const { topicFilePaths, addOpenedFiles, registerOpenedFilesIpc } = require('./main/opened-files');
+// A double-clicked topic file (.noprep) that started the app.
+addOpenedFiles(topicFilePaths(process.argv.slice(1)));
+/** The page picks up waiting topic files (it also asks by itself once it has started). */
+function announceOpenedFiles() {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('app:files-opened');
+}
 if (!isPrimaryInstance) {
   app.quit();
 } else {
-  app.on('second-instance', () => {
+  app.on('second-instance', (_event, argv) => {
+    // A topic file double-clicked while the app is open comes to this copy.
+    if (addOpenedFiles(topicFilePaths(argv))) announceOpenedFiles();
     if (!mainWindow || mainWindow.isDestroyed()) return;
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.show();
@@ -711,6 +720,12 @@ registerBookManagementIpc({
   }
 });
 registerLicenseIpc(ipcMain);
+registerOpenedFilesIpc(ipcMain);
+// macOS hands files over with an event instead of the command line.
+app.on('open-file', (event, filePath) => {
+  event.preventDefault();
+  if (addOpenedFiles(topicFilePaths([filePath]))) announceOpenedFiles();
+});
 registerSecureFeatureIpc(ipcMain);
 registerUpdateIpc({ ipcMain, updateService });
 

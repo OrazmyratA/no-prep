@@ -23,6 +23,7 @@ import { DriveLink, DriveLinksService, isValidDriveLinkUrl } from '../../../core
 import { WebTopicSafetyService } from '../../../core/web-topic-safety';
 import { DriveBackupService, DriveBackupStatus } from '../../../core/drive-backup';
 import { FolderService } from '../../../core/folders';
+import { OpenedFile, OpenedFilesService } from '../../../core/opened-files';
 
 type LibraryCategory = 'topics' | 'books' | 'presentations';
 type PendingBookStorageAction = 'create' | 'import' | null;
@@ -79,6 +80,7 @@ export class TopicsListComponent implements OnInit, AfterViewInit, OnDestroy {
   private topicFolderSubscription?: Subscription;
   private shownTopicsSubscription?: Subscription;
   private folderChangeSubscription?: Subscription;
+  private openedFilesSubscription?: Subscription;
   topicCardLimit = TOPIC_CARD_BATCH;
   topicCount = 0;
   private cancelMoreTopicCards?: () => void;
@@ -141,7 +143,8 @@ onClickOutside(event: MouseEvent) {
     /** Set while a book's PPT icon is choosing a presentation (see the Presentations tab). */
     public presentationPick: PresentationPickService,
     /** Library folders shared by the Topics, Books and PowerPoint tabs (core/folders.ts). */
-    public folders: FolderService
+    public folders: FolderService,
+    private openedFiles: OpenedFilesService
   ) {
     this.fullAccess$ = this.licenseService.fullAccess$;
     this.bookProgress$ = this.bookLibrary.progress$;
@@ -238,6 +241,9 @@ onClickOutside(event: MouseEvent) {
       this.refreshIndex();
     });
     this.folderChangeSubscription = this.folders.current$.pipe(skip(1)).subscribe(() => this.clearSelection());
+    // Topic files the teacher double-clicked (or opened with No-Prep on Android).
+    this.openedFilesSubscription = this.openedFiles.arrived$.subscribe(() => void this.showOpenedFiles());
+    void this.showOpenedFiles();
     // DbService owns the cover URLs (kept across visits), so nothing to revoke here.
     this.topicCoverSubscription = this.db.topicCoverUrls$.subscribe((urls) => {
       this.topicCoverUrls = urls;
@@ -557,6 +563,7 @@ onClickOutside(event: MouseEvent) {
     this.topicFolderSubscription?.unsubscribe();
     this.shownTopicsSubscription?.unsubscribe();
     this.folderChangeSubscription?.unsubscribe();
+    this.openedFilesSubscription?.unsubscribe();
     if (this.indexFlashTimer) clearTimeout(this.indexFlashTimer);
     this.driveBackupSubscription?.unsubscribe();
     this.cancelMoreTopicCards?.();
@@ -1031,7 +1038,7 @@ async combineSelectedTopics() {
   importTopics() {
     const fileInput = document.createElement('input');
     fileInput.type = 'file';
-    fileInput.accept = '.json';
+    fileInput.accept = '.noprep,.json';
     // Several files at once: topic files downloaded from a colleague's shared Drive folder.
     fileInput.multiple = true;
     fileInput.onchange = async (event: any) => {
@@ -1067,7 +1074,45 @@ async combineSelectedTopics() {
 
   // ---- Import: choose which topics of a file to bring in (new ones ticked, ones you have marked) ----
 
-  importPicker: { fileName: string; data: ExportData; choices: ImportChoice[]; picked: Set<number> } | null = null;
+  importPicker: { fileName: string; data: ExportData; choices: ImportChoice[]; picked: Set<number>; opened?: boolean } | null = null;
+
+  /**
+   * Opened topic files: the same import list, so the teacher sees what comes in (and what they
+   * have already) before anything is added. One topic reads "Add this topic to your library?".
+   */
+  private async showOpenedFiles(): Promise<void> {
+    const files: OpenedFile[] = this.openedFiles.takeAll();
+    if (!files.length) return;
+    const read: ExportData[] = [];
+    const readNames: string[] = [];
+    for (const file of files) {
+      if (file.text === undefined) {
+        showAppNotification(this.langService.translate('openedFileCouldNotRead').replace('{name}', file.name), 'error');
+        continue;
+      }
+      const data = await this.importExport.readImportText(file.text);
+      if (!data) {
+        showAppNotification(this.langService.translate('openedFileNotTopic').replace('{name}', file.name), 'error');
+        continue;
+      }
+      read.push(data);
+      readNames.push(file.name);
+    }
+    if (!read.length) return;
+    const data: ExportData = { ...read[0], topics: read.flatMap((d) => d.topics) };
+    const choices = await this.importExport.describeImport(data);
+    this.ngZone.run(() => {
+      this.setLibraryCategory('topics');
+      this.importPicker = {
+        fileName: readNames.join(', '),
+        data,
+        choices,
+        picked: new Set(choices.filter((c) => c.state !== 'have').map((c) => c.index)),
+        opened: true
+      };
+      this.cdr.detectChanges();
+    });
+  }
   importing = false;
 
   toggleImportChoice(index: number): void {

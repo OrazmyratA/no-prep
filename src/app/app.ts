@@ -6,6 +6,7 @@ import { ResizeService } from './core/resize';
 import { ThemeService } from './core/theme';
 import { SeasonThemeId } from './core/db.model';
 import { seasonTheme } from './core/season-themes';
+import { OpenedFilesService } from './core/opened-files';
 
 @Component({
   selector: 'app-root',
@@ -38,8 +39,11 @@ export class AppComponent implements OnDestroy {
     private licenseService: LicenseService,
     private router: Router,
     private resizeService: ResizeService,
-    private themeService: ThemeService
+    private themeService: ThemeService,
+    openedFiles: OpenedFilesService
   ) {
+    // A double-clicked topic file (.noprep) that started the app, and ones opened later.
+    openedFiles.start();
     this.licenseFull$ = this.licenseService.fullAccess$;
     this.themeRender$ = this.themeService.render$;
 

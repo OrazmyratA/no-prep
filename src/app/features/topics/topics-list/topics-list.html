@@ -312,10 +312,10 @@
       <section class="book-storage-dialog import-picker" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="'importPickerTitle' | translate">
         <button type="button" class="book-storage-close" (click)="cancelImport()" aria-label="Close">x</button>
         <div class="import-picker-head">
-          <h2>{{ 'importPickerTitle' | translate }}</h2>
+          <h2>{{ (picker.opened && picker.choices.length === 1 ? 'openedFileTitle' : 'importPickerTitle') | translate }}</h2>
           <p>{{ picker.fileName }}</p>
         </div>
-        <div class="import-picker-tools">
+        <div class="import-picker-tools" *ngIf="picker.choices.length > 1">
           <button type="button" (click)="pickAllImport(true)">{{ 'importPickerAll' | translate }}</button>
           <button type="button" (click)="pickAllImport(false)">{{ 'importPickerNone' | translate }}</button>
         </div>
@@ -333,7 +333,7 @@
         <div class="import-picker-actions">
           <button type="button" class="import-picker-cancel" (click)="cancelImport()">{{ 'cancel' | translate }}</button>
           <button type="button" class="import-picker-go" [disabled]="!picker.picked.size || importing" (click)="confirmImport()">
-            {{ 'importPickerGo' | translate: { n: picker.picked.size } }}
+            {{ picker.opened && picker.choices.length === 1 ? ('openedFileAdd' | translate) : ('importPickerGo' | translate: { n: picker.picked.size }) }}
           </button>
         </div>
       </section>

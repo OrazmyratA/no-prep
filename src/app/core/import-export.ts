@@ -67,6 +67,9 @@ function topicPrint(name: string, items: { text?: string; imageText?: string; im
   return [nameKey(name), ...cards].join('\u0001');
 }
 
+/** Topic files end in this; double-clicking one opens the app (electron fileAssociations, Android intent filters). */
+export const TOPIC_FILE_EXTENSION = '.noprep';
+
 const MAX_IMPORT_JSON_BYTES = 250 * 1024 * 1024;
 const MAX_IMPORT_TOPICS = 500;
 const MAX_IMPORT_ITEMS_PER_TOPIC = 2000;
@@ -96,7 +99,8 @@ export class ImportExportService {
       exportDate: new Date().toISOString(),
       topics: [exportTopic]
     };
-    await this.downloadJson(exportData, `${topic.name.replace(/\s+/g, '_')}.json`);
+    // ".noprep": double-clicking it opens No-Prep (a .json opened a page of code in Notepad).
+    await this.downloadJson(exportData, `${topicFileStem(topic.name)}${TOPIC_FILE_EXTENSION}`);
   }
 
   /** True once the file is saved (false when saving failed; the teacher was told). */
@@ -116,7 +120,7 @@ export class ImportExportService {
       const files: { name: string; data: ExportData }[] = [];
       for (const topic of topics) {
         const data = await this.buildTopicExport(topic.id!);
-        if (data) files.push({ name: `${topicFileStem(topic.name)}.json`, data });
+        if (data) files.push({ name: `${topicFileStem(topic.name)}${TOPIC_FILE_EXTENSION}`, data });
       }
       const where = await this.platformFile.saveJsonFolder(folderName, files);
       showAppNotification(where ? `Saved ${files.length} topic(s) to ${where}.` : `Saved ${files.length} topic(s).`, 'success');
@@ -199,20 +203,29 @@ const exportItems = await Promise.all(items.map(async item => ({
       showAppNotification('Topic import file is too large', 'error');
       return null;
     }
-    const content = await file.text();
+    const result = this.parseImport(await file.text());
+    if ('data' in result) return result.data;
+    showAppNotification(result.problem === 'notJson' ? 'Invalid JSON file' : 'File format not recognized', 'error');
+    return null;
+  }
+
+  /** A topic file's text (an opened .noprep file), checked; null when it is not a topic file. */
+  async readImportText(text: string): Promise<ExportData | null> {
+    if (text.length > MAX_IMPORT_JSON_BYTES) return null;
+    const result = this.parseImport(text);
+    return 'data' in result ? result.data : null;
+  }
+
+  private parseImport(text: string): { data: ExportData } | { problem: 'notJson' | 'format' } {
     let parsed: unknown;
     try {
-      parsed = JSON.parse(content);
-    } catch (e) {
-      showAppNotification('Invalid JSON file', 'error');
-      return null;
+      // A leading byte-order mark (a file saved again by Notepad) is not part of the JSON.
+      parsed = JSON.parse(text.replace(/^﻿/, ''));
+    } catch {
+      return { problem: 'notJson' };
     }
     const data = this.normalizeImportData(parsed);
-    if (!this.validateImportData(data)) {
-      showAppNotification('File format not recognized', 'error');
-      return null;
-    }
-    return data;
+    return this.validateImportData(data) ? { data } : { problem: 'format' };
   }
 
   /**

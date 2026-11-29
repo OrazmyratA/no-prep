@@ -73,6 +73,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
   aiTopicCheckKey: (input) => ipcRenderer.invoke('ai-topic:check-key', input ?? {}),
   aiTopicCancel: (input) => ipcRenderer.invoke('ai-topic:cancel', input ?? {}),
   exportTopicsFolder: (input) => ipcRenderer.invoke('topics:export-folder', input ?? {}),
+  /** Topic files (.noprep) the teacher double-clicked: [{ name, text } | { name, error }]. */
+  takeOpenedFiles: () => ipcRenderer.invoke('app:take-opened-files'),
+  onFilesOpened: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('app:files-opened', listener);
+    return () => ipcRenderer.removeListener('app:files-opened', listener);
+  },
   driveBackupGetStatus: () => ipcRenderer.invoke('drive-backup:get-status'),
   driveBackupLink: () => ipcRenderer.invoke('drive-backup:link'),
   driveBackupCancelLink: () => ipcRenderer.invoke('drive-backup:cancel-link'),

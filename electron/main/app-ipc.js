@@ -161,7 +161,7 @@ function registerAppIpc({
     return response.response === 0 ? 'save' : response.response === 1 ? 'discard' : 'cancel';
   });
 
-  // Export all: a folder in Downloads with one file per topic ("Animals.json"), shown in Explorer.
+  // Export all: a folder in Downloads with one file per topic ("Animals.noprep"), shown in Explorer.
   ipcMain.handle('topics:export-folder', async (_event, input) => {
     const files = Array.isArray(input?.files) ? input.files : [];
     if (!files.length || files.length > MAX_EXPORT_FILES) return operationError('INVALID', 'Nothing to export.');
@@ -177,9 +177,12 @@ function registerAppIpc({
       for (const file of files) {
         const content = typeof file?.content === 'string' ? file.content : '';
         if (content.length > MAX_EXPORT_FILE_CHARS) continue;
-        const stem = sanitizeName(String(file?.name || '').replace(/\.json$/i, ''), 'Topic').slice(0, 100);
-        let name = `${stem}.json`;
-        for (let n = 2; used.has(name.toLowerCase()); n++) name = `${stem} (${n}).json`;
+        const given = String(file?.name || '');
+        // Topic files are .noprep (they open the app when double-clicked); older callers send .json.
+        const ext = /\.noprep$/i.test(given) ? '.noprep' : '.json';
+        const stem = sanitizeName(given.replace(/\.(json|noprep)$/i, ''), 'Topic').slice(0, 100);
+        let name = `${stem}${ext}`;
+        for (let n = 2; used.has(name.toLowerCase()); n++) name = `${stem} (${n})${ext}`;
         used.add(name.toLowerCase());
         await fsp.writeFile(path.join(folder, name), content, 'utf8');
       }

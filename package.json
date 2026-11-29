@@ -1,6 +1,6 @@
 {
   "name": "no-prep",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "main": "electron/index.js",
   "author": "Orazmyrat Ashyrmyradov Artykmyradovich",
   "description": "No-Prep – classroom game platform",
@@ -43,6 +43,16 @@
       "owner": "OrazmyratA",
       "repo": "no-prep"
     },
+    "fileAssociations": [
+      {
+        "ext": "noprep",
+        "name": "NoPrep topic",
+        "description": "No-Prep topic",
+        "icon": "electron/assets/icon.ico",
+        "mimeType": "application/x-noprep",
+        "role": "Editor"
+      }
+    ],
     "files": [
       "dist/**/*",
       "electron/**/*",

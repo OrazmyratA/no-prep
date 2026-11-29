@@ -126,8 +126,17 @@ electron/main/speech-service.js).
 Checked against the providers' own pages on 2026-10-26: `gpt-image-1` was shut down on
 2026-10-23 and `gemini-3-flash-image` never existed (both drawing buttons failed); the Gemini voice
 moved to `gemini-3.8-flash-tts` (free plan) because `gemini-2.5-flash-preview-tts` only serves keys
-that used it before. `gpt-4o-mini-tts` shuts down 2027-01-06: replace it before then. Gemini text
+that used it before. Gemini text
 falls back to `gemini-3.5-flash` when 3.8 is overloaded or at its free daily limit.
+
+2026-11-29: OpenAI shuts every `/v1/audio/speech` model down on 2027-01-06 (`gpt-4o-mini-tts`,
+`tts-1`, `tts-1-hd`) and names no successor for that endpoint (its suggested `gpt-realtime-2.1-mini`
+needs the Realtime API). The ChatGPT voice now comes from `gpt-audio-1.5` through Chat Completions
+(`modalities: ['text', 'audio']`, mp3). Being a chat model it could answer "What's your name?"
+instead of reading it, so the returned transcript is compared with the text (`saidAsWritten`: 85%
+of the words in order, not much more, numbers not counted); a miss is asked once more, then the
+clip is refused with `MISREAD` (Automatic moves on to the next voice). Its audio costs about 5× the
+old model's per token; a short item is still a fraction of a cent.
 
 ## What the teacher sees (Part A, this release)
 

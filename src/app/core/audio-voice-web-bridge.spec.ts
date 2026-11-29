@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { hasWebTtsProvider, synthesizeSpeechWeb } from './audio-voice-web-bridge';
+import { hasWebTtsProvider, saidAsWritten, synthesizeSpeechWeb } from './audio-voice-web-bridge';
 import { SpeechError } from './speech-error';
 
 const KEYS_STORAGE_KEY = 'aiTopicWebKeys';
@@ -8,6 +8,11 @@ function saveKey(provider: string, apiKey: string) {
   const keys = JSON.parse(localStorage.getItem(KEYS_STORAGE_KEY) || '{}');
   keys[provider] = apiKey;
   localStorage.setItem(KEYS_STORAGE_KEY, JSON.stringify(keys));
+}
+
+/** ChatGPT's spoken answer (gpt-audio-1.5): base64 sound and what it said. */
+function spoken(transcript: string, data = 'AQIDBA=='): Response {
+  return new Response(JSON.stringify({ choices: [{ message: { audio: { data, transcript } } }] }), { status: 200 });
 }
 
 describe('audio-voice-web-bridge', () => {
@@ -24,13 +29,9 @@ describe('audio-voice-web-bridge', () => {
     expect(hasWebTtsProvider()).toBe(true);
   });
 
-  it('calls OpenAI speech synthesis and returns the raw audio blob', async () => {
+  it('reads with ChatGPT through gpt-audio-1.5 (the speech models shut down 2027-01-06)', async () => {
     saveKey('openai', 'oa-key');
-    const bytes = new Uint8Array([1, 2, 3, 4]);
-    const fetchMock = vi.fn(async (_url: string, _init: any) => new Response(bytes, {
-      status: 200,
-      headers: { 'Content-Type': 'audio/mpeg' }
-    }));
+    const fetchMock = vi.fn(async (_url: string, _init: any) => spoken('Hello there!'));
     vi.stubGlobal('fetch', fetchMock);
 
     const result = await synthesizeSpeechWeb('Hello there', 'en-US');
@@ -38,10 +39,29 @@ describe('audio-voice-web-bridge', () => {
     expect(result?.mimeType).toBe('audio/mpeg');
     expect(result?.blob.size).toBe(4);
     const [url, init] = fetchMock.mock.calls[0] as [string, any];
-    expect(url).toBe('https://api.openai.com/v1/audio/speech');
+    expect(url).toBe('https://api.openai.com/v1/chat/completions');
     expect(init.headers['Authorization']).toBe('Bearer oa-key');
     const body = JSON.parse(init.body);
-    expect(body.input).toBe('Hello there');
+    expect(body.model).toBe('gpt-audio-1.5');
+    expect(body.modalities).toEqual(['text', 'audio']);
+    expect(body.messages[1].content).toBe('Hello there');
+  });
+
+  it('tries once more when ChatGPT answers instead of reading, then refuses', async () => {
+    saveKey('openai', 'oa-key');
+    vi.stubGlobal('fetch', vi.fn()
+      .mockResolvedValueOnce(spoken('My name is Alloy.'))
+      .mockResolvedValueOnce(spoken('What is your name?')));
+    expect((await synthesizeSpeechWeb('What is your name?', 'en-US', 'openai')).provider).toBe('openai');
+
+    vi.stubGlobal('fetch', vi.fn(async () => spoken('Sure, here you go!')));
+    await expect(synthesizeSpeechWeb('Open your books.', 'en-US', 'openai')).rejects.toMatchObject({ code: 'MISREAD' });
+  });
+
+  it('said as written: punctuation, numbers and Chinese are fine; answers are not', () => {
+    expect(saidAsWritten('I have 3 apples.', 'I have three apples.')).toBe(true);
+    expect(saidAsWritten('我喜欢苹果。', '我喜欢苹果')).toBe(true);
+    expect(saidAsWritten('What is your name?', 'My name is Alloy, nice to meet you.')).toBe(false);
   });
 
   it('falls back to Gemini when OpenAI is not linked, wrapping its raw PCM into a WAV blob', async () => {
@@ -89,14 +109,14 @@ describe('audio-voice-web-bridge', () => {
   it('prefers OpenAI over Gemini when both are linked', async () => {
     saveKey('openai', 'oa-key');
     saveKey('gemini', 'gem-key');
-    const fetchMock = vi.fn(async (_url: string, _init: any) => new Response(new Uint8Array([9]), { status: 200 }));
+    const fetchMock = vi.fn(async (_url: string, _init: any) => spoken('Hi'));
     vi.stubGlobal('fetch', fetchMock);
 
     await synthesizeSpeechWeb('Hi', 'en-US');
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url] = fetchMock.mock.calls[0] as [string, any];
-    expect(url).toBe('https://api.openai.com/v1/audio/speech');
+    expect(url).toBe('https://api.openai.com/v1/chat/completions');
   });
 
   it('says why it failed: rejected key, no credit, plan limit', async () => {
@@ -114,7 +134,7 @@ describe('audio-voice-web-bridge', () => {
     saveKey('openai', 'oa-key');
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response('Rate limit reached. Please try again in 0.01s', { status: 429 }))
-      .mockResolvedValueOnce(new Response(new Uint8Array([1, 2]), { status: 200 }));
+      .mockResolvedValueOnce(spoken('a'));
     vi.stubGlobal('fetch', fetchMock);
     const result = await synthesizeSpeechWeb('a', 'en-US');
     expect(result.provider).toBe('openai');
@@ -130,9 +150,9 @@ describe('audio-voice-web-bridge', () => {
       maxInFlight = Math.max(maxInFlight, inFlight);
       await new Promise(resolve => setTimeout(resolve, 5));
       inFlight--;
-      return new Response(new Uint8Array([1]), { status: 200 });
+      return spoken('');
     }));
-    await Promise.all(['a', 'b', 'c'].map(text => synthesizeSpeechWeb(text, 'en-US')));
+    await Promise.all(['a', 'b', 'c'].map(text => synthesizeSpeechWeb(text, 'en-US').catch(() => undefined)));
     expect(maxInFlight).toBe(1);
   });
 });

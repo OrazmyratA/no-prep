@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createSpeechService, EDGE_PAUSE_AFTER_FAILURE_MS } = require('./speech-service');
-const { createCloudTtsService } = require('./cloud-tts-service');
+const { createCloudTtsService, saidAsWritten } = require('./cloud-tts-service');
 
 const clip = (name) => ({ audioBase64: Buffer.from(name).toString('base64'), mimeType: 'audio/mpeg' });
 const failing = (code) => async () => { throw Object.assign(new Error(code), { code }); };
@@ -102,19 +102,26 @@ function response(status, body, headers = {}) {
 function cloudWith(keys, answers) {
   const waits = [];
   const urls = [];
+  const bodies = [];
   let inFlight = 0, maxInFlight = 0;
   const service = createCloudTtsService({
     getApiKey: (id) => keys[id] || '',
     wait: async (ms) => { waits.push(ms); },
-    fetchImpl: async (url) => {
+    fetchImpl: async (url, init) => {
       urls.push(url);
+      bodies.push(init?.body ? JSON.parse(init.body) : null);
       inFlight++; maxInFlight = Math.max(maxInFlight, inFlight);
       await new Promise((r) => setImmediate(r));
       inFlight--;
       return answers.shift()(url);
     }
   });
-  return { service, waits, urls, maxInFlight: () => maxInFlight };
+  return { service, waits, urls, bodies, maxInFlight: () => maxInFlight };
+}
+
+/** ChatGPT's spoken answer: base64 sound and what it said. */
+function spoken(transcript, data = 'bXAz') {
+  return () => response(200, { choices: [{ message: { audio: { data, transcript } } }] });
 }
 
 test('cloud: waits as asked on a rate limit, then succeeds', async () => {
@@ -168,9 +175,48 @@ test('cloud: OpenAI first, Gemini when OpenAI fails', async () => {
 });
 
 test('cloud: clips are requested one at a time', async () => {
-  const c = cloudWith({ openai: 'o' }, Array.from({ length: 4 }, () => () => response(200, 'mp3')));
+  const c = cloudWith({ openai: 'o' }, ['a', 'b', 'c', 'd'].map((text) => spoken(text)));
   await Promise.all(['a', 'b', 'c', 'd'].map((text) => c.service.synthesizeSpeech({ text })));
   assert.equal(c.maxInFlight(), 1);
+});
+
+test('cloud: ChatGPT reads through gpt-audio-1.5 (the speech models shut down 2027-01-06)', async () => {
+  const c = cloudWith({ openai: 'o' }, [spoken('What is your name?')]);
+  const result = await c.service.synthesizeSpeech({ text: 'What is your name?' }, 'openai');
+  assert.equal(c.urls[0], 'https://api.openai.com/v1/chat/completions');
+  assert.equal(c.bodies[0].model, 'gpt-audio-1.5');
+  assert.deepEqual(c.bodies[0].modalities, ['text', 'audio']);
+  assert.equal(c.bodies[0].audio.format, 'mp3');
+  assert.equal(c.bodies[0].messages[1].content, 'What is your name?');
+  assert.match(c.bodies[0].messages[0].content, /exactly as written/);
+  assert.deepEqual([result.audioBase64, result.mimeType, result.provider], ['bXAz', 'audio/mpeg', 'openai']);
+});
+
+test('cloud: ChatGPT answering instead of reading is tried once more, then refused', async () => {
+  const again = cloudWith({ openai: 'o' }, [spoken('My name is Alloy.'), spoken('What is your name?')]);
+  assert.equal((await again.service.synthesizeSpeech({ text: 'What is your name?' }, 'openai')).provider, 'openai');
+  assert.equal(again.urls.length, 2);
+
+  const never = cloudWith({ openai: 'o' }, [spoken('My name is Alloy.'), spoken('I am an AI voice.')]);
+  await assert.rejects(never.service.synthesizeSpeech({ text: 'What is your name?' }, 'openai'), { code: 'MISREAD' });
+
+  // Automatic: a misread ChatGPT clip gives way to Gemini.
+  const auto = cloudWith({ openai: 'o', gemini: 'g' }, [
+    spoken('Sure!'), spoken('Sure!'),
+    () => response(200, { candidates: [{ content: { parts: [{ inlineData: { data: 'AAAA' } }] } }] })
+  ]);
+  assert.equal((await auto.service.synthesizeSpeech({ text: 'Open your books.' })).provider, 'gemini');
+});
+
+test('said as written: punctuation, case, numbers and Chinese are fine; answers are not', () => {
+  assert.equal(saidAsWritten('What\'s your name?', 'whats your name'), true);
+  assert.equal(saidAsWritten('I have 3 apples.', 'I have three apples.'), true);
+  assert.equal(saidAsWritten('我喜欢苹果。', '我喜欢苹果'), true);
+  assert.equal(saidAsWritten('elephant', 'Elephant.'), true);
+  assert.equal(saidAsWritten('What is your name?', 'My name is Alloy, nice to meet you.'), false);
+  assert.equal(saidAsWritten('Open your books.', 'Sure! Opening books now. Let me know what page you want.'), false);
+  assert.equal(saidAsWritten('apple', ''), false);
+  assert.equal(saidAsWritten('apple', undefined), true);
 });
 
 test('cloud: asked for one voice, the other key is not used', async () => {
