@@ -177,13 +177,10 @@
   <!-- Victory overlay -->
   <app-game-finish-overlay
     *ngIf="victoryVisible && victoryTeam"
-    [title]="'popBalloonVictory' | translate"
+    [title]="'gameTeamWins' | translate: { team: (victoryTeam.side === 'left' ? 'rpsBlueTeam' : 'rpsRedTeam') | translate }"
     [message]="('popBalloonSurprise' | translate) + ' ' + rewardNumber + '!'"
     (playAgain)="resetGame()"
     (activities)="onMenuAction('activity')">
-    <div class="victory-team-name" [style.color]="victoryTeam.color">
-      {{ (victoryTeam.side === 'left' ? 'rpsBlueTeam' : 'rpsRedTeam') | translate }}
-    </div>
     <div class="gift-box-popup">
       <img src="assets/gifs/gift-opened.webp"
            alt="Opened Gift"

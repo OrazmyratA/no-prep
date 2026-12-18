@@ -775,14 +775,6 @@
 }
 
 /* The result bars grow in from the left, and never get too narrow for their "3/15" label. */
-.result-bar {
-  min-width: 4.2rem;
-  animation: result-bar-grow 700ms ease-out;
-}
-
-@keyframes result-bar-grow {
-  from { width: 0; }
-}
 
 /* The game's name no longer sits here: the bar starts after the shared info button instead. */
 .word-search-header {

@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface FlipTileCard {
   item: Item;
@@ -112,13 +113,10 @@ export class FlipTilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.rebuildCards(this.items);
     this.cdr.detectChanges();
 
-    this.flipSound = new Audio('assets/sound/flip.mp3');
-    this.collectSound = new Audio('assets/sound/collect.mp3');
-    this.buzzSound = new Audio('assets/sound/buzz.mp3');
-    this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
-    this.flipSound.volume = 0.4;
-    this.collectSound.volume = 0.4;
-    this.buzzSound.volume = 0.4;
+    this.flipSound = gameSound('assets/sound/flip.mp3');
+    this.collectSound = gameSound('assets/sound/collect.mp3');
+    this.buzzSound = gameSound('assets/sound/try-again.wav');
+    this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
     this.flipSound.load();
     this.collectSound.load();
     this.buzzSound.load();

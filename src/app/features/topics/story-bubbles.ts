@@ -36,6 +36,14 @@ export function grownBubble(box: AiCropBox): StoryBubble {
   return { x: round(x), y: round(y), width: round(right - x), height: round(bottom - y), shape: 'rect' };
 }
 
+type StoryItem = { text?: string | null; image?: Blob | null; bubble?: StoryBubble | null };
+
+/** A Story Talk topic with speech bubbles the teacher still has to put in their place. */
+export function storyNeedsPlacing(items: readonly StoryItem[]): boolean {
+  if (!items.some(item => item.image) || !items.some(item => item.bubble && !item.image)) return false;
+  return items.some(item => !item.image && !!item.text?.trim() && (!item.bubble || !!item.bubble.check));
+}
+
 /** The draft's items with Story Talk bubbles moved from the page photo onto their story picture. */
 export function storyBubblesToPicture(items: readonly AiItemDraft[]): AiItemDraft[] {
   // A Talk Show topic keeps its own areas (point & place, see point-areas.ts).
@@ -54,7 +62,7 @@ export function storyBubblesToPicture(items: readonly AiItemDraft[]): AiItemDraf
     item.audioText = setItemArea(item.audioText, null);
     const box = picture?.imageKind === 'pageCrop' ? onPicture(area, paddedCropBox(picture.imageCrop)) : null;
     if (box && picture) {
-      item.bubble = grownBubble(box);
+      item.bubble = { ...grownBubble(box), check: true };
       picture.storyPage = true;
     }
   }

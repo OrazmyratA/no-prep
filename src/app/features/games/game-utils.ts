@@ -1,5 +1,7 @@
 // Small helpers shared by the game components.
 
+import { gameSound } from '../../core/game-sound';
+
 // Fisher-Yates shuffle that returns a new array. Prefer this over
 // `arr.sort(() => Math.random() - 0.5)`, which is biased (some orders are far more likely).
 export function shuffled<T>(items: readonly T[]): T[] {
@@ -156,7 +158,7 @@ export class GameCountdown {
   }
 
   private playSound(): void {
-    this.sound = new Audio('assets/sound/startgo.mp3');
+    this.sound = gameSound('assets/sound/startgo.mp3');
     this.sound.play().catch(e => console.debug('Sound error:', e));
   }
 }

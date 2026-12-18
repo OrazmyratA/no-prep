@@ -77,7 +77,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 0.5rem;
   animation: rpFadeIn 0.2s ease-out;
 }
 
@@ -88,9 +88,10 @@
 
 .rp-panel {
   position: relative;
-  width: min(1100px, 95vw);
-  min-height: min(70dvh, 560px);
-  max-height: min(92dvh, 820px);
+  /* Nearly the whole screen, for the back row - and always the same size, so it doesn't jump
+     between the list, the wheel and the team window. */
+  width: min(1700px, 96vw);
+  height: min(95dvh, 1050px);
   overflow: hidden;
   border-radius: 1.75rem;
   /* Season packs restyle the frame; student rows, the wheel and reveal cards keep their colours. */
@@ -101,6 +102,16 @@
   display: flex;
   flex-direction: column;
   animation: rpPopIn 0.28s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+/* Setting up teams: the orchard is the window. Its own buttons replace the header and the ✕. */
+.rp-panel.rp-panel-scene {
+  padding: 0;
+}
+
+.rp-panel-scene .lb-header,
+.rp-panel-scene .rp-close {
+  display: none;
 }
 
 @keyframes rpPopIn {

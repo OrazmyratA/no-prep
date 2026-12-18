@@ -84,6 +84,8 @@ export interface StoryBubble {
   width: number;
   height: number;
   shape: BubbleShape;
+  /** Placed by the app; the teacher hasn't checked it on the board yet. */
+  check?: true;
 }
 
 /** A stored or imported bubble, cleaned up, or undefined when it is not one. */
@@ -95,7 +97,7 @@ export function normalizeStoryBubble(value: unknown): StoryBubble | undefined {
   const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(num);
   if ([x, y, width, height].some(Number.isNaN) || width <= 0 || height <= 0) return undefined;
   const shape = (BUBBLE_SHAPES as readonly unknown[]).includes(raw['shape']) ? raw['shape'] as BubbleShape : 'rect';
-  return { x: clamp(x), y: clamp(y), width: clamp(width), height: clamp(height), shape };
+  return { x: clamp(x), y: clamp(y), width: clamp(width), height: clamp(height), shape, ...(raw['check'] === true ? { check: true as const } : {}) };
 }
 
 export type AppThemeType = 'default' | 'color' | 'image' | 'season';

@@ -17,16 +17,16 @@ export const GAME_SPEAKING_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameTalkShowDesc': {
-  en: 'A speaking mock exam in a TV studio: Starters, Movers, Flyers, KET, PET and IELTS parts with the examiner\'s lines, timers, power words and a mark sheet.',
-  tk: 'Telestudiýada gürleşmek boýunça synag ekzameni: Starters, Movers, Flyers, KET, PET we IELTS bölümleri, ekzameniň sözleri, wagt ölçeýjiler, güýçli sözler we baha sahypasy.',
-  ru: 'Пробный экзамен по говорению в телестудии: части Starters, Movers, Flyers, KET, PET и IELTS с репликами экзаменатора, таймерами, «сильными» словами и бланком оценок.',
-  cn: '电视演播室里的口语模拟考试：Starters、Movers、Flyers、KET、PET 和 IELTS 各部分，配有考官台词、计时器、亮点词和评分表。',
-  cde: 'Eine Sprech-Probeprüfung im TV-Studio: Teile von Starters, Movers, Flyers, KET, PET und IELTS mit Prüferansagen, Timern, Power-Wörtern und Bewertungsbogen.',
-  es: 'Un simulacro de examen oral en un plató de TV: partes de Starters, Movers, Flyers, KET, PET e IELTS con las frases del examinador, temporizadores, palabras clave y hoja de notas.',
-  fr: 'Un examen blanc d\'expression orale dans un studio de télé : parties Starters, Movers, Flyers, KET, PET et IELTS avec les consignes de l\'examinateur, des minuteurs, des mots forts et une grille de notation.',
-  kr: 'TV 스튜디오에서 하는 말하기 모의고사: Starters, Movers, Flyers, KET, PET, IELTS 파트, 시험관 대사, 타이머, 파워 단어, 채점표.',
-  sa: 'اختبار محادثة تجريبي في استوديو تلفزيوني: أجزاء Starters وMovers وFlyers وKET وPET وIELTS مع عبارات الممتحن والمؤقتات والكلمات القوية وورقة الدرجات.',
-  vi: 'Thi thử nói trong trường quay: các phần Starters, Movers, Flyers, KET, PET và IELTS với lời giám khảo, đồng hồ đếm giờ, từ “ăn điểm” và phiếu chấm.',
+  en: 'Step into the TV studio and practise for your speaking exam.',
+  tk: 'Teleýaýlym studiýasyna giriň we gepleşik synagyna taýýarlanyň.',
+  ru: 'Войдите в телестудию и готовьтесь к устному экзамену.',
+  cn: '走进电视演播室，练习口语考试。',
+  cde: 'Komm ins TV-Studio und übe für deine mündliche Prüfung.',
+  es: 'Entra en el estudio de televisión y practica para tu examen oral.',
+  fr: 'Entre dans le studio télé et prépare ton examen oral.',
+  kr: 'TV 스튜디오에 들어가 말하기 시험을 연습해요.',
+  sa: 'ادخل استوديو التلفاز وتدرّب على امتحان المحادثة.',
+  vi: 'Bước vào trường quay và luyện thi nói.',
 },
 
 'talkShowNoParts': {

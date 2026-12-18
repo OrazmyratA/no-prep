@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 type RPSChoice = 'rock' | 'paper' | 'scissors';
 
@@ -137,15 +138,15 @@ export class RockPaperScissorsComponent implements OnInit, AfterViewInit, OnDest
       const allItems = await db.items.where('topicId').equals(this.topicId).sortBy('order');
       this.quizItems = allItems.filter(item => item.image && item.text);
 
-      this.cashSound = new Audio('assets/sound/cash.mp3');
+      this.cashSound = gameSound('assets/sound/cash.mp3');
       this.cashSound.load();
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.rewardRevealSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardRevealSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardRevealSound.load();
-      this.powerUpSound = new Audio('assets/sound/power-up.mp3');
+      this.powerUpSound = gameSound('assets/sound/power-up.mp3');
       this.powerUpSound.load();
 
       this.setupGame();

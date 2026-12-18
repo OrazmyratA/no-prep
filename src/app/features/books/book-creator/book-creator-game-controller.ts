@@ -1,3 +1,4 @@
+import { bookTopicSnapshot } from '../../../core/book-topic-copy';
 import { MARK_SIZE } from '../../../core/ai-topic/task-gaps';
 import { iconLinks, moveIconLink, removeIconLink, setIconLinks, upsertIconLink } from '../../../core/book-icon-links';
 import { BookElement, BookPage, numberedPageCount, pageIndexForNumber } from '../../../core/book.model';
@@ -386,22 +387,7 @@ export class BookCreatorGameController {
       return null;
     }
 
-    const snapshot = {
-      version: '1.0',
-      topic: {
-        id: topic.id,
-        name: topic.name,
-        createdAt: topic.createdAt,
-        updatedAt: topic.updatedAt
-      },
-      items: await Promise.all(items.map(async (item: any) => ({
-        text: item.text || '',
-        image: item.image ? await this.creator.blobToDataUrl(item.image) : null,
-        audio: item.audio ? await this.creator.blobToDataUrl(item.audio) : null,
-        order: item.order
-      })))
-    };
-
+    const snapshot = await bookTopicSnapshot(topic, items);
     return this.creator.bookLibrary.saveTopicSnapshot(this.creator.book.id, element.id, snapshot, topic.name);
   }
 }

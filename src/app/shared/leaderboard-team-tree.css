@@ -1,0 +1,276 @@
+/* No z-index on the host: its layers share the window with the baskets, so an apple can fall in
+   front of a basket while the meadow stays behind it. Order: meadow and leaves 0, baskets 2
+   (leaderboard-team-setup.css), apples 3, controls 4. */
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  background: linear-gradient(180deg, #4d9fd8, #dbeef0 52%, #86b548 62%, #2f6423);
+}
+
+.tree-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+:host(.tree-painted) .tree-layer {
+  opacity: 1;
+}
+
+/* A light breeze: a few pixels, slow, only moving finished layers. */
+.tree-leaves-back {
+  animation: tree-breeze 7s ease-in-out infinite alternate;
+}
+
+.tree-leaves-front,
+.tree-canopy {
+  animation: tree-breeze 5.5s ease-in-out infinite alternate-reverse;
+}
+
+.tree-leaves,
+.tree-canopy {
+  will-change: transform;
+}
+
+@keyframes tree-breeze {
+  from { transform: skewX(-0.35deg); }
+  to { transform: skewX(0.35deg); }
+}
+
+/* ===== The sign on two ropes ===== */
+.tree-sign {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  pointer-events: none;
+}
+
+.tree-sign-swing {
+  display: block;
+  transform-origin: 50% 0;
+  animation: tree-swing 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes tree-swing {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+.tree-sign-pull {
+  position: relative;
+  display: block;
+  padding-top: var(--rope);
+}
+
+.tree-rope {
+  position: absolute;
+  /* Longer than it looks: the top end is hidden in the leaves when the sign is pulled down. */
+  top: -2.5rem;
+  bottom: 2.6rem;
+  width: 7px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(-32deg, #e2c08a 0 3px, #9a6f3c 3px 5px);
+  box-shadow: 2px 2px 4px rgba(30, 20, 0, 0.35);
+}
+
+.tree-rope-left { left: 11px; }
+.tree-rope-right { right: 11px; }
+
+.tree-plank {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 6.6em;
+  min-height: 2.15em;
+  padding: 0.35rem 2rem 0.45rem;
+  background-size: 100% 100%;
+  color: #4a240a;
+  font-size: clamp(1.65rem, 3.4vh, 2.3rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.75), 0 -1px 1px rgba(60, 25, 0, 0.35);
+  filter: drop-shadow(0 8px 8px rgba(20, 40, 10, 0.45));
+  pointer-events: auto;
+  cursor: pointer;
+  transition: filter 150ms ease;
+}
+
+.tree-sign:hover:not(:disabled) .tree-plank {
+  filter: brightness(1.1) drop-shadow(0 11px 10px rgba(20, 40, 10, 0.5));
+}
+
+.tree-sign:focus-visible { outline: none; }
+.tree-sign:focus-visible .tree-plank { outline: 4px solid white; outline-offset: 2px; border-radius: 0.5rem; }
+.tree-sign:disabled .tree-plank { cursor: default; }
+
+/* ===== Trunk ===== */
+.tree-trunk {
+  position: absolute;
+  translate: -50% 0;
+  display: grid;
+  place-items: start center;
+  padding: 0.4rem 0 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.tree-trunk:disabled { cursor: default; }
+
+.tree-carved {
+  display: grid;
+  place-items: center;
+  min-width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 48% 52% 50% 50%;
+  background: radial-gradient(circle at 50% 60%, #f0cf9b, #c99355 70%, #9a6530);
+  box-shadow: inset 0 3px 5px rgba(50, 22, 4, 0.75), 0 1px 0 rgba(255, 225, 180, 0.4);
+  color: #4a240a;
+  font-size: 1.35rem;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.7);
+}
+
+/* ===== Birds ===== */
+.tree-birds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.tree-bird {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5rem;
+  opacity: 0;
+}
+
+.tree-bird-wing {
+  transform-box: fill-box;
+  transform-origin: 70% 100%;
+  animation: tree-flap 150ms ease-in-out infinite alternate;
+}
+
+@keyframes tree-flap {
+  to { transform: scaleY(-0.6); }
+}
+
+/* ===== Apples ===== */
+.tree-canopy {
+  position: absolute;
+  z-index: 3;
+  transform-origin: 50% 130%;
+}
+
+.tree-fruit {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(var(--cell) - 4px);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  /* The same transform the animations in the component start from. */
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  touch-action: manipulation;
+}
+
+.tree-fruit-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--fruit);
+  height: var(--fruit);
+  transition: scale 180ms cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+.tree-apple {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  max-width: none;
+}
+
+.tree-fruit:hover .tree-fruit-body,
+.tree-fruit:focus-visible .tree-fruit-body {
+  scale: 1.13;
+}
+
+.tree-fruit:focus-visible { outline: none; }
+.tree-fruit:focus-visible .tree-fruit-name { outline: 3px solid white; }
+
+.tree-fruit-face {
+  position: relative;
+  width: 62%;
+  height: 62%;
+  margin-top: 17%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 6px rgba(40, 0, 0, 0.5);
+}
+
+.tree-fruit-initial {
+  position: relative;
+  margin-top: 17%;
+  color: white;
+  font-size: calc(var(--fruit) * 0.44);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgba(60, 0, 0, 0.65), 0 0 2px rgba(60, 0, 0, 0.5);
+}
+
+.tree-fruit-name {
+  position: relative;
+  max-width: 100%;
+  margin-top: calc(var(--fruit) * -0.03);
+  padding: 0.08rem 0.55rem 0.12rem;
+  border-radius: 99px;
+  background: rgba(9, 34, 14, 0.78);
+  color: white;
+  font-size: clamp(0.8rem, calc(var(--fruit) * 0.22), 1.3rem);
+  font-weight: 800;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: opacity 150ms ease;
+}
+
+/* The apple turns over as it falls; its name shows upright, and large, when it lands. */
+.tree-fruit-falling .tree-fruit-name {
+  opacity: 0;
+}
+
+@media (max-width: 700px) {
+  .tree-fruit-name {
+    max-width: calc(var(--cell) - 2px);
+    padding: 0.05rem 0.25rem;
+    font-size: 0.68rem;
+  }
+
+  .tree-plank {
+    min-width: 8rem;
+    min-height: 3rem;
+    padding: 0.3rem 1.4rem;
+    font-size: 1.2rem;
+  }
+}

@@ -82,7 +82,7 @@
           class="team-half"
           [class.team-half-second]="board.teamNumber === 2">
           <div class="team-half-header">
-            <strong class="team-half-name">{{ 'team' | translate }} {{ board.teamNumber }}</strong>
+            <strong class="team-half-name">{{ 'gameTeamNumber' | translate: { number: board.teamNumber } }}</strong>
             <span class="team-half-score">{{ foundCount(board) }}/{{ board.words.length }}</span>
             <div class="progress-track">
               <div class="progress-fill" [style.width.%]="progressPercent(board)"></div>
@@ -162,27 +162,9 @@
       *ngIf="gameFinished"
       [title]="finishTitle"
       [message]="finishMessage"
+      [rankings]="finishResults"
       (playAgain)="resetGame()"
       (activities)="onMenuAction('activity')">
-      <!-- Two teams: one coloured bar per team, like the reveal game's team results -->
-      <div *ngIf="finishResults.length" class="space-y-4 mt-6">
-        <div *ngFor="let result of finishResults; trackBy: trackByFinishResult" class="flex items-center gap-3">
-          <div class="w-12 text-center font-bold text-xl">{{ result.medal }}</div>
-          <div class="w-28 font-semibold text-left" [style.color]="result.color">{{ result.name }}</div>
-          <div class="flex-1 h-10 bg-ink/10 rounded-full overflow-hidden">
-            <div *ngIf="result.found > 0"
-                 class="result-bar h-full rounded-full flex items-center justify-end pr-3 text-white font-bold"
-                 [style.width.%]="result.percent"
-                 [style.backgroundColor]="result.color">
-              {{ result.found }}/{{ result.total }}
-            </div>
-            <div *ngIf="result.found === 0"
-                 class="h-full flex items-center pl-3 text-ink-faint font-bold">
-              0/{{ result.total }}
-            </div>
-          </div>
-        </div>
-      </div>
     </app-game-finish-overlay>
 
     <app-game-countdown [label]="countdown.label" [blocking]="countdown.active"></app-game-countdown>

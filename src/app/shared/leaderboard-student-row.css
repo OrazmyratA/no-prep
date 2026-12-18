@@ -403,3 +403,29 @@
   color: #9ca3af;
   white-space: nowrap;
 }
+
+/* Narrow column (many teams): picture and star leave no room beside them, so the name goes below. */
+@container (max-width: 17rem) {
+  .lb-row-student {
+    display: contents;
+  }
+
+  .lb-row-name {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin-top: -0.45rem;
+    padding-bottom: 0.3rem;
+    text-align: center;
+  }
+
+  .lb-row-absent-badge {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: center;
+  }
+
+  .lb-row-score {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

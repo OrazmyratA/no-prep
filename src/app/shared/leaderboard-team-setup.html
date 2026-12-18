@@ -1,16 +1,76 @@
-<div class="team-setup-panel">
-  <h2 class="team-setup-title">{{ 'leaderboardTeamSetupTitle' | translate }}</h2>
+<div class="team-setup-panel" [class.team-setup-done]="!treeOpen">
+  <app-leaderboard-team-tree
+    [students]="treeStudents"
+    [order]="treeOrder"
+    [left]="waiting.length"
+    [bare]="!treeOpen"
+    [avatarOf]="avatarOf"
+    (hit)="hitTree()"
+    (pick)="pickFruit($event)">
+  </app-leaderboard-team-tree>
 
-  <p class="team-setup-instruction" [class.team-setup-instruction-armed]="selectedTeam">
-    <ng-container *ngIf="!selectedTeam">{{ 'leaderboardTeamPickTeamHint' | translate }}</ng-container>
-    <ng-container *ngIf="selectedTeam">
-      {{ 'leaderboardTeamPickStudentsHint' | translate }} <strong>{{ selectedTeam.name }}</strong>
-    </ng-container>
-  </p>
+  <div class="team-hud">
+    <div class="team-hud-group">
+      <button
+        type="button"
+        class="team-hud-btn team-hud-round"
+        (click)="cancel()"
+        [attr.title]="'leaderboardPickerBannerCancel' | translate"
+        [attr.aria-label]="'leaderboardPickerBannerCancel' | translate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+      <div class="team-hud-text">
+        <h2 class="team-setup-title">{{ 'leaderboardTeamSetupTitle' | translate }}</h2>
+        <p class="team-setup-instruction" [class.team-setup-instruction-armed]="selectedTeam">
+          {{ hintKey | translate }} <strong *ngIf="selectedTeam">{{ selectedTeam.name }}</strong>
+        </p>
+      </div>
+    </div>
 
-  <div class="team-setup-body">
-    <div class="team-unassigned-list">
-      <h3 class="team-column-title">{{ 'leaderboardTeamSetupUnassigned' | translate }}</h3>
+    <div class="team-hud-group team-hud-actions">
+      <div class="team-stepper">
+        <button
+          type="button"
+          [disabled]="workingTeams.length < 3"
+          (click)="deleteTeam(workingTeams[workingTeams.length - 1])"
+          [attr.title]="'leaderboardTeamDelete' | translate"
+          [attr.aria-label]="'leaderboardTeamDelete' | translate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+        </button>
+        <span class="team-stepper-count">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18l-2 9H5zM6 11a6 7 0 0 1 12 0M9.5 14.5v2.5M14.5 14.5v2.5" /></svg>
+          {{ workingTeams.length }}</span>
+        <button
+          type="button"
+          (click)="addTeam()"
+          [attr.title]="'leaderboardTeamAddTeam' | translate"
+          [attr.aria-label]="'leaderboardTeamAddTeam' | translate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
+        </button>
+      </div>
+      <button type="button" class="team-hud-btn" *ngIf="!treeOpen && !unassigned.length" (click)="backToTree()">
+        <span aria-hidden="true">🌳</span> {{ 'leaderboardTreeAgain' | translate }}
+      </button>
+      <button
+        type="button"
+        class="team-hud-btn"
+        [disabled]="!roster.length || mixingBlocked"
+        [attr.title]="unassigned.length || treeOpen ? null : ('leaderboardTeamMixHint' | translate)"
+        (click)="dealRandomly()">
+        <span aria-hidden="true">🎲</span>
+        {{ (unassigned.length || treeOpen ? 'leaderboardTeamRandom' : 'leaderboardTeamRandomAgain') | translate }}
+      </button>
+      <button type="button" class="team-hud-btn team-hud-save" [disabled]="!canStart" (click)="start()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L19 7" /></svg>
+        {{ 'leaderboardTeamStart' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div class="team-setup-body" [class.team-setup-body-tree]="treeOpen">
+    <!-- Only absent students can be left here once the tree is empty. -->
+    <div class="team-unassigned-list" *ngIf="!treeOpen && unassigned.length">
+      <h3 class="team-column-title">{{ 'leaderboardTeamSetupUnassigned' | translate }} <span class="team-count">{{ unassigned.length }}</span></h3>
       <div class="team-chip-list">
         <button
           *ngFor="let student of unassigned; trackBy: trackByItemId"
@@ -24,7 +84,6 @@
           </span>
           <span class="team-chip-name">{{ student.text }}</span>
         </button>
-        <p *ngIf="!unassigned.length" class="team-empty-hint">{{ 'leaderboardTeamAllAssigned' | translate }}</p>
       </div>
     </div>
 
@@ -32,9 +91,20 @@
       <div
         *ngFor="let team of workingTeams; trackBy: trackByTeamId"
         class="team-column"
+        [attr.data-basket]="team.id"
         [class.team-column-selected]="selectedTeamId === team.id"
         [style.--team-color]="team.color"
         (click)="selectTeam(team)">
+        <ng-container *ngIf="treeOpen">
+          <img class="basket-art" [src]="basketOf(team).back" alt="" draggable="false">
+          <div class="basket-pile" aria-hidden="true">
+            <span *ngFor="let student of landedMembersOf(team) | slice: 0 : 9; trackBy: trackByItemId" class="basket-apple">
+              <img [src]="appleOf(student)" alt="" draggable="false">
+              <img *ngIf="avatarUrl(student) as url" class="basket-apple-face" [src]="url" alt="" draggable="false">
+            </span>
+          </div>
+          <img class="basket-art" [src]="basketOf(team).front" alt="" draggable="false">
+        </ng-container>
         <header class="team-column-header">
           <span class="team-column-select-check" *ngIf="selectedTeamId === team.id" aria-hidden="true">✓</span>
           <input
@@ -45,7 +115,9 @@
             (click)="$event.stopPropagation(); armTeam(team)"
             (change)="renameTeam(team, nameInput.value)"
             [placeholder]="'leaderboardTeamNamePlaceholder' | translate">
+          <span class="team-count">{{ landedMembersOf(team).length }}</span>
           <button
+            *ngIf="!treeOpen"
             type="button"
             class="team-delete-btn"
             (click)="$event.stopPropagation(); deleteTeam(team)"
@@ -55,7 +127,7 @@
           </button>
         </header>
 
-        <div class="team-swatch-row" (click)="$event.stopPropagation()">
+        <div class="team-swatch-row" *ngIf="!treeOpen" (click)="$event.stopPropagation()">
           <button
             *ngFor="let c of themeService.colorThemes"
             type="button"
@@ -69,7 +141,7 @@
 
         <div class="team-member-list">
           <button
-            *ngFor="let student of membersOf(team); trackBy: trackByItemId"
+            *ngFor="let student of landedMembersOf(team); trackBy: trackByItemId"
             type="button"
             class="team-chip"
             [class.team-chip-armed]="selectedTeam"
@@ -81,24 +153,10 @@
             </span>
             <span class="team-chip-name">{{ student.text }}</span>
           </button>
-          <p *ngIf="!membersOf(team).length" class="team-empty-hint">{{ 'leaderboardTeamTapHint' | translate }}</p>
+          <p *ngIf="!treeOpen && !membersOf(team).length" class="team-empty-hint">{{ 'leaderboardTeamTapHint' | translate }}</p>
         </div>
+        <div class="team-landed" *ngFor="let name of landedNames.get(team.id)" aria-live="polite"><span>{{ name }}</span></div>
       </div>
-
-      <button type="button" class="team-add-btn" (click)="addTeam()">
-        <span aria-hidden="true">+</span> {{ 'leaderboardTeamAddTeam' | translate }}
-      </button>
     </div>
   </div>
-
-  <p *ngIf="!canStart" class="team-setup-hint">{{ 'leaderboardTeamMinRequired' | translate }}</p>
-
-  <footer class="team-setup-actions">
-    <button type="button" class="team-setup-btn team-setup-btn-cancel" (click)="cancel()">
-      <span aria-hidden="true">✕</span> {{ 'leaderboardPickerBannerCancel' | translate }}
-    </button>
-    <button type="button" class="team-setup-btn team-setup-btn-save" [disabled]="!canStart" (click)="start()">
-      <span aria-hidden="true">💾</span> {{ 'leaderboardTeamStart' | translate }}
-    </button>
-  </footer>
 </div>

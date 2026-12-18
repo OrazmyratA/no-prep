@@ -12,6 +12,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface LetterTile {
   id: string;
@@ -105,15 +106,15 @@ export class AnagramComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.flipSound = new Audio('assets/sound/flip.mp3');
+      this.flipSound = gameSound('assets/sound/flip.mp3');
       this.flipSound.load();
-      this.captureSound = new Audio('assets/sound/capture.mp3');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
       this.captureSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardSound.load();
 
       this.solvedWordIndexes.clear();
@@ -194,18 +195,18 @@ export class AnagramComponent implements OnInit, OnDestroy {
     }
 
     if (!draggedFromSource || !droppedToTarget) {
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       return;
     }
 
     const targetIndex = this.getTargetIndexFromId(event.container.id);
     if (targetIndex === null) {
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       return;
     }
 
     if (this.targetLetters[targetIndex] !== null) {
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       return;
     }
 
@@ -219,13 +220,13 @@ export class AnagramComponent implements OnInit, OnDestroy {
     const correctLetter = originalIndex === undefined ? '' : this.originalWord[originalIndex];
     if (tile.letter !== correctLetter) {
       this.missedWordIndexes.add(this.currentIndex);
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       return;
     }
 
     sourceData.splice(event.previousIndex, 1);
     this.targetLetters[targetIndex] = tile;
-    this.playSound(this.flipSound, 0.3);
+    this.playSound(this.flipSound);
     this.normalizeKeyboardSourceSelection();
     this.cdr.detectChanges();
 
@@ -263,7 +264,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
     }
     this.normalizeKeyboardSourceSelection();
     this.cdr.detectChanges();
-    this.playSound(this.flipSound, 0.2);
+    this.playSound(this.flipSound);
   }
 
   // The last word was just solved and the 2s "well done" pause is still running. Navigating
@@ -273,7 +274,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
     this.clearAdvanceTimer();
     this.stopCurrentItemAudio();
     this.gameFinished = true;
-    this.playSound(this.rewardSound, 0.75);
+    this.playSound(this.rewardSound);
     this.cdr.detectChanges();
     return true;
   }
@@ -308,9 +309,8 @@ export class AnagramComponent implements OnInit, OnDestroy {
     }
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume: number = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (sound) {
-      sound.volume = volume;
       sound.currentTime = 0;
       sound.play().catch(e => console.debug('Sound error:', e));
     }
@@ -352,7 +352,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
 
   toggleMediaFlip() {
     this.isMediaFlipped = !this.isMediaFlipped;
-    this.playSound(this.captureSound, 0.65);
+    this.playSound(this.captureSound);
   }
 
   resetGame() {
@@ -389,7 +389,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
     const targetIndex = this.targetLetters.findIndex((slot, i) => slot === null && !this.pendingTargetIndexes.has(i));
 
     if (targetIndex === -1) {
-      this.playSound(this.buzzSound, 0.3);
+      this.playSound(this.buzzSound);
       return;
     }
 
@@ -398,7 +398,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
 
     if (tile.letter !== correctLetter) {
       this.missedWordIndexes.add(this.currentIndex);
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       this.triggerShake(tile.id);
       return;
     }
@@ -406,7 +406,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
     this.pendingPlacementTileIds.add(tile.id);
     this.pendingTargetIndexes.add(targetIndex);
     this.triggerFlyAnimation(tile.id);
-    this.playSound(this.flipSound, 0.3);
+    this.playSound(this.flipSound);
 
     this.setFeedbackTimeout(() => {
       // Re-locate the tile by reference rather than trusting the index captured at click
@@ -528,7 +528,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
 
   private placeKeyboardSourceLetter(index: number) {
     if (index < 0 || index >= this.sourceLetters.length) {
-      this.playSound(this.buzzSound, 0.25);
+      this.playSound(this.buzzSound);
       return;
     }
     this.selectLetterByClick(this.sourceLetters[index], index);
@@ -537,7 +537,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
   private returnLastPlacedLetter() {
     const targetIndex = this.targetLetters.map(Boolean).lastIndexOf(true);
     if (targetIndex === -1) {
-      this.playSound(this.buzzSound, 0.25);
+      this.playSound(this.buzzSound);
       return;
     }
 
@@ -550,7 +550,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
       this.sourceLetters.push(tile);
       this.keyboardSelectedSourceIndex = this.sourceLetters.length - 1;
     }
-    this.playSound(this.flipSound, 0.25);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
   }
 
@@ -579,7 +579,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
       target: this.targetLetters.map(tile => (tile ? { ...tile } : null)),
       source: this.sourceLetters.map(tile => ({ ...tile }))
     });
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.clearAdvanceTimer();
 
     // No moving on by itself: the teacher presses Next (it glows). Only the last solve leads on
@@ -593,7 +593,7 @@ export class AnagramComponent implements OnInit, OnDestroy {
       if (this.solvedWordIndexes.size >= this.items.length) {
         this.stopCurrentItemAudio();
         this.gameFinished = true;
-        this.playSound(this.rewardSound, 0.75);
+        this.playSound(this.rewardSound);
         this.cdr.detectChanges();
         return;
       }

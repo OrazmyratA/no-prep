@@ -2,6 +2,97 @@ import type { TranslationDictionary } from './language-types';
 
 export const GAME_COMMON_TRANSLATIONS: TranslationDictionary = {
 
+'gameSoundOn': {
+  en: 'Turn game sounds on',
+  tk: 'Oýun seslerini aç',
+  ru: 'Включить звуки игры',
+  cn: '打开游戏声音',
+  cde: 'Spielgeräusche einschalten',
+  es: 'Activar los sonidos del juego',
+  fr: 'Activer les sons du jeu',
+  kr: '게임 소리 켜기',
+  sa: 'تشغيل أصوات اللعبة',
+  vi: 'Bật âm thanh trò chơi',
+},
+
+'gameSoundOff': {
+  en: 'Turn game sounds off',
+  tk: 'Oýun seslerini öçür',
+  ru: 'Выключить звуки игры',
+  cn: '关闭游戏声音',
+  cde: 'Spielgeräusche ausschalten',
+  es: 'Apagar los sonidos del juego',
+  fr: 'Couper les sons du jeu',
+  kr: '게임 소리 끄기',
+  sa: 'إيقاف أصوات اللعبة',
+  vi: 'Tắt âm thanh trò chơi',
+},
+
+'gameSoundVolume': {
+  en: 'Game sound volume',
+  tk: 'Oýun sesiniň güýji',
+  ru: 'Громкость звуков игры',
+  cn: '游戏音量',
+  cde: 'Lautstärke der Spielgeräusche',
+  es: 'Volumen de los sonidos del juego',
+  fr: 'Volume des sons du jeu',
+  kr: '게임 소리 크기',
+  sa: 'مستوى صوت اللعبة',
+  vi: 'Âm lượng trò chơi',
+},
+
+'gameWinnerIs': {
+  en: 'And the winner is…',
+  tk: 'Ýeňiji bolsa…',
+  ru: 'А победитель…',
+  cn: '获胜者是……',
+  cde: 'Und gewonnen hat …',
+  es: 'Y el ganador es…',
+  fr: 'Et le gagnant est…',
+  kr: '우승자는…',
+  sa: 'والفائز هو…',
+  vi: 'Và đội thắng là…',
+},
+
+'gameDraw': {
+  en: 'It\'s a draw!',
+  tk: 'Deňme-deň!',
+  ru: 'Ничья!',
+  cn: '平局！',
+  cde: 'Unentschieden!',
+  es: '¡Empate!',
+  fr: 'Match nul !',
+  kr: '무승부!',
+  sa: 'تعادل!',
+  vi: 'Hòa!',
+},
+
+'gameTeamWins': {
+  en: '{team} wins!',
+  tk: '{team} ýeňdi!',
+  ru: '{team} победила!',
+  cn: '{team}获胜！',
+  cde: '{team} gewinnt!',
+  es: '¡{team} gana!',
+  fr: '{team} gagne !',
+  kr: '{team} 승리!',
+  sa: 'فاز {team}!',
+  vi: '{team} thắng!',
+},
+
+'gameTeamNumber': {
+  en: 'Team {number}',
+  tk: '{number}-nji topar',
+  ru: 'Команда {number}',
+  cn: '第{number}队',
+  cde: 'Team {number}',
+  es: 'Equipo {number}',
+  fr: 'Équipe {number}',
+  kr: '{number}팀',
+  sa: 'الفريق {number}',
+  vi: 'Đội {number}',
+},
+
 
 
 'backToActivities': {

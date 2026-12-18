@@ -45,7 +45,7 @@
       <div class="char-bg" [style.background]="getTeamColor(team.id)">
         <img
           [src]="'assets/images/characters/' + team.id + '.webp'"
-          [alt]="('squidGameTeamLabel' | translate) + ' ' + team.id"
+          [alt]="team.name"
           class="squid-char-img"
         />
       </div>
@@ -57,7 +57,7 @@
            *ngFor="let team of teams; let teamIndex = index; trackBy: trackByTeamId">
         <div class="btn-avatar-indicator" [style.background]="getTeamColor(team.id)">
           <img [src]="'assets/images/characters/' + team.id + '.webp'"
-               class="btn-avatar-img" [alt]="('squidGameTeamLabel' | translate) + ' ' + team.id">
+               class="btn-avatar-img" [alt]="team.name">
         </div>
         <button
           class="squid-team-btn"
@@ -87,9 +87,9 @@
         <div class="quiz-team-badge">
           <div class="char-bg" [style.background]="getTeamColor(currentQuiz.team.id)">
             <img [src]="'assets/images/characters/' + currentQuiz.team.id + '.webp'"
-                 class="squid-char-img" [alt]="('squidGameTeamLabel' | translate) + ' ' + currentQuiz.team.id" />
+                 class="squid-char-img" [alt]="currentQuiz.team.name" />
           </div>
-          <span class="text-white font-bold text-lg">{{ 'squidGameTeamLabel' | translate }} {{ currentQuiz.team.id }}</span>
+          <span class="text-white font-bold text-lg">{{ currentQuiz.team.name }}</span>
         </div>
       </div>
 
@@ -169,27 +169,10 @@
   <!-- ── Result window (reveal-game style) ────────────────────── -->
   <app-game-finish-overlay
     *ngIf="gameStatus === 'finished' && resultVisible"
-    [title]="'gameResults' | translate"
+    [title]="finishTitle"
+    [rankings]="finishRankings"
     (playAgain)="resetGame()"
     (activities)="onMenuAction('activity')">
-    <div class="space-y-4 mt-6">
-      <div *ngFor="let entry of rankedTeamsForResult" class="flex items-center gap-3">
-        <div class="w-10 text-center font-bold text-xl flex-shrink-0">{{ entry.medal }}</div>
-        <img [src]="'assets/images/characters/' + entry.team.id + '.webp'"
-             class="w-9 h-9 rounded-full object-contain flex-shrink-0"
-             [alt]="('squidGameTeamLabel' | translate) + ' ' + entry.team.id">
-        <div class="w-20 font-semibold text-ink flex-shrink-0 text-sm text-left">{{ 'squidGameTeamLabel' | translate }} {{ entry.team.id }}</div>
-        <div class="flex-1 h-10 bg-ink/10 rounded-full overflow-hidden">
-          <div class="h-full rounded-full flex items-center justify-end pr-3 text-white font-bold text-sm"
-               [style.width.%]="(entry.team.step / maxTeamStep) * 100"
-               [style.backgroundColor]="getTeamColor(entry.team.id)"
-               style="transition: width 0.6s ease-out; min-width: 2rem;">
-            <span *ngIf="entry.team.step > 0">{{ entry.team.step }}</span>
-          </div>
-        </div>
-        <div class="w-14 text-right font-bold text-ink flex-shrink-0 text-sm">{{ entry.team.step }}/{{ totalSteps }}</div>
-      </div>
-    </div>
   </app-game-finish-overlay>
 
 

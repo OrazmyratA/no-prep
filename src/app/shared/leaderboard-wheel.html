@@ -4,7 +4,7 @@
     type="button"
     class="lb-wheel-spin-btn"
     (click)="spin()"
-    [disabled]="spinning || entries.length === 0">
+    [disabled]="spinning || shuffling || entries.length === 0">
     {{ spinning ? ('spinWheelSpinning' | translate) : ('spinWheelSpin' | translate) }}
   </button>
 </div>

@@ -464,12 +464,6 @@
 .quiz-confirm-oops:hover { transform: scale(1.12); filter: brightness(1.1); }
 
 /* ── Victory overlay ─────────────────────────────────────────── */
-.victory-team-name {
-  font-size: 1.35rem;
-  font-weight: 900;
-  margin-bottom: 0.75rem;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
-}
 
 .gift-box-popup {
   position: relative;

@@ -33,6 +33,7 @@ import { plainText } from './writing-text';
 import { CommonModule } from '@angular/common';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 // Reading Detective (docs/reading-detective.md): one reading text, up to seven stages (each one
 // only when the topic has items for it; the teacher can switch stages off on the start screen).
@@ -239,7 +240,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
         this.router.navigate(['/topics', this.topicId, 'activities']);
         return;
       }
-      this.buzzSound = this.loadSound('assets/sound/buzz.mp3');
+      this.buzzSound = this.loadSound('assets/sound/try-again.wav');
       this.collectSound = this.loadSound('assets/sound/collect.mp3');
       this.flipSound = this.loadSound('assets/sound/flip.mp3');
       this.popSound = this.loadSound('assets/sound/pop.mp3');
@@ -440,12 +441,12 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     } else if (stage === 'statements') {
       score.total = this.text.statements.length;
       score.proofTotal = this.text.statements.filter(statement => statement.proof >= 0).length;
-      this.playSound(this.flipSound, 0.4);
+      this.playSound(this.flipSound);
     } else if (stage === 'choice') {
       this.choiceOptions = this.text.choices.map(choice => shuffled(choice.options));
       score.total = this.text.choices.length;
       score.proofTotal = this.text.choices.filter(choice => choice.proof >= 0).length;
-      this.playSound(this.flipSound, 0.4);
+      this.playSound(this.flipSound);
     } else if (stage === 'word') {
       this.wordHits = new Set();
       score.total = this.text.wordTasks.length;
@@ -461,7 +462,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
       this.answered = new Map();
       this.justAnswered = -1;
       score.total = this.questions.length;
-      this.playSound(this.flipSound, 0.4);
+      this.playSound(this.flipSound);
     } else {
       this.headingOptions = shuffled(this.text.headings);
       this.usedHeadings = new Set();
@@ -480,7 +481,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.busy = false;
     if (this.nextStage()) {
       this.view = 'between';
-      this.playSound(this.stageSound, 0.6);
+      this.playSound(this.stageSound);
     } else {
       this.showResults();
     }
@@ -492,7 +493,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.pendingNext = null;
     this.readTimers.clear();
     this.view = 'results';
-    this.playSound(this.rewardSound, 0.75);
+    this.playSound(this.rewardSound);
     void this.celebrate();
     this.cdr.detectChanges();
   }
@@ -577,7 +578,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.busy = true;
     this.freshWords = new Set(match);
     match.forEach(id => hits.add(id));
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => findingWord ? this.nextTask() : this.nextKey());
   }
@@ -591,7 +592,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
       this.finishStage();
       return;
     }
-    this.playSound(this.popSound, 0.35);
+    this.playSound(this.popSound);
     this.cdr.detectChanges();
   }
 
@@ -695,7 +696,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     }
     this.busy = true;
     this.skipping = true;
-    this.playSound(this.flipSound, 0.3);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
     this.waitForNext(next);
   }
@@ -751,7 +752,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.usedCards.add(card.id);
     this.filledGaps.add(gap.id);
     this.justAnswered = gap.id;
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextGap());
   }
@@ -766,7 +767,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
       this.finishStage();
       return;
     }
-    this.playSound(this.popSound, 0.35);
+    this.playSound(this.popSound);
     this.cdr.detectChanges();
   }
 
@@ -798,7 +799,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.chosenOption = index;
     this.wrongOption = -1;
     this.taskPhase = 'done';
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextTask());
   }
@@ -826,7 +827,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.justMatched = paragraph;
     this.wrongParagraph = -1;
     this.taskPhase = 'done';
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextTask());
   }
@@ -903,7 +904,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.taskPhase = 'done';
     this.clozeFilled.add(cloze.id);
     this.freshWords = new Set(cloze.words);
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextTask());
   }
@@ -971,7 +972,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
   /** Right answer: now prove it in the text - or, with nothing to prove, move on. */
   private afterRightAnswer(proof: number, notGiven: boolean) {
     this.wrongOption = -1;
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     if (proof >= 0) {
       this.taskPhase = 'prove';
       this.proofMistakes = 0;
@@ -996,7 +997,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.justProved = sentence.id;
     this.taskPhase = 'done';
     this.busy = true;
-    this.playSound(this.collectSound, 0.55);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextTask());
   }
@@ -1013,7 +1014,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
       this.finishStage();
       return;
     }
-    this.playSound(this.flipSound, 0.4);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
     this.showCurrentCloze();
   }
@@ -1052,7 +1053,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.busy = true;
     this.answered.set(sentence.id, this.questionIndex + 1);
     this.justAnswered = sentence.id;
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextQuestion());
   }
@@ -1067,7 +1068,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
       this.finishStage();
       return;
     }
-    this.playSound(this.flipSound, 0.4);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
   }
 
@@ -1143,7 +1144,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.phase = 'choosing';
     this.timerTotalMs = headingSeconds(paragraph.words.length, this.level) * 1000;
     this.timerLeftMs = this.timerTotalMs;
-    this.playSound(this.flipSound, 0.4);
+    this.playSound(this.flipSound);
     this.runTimer();
     this.cdr.detectChanges();
   }
@@ -1178,7 +1179,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.usedHeadings.add(heading.id);
     this.headingResults.set(paragraph.id, { heading: heading.id, firstTry, missed: false });
     this.phase = 'matched';
-    this.playSound(this.collectSound, 0.55);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextParagraph());
   }
@@ -1190,7 +1191,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     this.usedHeadings.add(paragraph.heading);
     this.headingResults.set(paragraph.id, { heading: paragraph.heading, firstTry: false, missed: true });
     this.phase = 'missed';
-    this.playSound(this.buzzSound, 0.3);
+    this.playSound(this.buzzSound);
     this.cdr.detectChanges();
     this.waitForNext(() => this.nextParagraph());
   }
@@ -1319,7 +1320,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     else this.mistakes++;
     mark();
     this.missionShake = true;
-    this.playSound(this.buzzSound, 0.4);
+    this.playSound(this.buzzSound);
     this.cdr.detectChanges();
     this.timers.set(() => {
       unmark();
@@ -1469,14 +1470,13 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
   }
 
   private loadSound(src: string): HTMLAudioElement {
-    const sound = new Audio(src);
+    const sound = gameSound(src);
     sound.load();
     return sound;
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(e => console.debug('Sound error:', e));
   }

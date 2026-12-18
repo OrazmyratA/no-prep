@@ -13,6 +13,7 @@ import { renderLeaderboardImage } from './leaderboard-share-image';
 import { LeaderboardEntry } from './leaderboard.model';
 import { Team } from './leaderboard-team.model';
 import { TimerPhase } from './leaderboard-timer';
+import { LeaderboardWheelComponent } from './leaderboard-wheel';
 
 const ACTIVE_TOPIC_STORAGE_KEY = 'leaderboardActiveTopicId';
 
@@ -24,6 +25,7 @@ const ACTIVE_TOPIC_STORAGE_KEY = 'leaderboardActiveTopicId';
 })
 export class RandomPickerComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('fabButton') fabButtonRef?: ElementRef<HTMLButtonElement>;
+  @ViewChild(LeaderboardWheelComponent) wheelRef?: LeaderboardWheelComponent;
 
   topics: Topic[] = [];
   private overlayOpenValue = false;
@@ -156,7 +158,7 @@ export class RandomPickerComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Session-only, like teams — resets on topic reload/app restart. An absent student is fully
   // locked out of scoring and the wheel (enforced in awardPoint/deductPoint/wheelEntries below).
-  private absentItemIds = new Set<number>();
+  absentItemIds = new Set<number>();
 
   // Last few point/absent-changing actions, most-recent last, so the teacher can walk back
   // several accidental taps in a row rather than just the very last one. Each undo() call pops
@@ -1094,7 +1096,8 @@ export class RandomPickerComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.destroyed) return;
     this.scores = new Map();
     this.baselinePoints = new Map();
-    this.cdr.detectChanges();
+    // Fresh scores start a fresh round: everyone back on the wheel, in a new order.
+    this.refillWheel();
   }
 
   // Docks a point from a whole group in one tap — tapping the class name (the title next to the
@@ -1326,7 +1329,11 @@ export class RandomPickerComponent implements OnInit, AfterViewInit, OnDestroy {
       const idx = this.wheelTeamRotation.indexOf(groupId);
       if (idx !== -1) this.wheelTeamPointer = (idx + 1) % this.wheelTeamRotation.length;
     }
-    if (this.usedWheelItemIds.size >= this.roster.length) {
+    // Absent students never get a turn, so the round ends without waiting for them.
+    const everyoneWent = this.roster.every(
+      i => i.id == null || this.absentItemIds.has(i.id) || this.usedWheelItemIds.has(i.id)
+    );
+    if (everyoneWent) {
       this.usedWheelItemIds.clear();
       this.reshuffleWheelOrder();
     }
@@ -1336,13 +1343,26 @@ export class RandomPickerComponent implements OnInit, AfterViewInit, OnDestroy {
   // students still marked "used" from the other mode's round, and the teacher wants a full
   // pool again without waiting for it to exhaust and auto-reset.
   resetWheelPool() {
+    // The wheel is already on its way to a student — let that turn finish first.
+    if (this.wheelRef?.spinning || this.wheelRef?.shuffling) return;
+    this.refillWheel();
+  }
+
+  private refillWheel() {
     this.usedWheelItemIds.clear();
     this.reshuffleWheelOrder();
+    this.cdr.detectChanges();
+    this.wheelRef?.playShuffle();
     this.cdr.detectChanges();
   }
 
   private reshuffleWheelOrder() {
-    this.wheelOrder = this.computeInterleavedWheelOrder();
+    // In a small class a shuffle can come out in the old order, which looks like nothing happened.
+    const previous = this.wheelOrder.join();
+    for (let attempt = 0; attempt < 10; attempt++) {
+      this.wheelOrder = this.computeInterleavedWheelOrder();
+      if (this.wheelOrder.join() !== previous) break;
+    }
     this.wheelTeamRotation = this.shuffle(this.computeWheelGroupIds());
     this.wheelTeamPointer = 0;
   }

@@ -10,7 +10,7 @@ import { Subscription } from 'rxjs';
 import { BookLibraryService } from '../../../core/book-library';
 import { GuidePitchService } from '../../../core/guide-pitch';
 import { DbService } from '../../../core/db';
-import { normalizeCefrLevel, normalizeSpeakingExam } from '../../../core/db.model';
+import { normalizeCefrLevel, normalizeSpeakingExam, normalizeStoryBubble } from '../../../core/db.model';
 import { LanguageService } from '../../../core/language';
 import { showAppNotification } from '../../../core/notification';
 import { PlatformFileService } from '../../../core/platform-file';
@@ -2122,7 +2122,8 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
         ? await Promise.all(snapshotItems.map(async (item: any) => ({
             text: String(item?.text || ''),
             image: item?.image ? await dataUrlToBlob(String(item.image), 'image') : undefined,
-            audio: item?.audio ? await dataUrlToBlob(String(item.audio), 'audio') : undefined
+            audio: item?.audio ? await dataUrlToBlob(String(item.audio), 'audio') : undefined,
+            bubble: normalizeStoryBubble(item?.bubble)
           })))
         : [{ text: name, image: undefined, audio: undefined }];
       await this.db.addItems(newTopicId, items);

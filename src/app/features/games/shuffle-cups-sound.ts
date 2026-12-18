@@ -1,6 +1,8 @@
 // The slide of a cup across the table, made here instead of from a clip so it always lasts exactly
 // as long as the swap, whichever speed the teacher chose: a soft sweep of noise, then a light tap
 // as the cup lands.
+import { gameSoundGain } from '../../core/game-sound';
+
 const SLIDE_VOLUME = 0.55;
 const TAP_VOLUME = 0.3;
 const TAP_SECONDS = 0.07;
@@ -35,7 +37,7 @@ export class CupSlideSound {
     filter.frequency.linearRampToValueAtTime(600, end);
     const slide = context.createGain();
     slide.gain.setValueAtTime(0.0001, start);
-    slide.gain.linearRampToValueAtTime(SLIDE_VOLUME, start + seconds * 0.35);
+    slide.gain.linearRampToValueAtTime(Math.max(0.0001, SLIDE_VOLUME * gameSoundGain()), start + seconds * 0.35);
     slide.gain.linearRampToValueAtTime(0.0001, end);
     source.connect(filter).connect(slide).connect(context.destination);
     source.start(start);
@@ -45,7 +47,7 @@ export class CupSlideSound {
     tap.frequency.setValueAtTime(190, end - TAP_SECONDS);
     tap.frequency.exponentialRampToValueAtTime(90, end);
     const tapGain = context.createGain();
-    tapGain.gain.setValueAtTime(TAP_VOLUME, end - TAP_SECONDS);
+    tapGain.gain.setValueAtTime(Math.max(0.0001, TAP_VOLUME * gameSoundGain()), end - TAP_SECONDS);
     tapGain.gain.exponentialRampToValueAtTime(0.0001, end);
     tap.connect(tapGain).connect(context.destination);
     tap.start(end - TAP_SECONDS);

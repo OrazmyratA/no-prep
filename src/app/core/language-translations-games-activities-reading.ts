@@ -17,16 +17,16 @@ export const GAME_READING_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameReadingDetectiveDesc': {
-  en: 'Find the key words, find the sentences that answer the questions, then read paragraph by paragraph and match the headings (KET, PET, IELTS).',
-  tk: 'Esasy sözleri tapyň, soraglara jogap berýän sözlemleri tapyň, soňra abzas-abzas okap, sözbaşylary deňeşdiriň (KET, PET, IELTS).',
-  ru: 'Найдите ключевые слова, найдите предложения, отвечающие на вопросы, затем читайте абзац за абзацем и подбирайте заголовки (KET, PET, IELTS).',
-  cn: '找出关键词，找出回答问题的句子，然后逐段阅读并匹配标题（KET、PET、IELTS）。',
-  cde: 'Finde die Schlüsselwörter und die Sätze, die die Fragen beantworten, lies dann Absatz für Absatz und ordne die Überschriften zu (KET, PET, IELTS).',
-  es: 'Encuentra las palabras clave y las oraciones que responden a las preguntas; luego lee párrafo a párrafo y relaciona los títulos (KET, PET, IELTS).',
-  fr: 'Trouvez les mots-clés et les phrases qui répondent aux questions, puis lisez paragraphe par paragraphe et associez les titres (KET, PET, IELTS).',
-  kr: '핵심어를 찾고, 질문에 답하는 문장을 찾은 뒤, 문단별로 읽으며 제목을 연결하세요 (KET, PET, IELTS).',
-  sa: 'اعثر على الكلمات المفتاحية والجمل التي تجيب عن الأسئلة، ثم اقرأ فقرة فقرة وطابق العناوين (KET وPET وIELTS).',
-  vi: 'Tìm từ khóa, tìm câu trả lời cho các câu hỏi, rồi đọc từng đoạn và nối tiêu đề (KET, PET, IELTS).',
+  en: 'Follow the clues in the text: key words, answers and headings.',
+  tk: 'Tekstdäki yzlary yzarlaň: açar sözler, jogaplar we sözbaşylar.',
+  ru: 'Идите по следам в тексте: ключевые слова, ответы и заголовки.',
+  cn: '追踪文中的线索：关键词、答案和标题。',
+  cde: 'Folge den Spuren im Text: Schlüsselwörter, Antworten und Überschriften.',
+  es: 'Sigue las pistas del texto: palabras clave, respuestas y títulos.',
+  fr: 'Suis les indices du texte : mots-clés, réponses et titres.',
+  kr: '글 속 단서를 따라가요: 핵심 단어, 답, 제목.',
+  sa: 'اتبع الأدلة في النص: الكلمات المفتاحية والإجابات والعناوين.',
+  vi: 'Lần theo manh mối trong bài: từ khóa, câu trả lời và tiêu đề.',
 },
 
 'readingDetectiveNoText': {

@@ -15,6 +15,8 @@ import {
   BoardLayout, CLOUD_PATH, TEXT_INSET, boardLayout, defaultBubble, jumbledWords, movedBubble, nextShape,
   resizedBubble, sentenceWords, storyScenes
 } from './story-talk-model';
+import { gameSound } from '../../core/game-sound';
+import { BookTopicLinkService } from '../../core/book-topic-copy';
 
 interface Scene {
   id: number;
@@ -90,6 +92,11 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
   loading = true;
   gameFinished = false;
   adjusting = false;
+  /** The bubbles were never checked by the teacher: the board opened on adjusting by itself. */
+  firstPlacing = false;
+  /** Set when the topic form came from a book's icon: Done gives the topic to it and goes back. */
+  linkBook: { bookId: string; elementId: string } | null = null;
+  private leaving = false;
   /** 1 = all pictures fit the screen. */
   zoom = 1;
   /** The story's name: the first picture item's text ('' = none shown). */
@@ -145,12 +152,17 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef,
     private zone: NgZone,
     private langService: LanguageService,
-    private voice: AudioVoiceService
+    private voice: AudioVoiceService,
+    private bookTopicLink: BookTopicLinkService
   ) {}
 
   async ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id') ?? this.route.parent?.snapshot.paramMap.get('id');
     this.topicId = Number(idParam);
+    const query = this.route.snapshot.queryParamMap;
+    const bookId = query.get('linkBookId');
+    const elementId = query.get('linkElementId');
+    if (bookId && elementId) this.linkBook = { bookId, elementId };
     try {
       const items = await db.items.where('topicId').equals(this.topicId).sortBy('order');
       this.allItems = items;
@@ -171,21 +183,27 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
       this.storyTitle = cover.text?.trim() ?? '';
       if (cover.audio) this.storyAudio = this.makeStoryAudio(cover.audio);
       this.bubbles = found.flatMap((scene, sceneIndex) => scene.bubbles.map((item, index) => {
-        const bubble = this.makeBubble(item, sceneIndex, item.bubble ?? defaultBubble(index));
+        const bubble = this.makeBubble(item, sceneIndex, item.bubble ?? { ...defaultBubble(index), check: true });
         this.scenes[sceneIndex].bubbles.push(bubble);
         return bubble;
       }));
+      this.firstPlacing = !!this.linkBook || this.bubbles.some(bubble => bubble.box.check);
+      this.adjusting = this.firstPlacing;
       this.sounds = {
         collect: this.loadSound('assets/sound/collect.mp3'),
-        buzz: this.loadSound('assets/sound/buzz.mp3'),
+        buzz: this.loadSound('assets/sound/try-again.wav'),
         reward: this.loadSound('assets/sound/reward-reveal.mp3')
       };
     } catch (error) {
       console.error('Failed to load the story', error);
     } finally {
-      this.loading = false;
-      this.cdr.detectChanges();
-      this.relayout();
+      // Back in Angular's zone (the database can leave it): buttons made outside it work, but the
+      // screen doesn't follow their clicks.
+      this.zone.run(() => {
+        this.loading = false;
+        this.cdr.detectChanges();
+        this.relayout();
+      });
     }
   }
 
@@ -225,7 +243,7 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
   }
 
   private loadSound(src: string): HTMLAudioElement {
-    const audio = new Audio(src);
+    const audio = gameSound(src);
     audio.load();
     return audio;
   }
@@ -387,14 +405,14 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
       this.wrongChipId = null;
       this.cdr.detectChanges();
       this.wrongChipId = chip.id;
-      this.play('buzz', 0.35);
+      this.play('buzz');
       this.timers.set(() => { if (this.wrongChipId === chip.id) this.wrongChipId = null; }, 450);
       return;
     }
     chip.used = true;
     bubble.built++;
     if (bubble.built < bubble.words.length) {
-      this.play('collect', 0.25);
+      this.play('collect');
       return;
     }
     this.finishBubble(bubble);
@@ -404,7 +422,7 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
     bubble.done = true;
     // A star for getting it right first time (games-conventions: first-try scoring).
     if (bubble.mistakes === 0) this.stars++;
-    this.play('reward', 0.4);
+    this.play('reward');
     this.say(bubble);
     this.timers.set(() => {
       if (this.active === bubble) this.active = null;
@@ -442,10 +460,9 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
     }
   }
 
-  private play(name: keyof StoryTalkComponent['sounds'], volume: number) {
+  private play(name: keyof StoryTalkComponent['sounds']) {
     const sound = this.sounds[name];
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(() => undefined);
   }
@@ -453,8 +470,38 @@ export class StoryTalkComponent implements OnInit, OnDestroy {
   // ---- Adjust: the teacher moves, resizes and reshapes the bubbles ----
 
   toggleAdjust() {
-    this.adjusting = !this.adjusting;
+    if (this.adjusting) {
+      void this.finishAdjust();
+      return;
+    }
+    this.adjusting = true;
     this.active = null;
+  }
+
+  /** Done: the places count as checked. Back to the book when the topic was made for its icon. */
+  async finishAdjust() {
+    if (this.leaving) return;
+    const book = this.linkBook;
+    this.leaving = !!book;
+    if (!book) {
+      this.adjusting = false;
+      this.firstPlacing = false;
+    }
+    const unchecked = this.bubbles.filter(bubble => bubble.box.check);
+    for (const bubble of unchecked) {
+      const { check, ...box } = bubble.box;
+      bubble.box = box;
+    }
+    await Promise.all(unchecked.map(bubble => this.saveBubble(bubble)));
+    if (!book) return;
+    try {
+      await this.bookTopicLink.linkAndReturn(this.topicId, book.bookId, book.elementId);
+    } catch (error) {
+      console.error('Could not give the topic to the book', error);
+      showAppNotification(this.langService.translate('bookLibCouldNotSaveTopic'), 'error');
+    } finally {
+      this.leaving = false;
+    }
   }
 
   onBubblePointerDown(event: PointerEvent, bubble: Bubble, mode: 'move' | 'resize') {

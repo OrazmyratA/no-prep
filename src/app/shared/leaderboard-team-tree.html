@@ -1,0 +1,72 @@
+<canvas class="tree-layer tree-scene" #scene aria-hidden="true"></canvas>
+<canvas class="tree-layer tree-leaves tree-leaves-back" #back aria-hidden="true" [style.transform-origin]="'50% ' + geometry.trunkBase + 'px'"></canvas>
+
+<button
+  type="button"
+  class="tree-sign"
+  *ngIf="!bare"
+  [disabled]="!left"
+  [style.left.px]="geometry.trunkX + geometry.trunkWidth * 0.62 + 12"
+  [style.top.px]="geometry.crown.top + geometry.crown.height * 0.8"
+  [style.--rope.px]="geometry.crown.height * 0.2 + 8"
+  (click)="hit.emit()">
+  <span class="tree-sign-swing">
+    <span class="tree-sign-pull" #sign>
+      <span class="tree-rope tree-rope-left" aria-hidden="true"></span>
+      <span class="tree-rope tree-rope-right" aria-hidden="true"></span>
+      <span class="tree-plank" [style.background-image]="'url(' + wood + ')'">{{ 'leaderboardTreeShake' | translate }}</span>
+    </span>
+  </span>
+</button>
+
+<canvas class="tree-layer tree-leaves tree-leaves-front" #front aria-hidden="true" [style.transform-origin]="'50% ' + geometry.trunkBase + 'px'"></canvas>
+
+<!-- The trunk can be tapped too. The number carved in it is how many still hang on the tree. -->
+<button
+  type="button"
+  class="tree-trunk"
+  *ngIf="!bare"
+  tabindex="-1"
+  aria-hidden="true"
+  [disabled]="!left"
+  [style.left.px]="geometry.trunkX"
+  [style.top.px]="geometry.crown.top + geometry.crown.height"
+  [style.width.px]="geometry.trunkWidth"
+  [style.height.px]="geometry.trunkBase - geometry.crown.top - geometry.crown.height"
+  (click)="hit.emit()">
+  <span class="tree-carved">{{ left }}</span>
+</button>
+
+<div class="tree-birds" #birds aria-hidden="true">
+  <svg *ngFor="let bird of [0, 1, 2]" class="tree-bird" viewBox="0 0 48 32">
+    <path class="tree-bird-wing" d="M20 17 C14 6 6 3 1 5 C8 8 12 14 17 20 Z" fill="#3d4a5c" />
+    <path d="M10 20 C18 13 30 13 38 16 L46 18 L38 20 C32 25 20 26 10 21 L2 24 Z" fill="#52637a" />
+    <path class="tree-bird-wing" d="M26 16 C24 4 17 0 11 0 C17 6 18 13 20 19 Z" fill="#2c3746" />
+  </svg>
+</div>
+
+<div
+  class="tree-canopy"
+  #canopy
+  [style.left.px]="geometry.canopy.left"
+  [style.top.px]="geometry.canopy.top"
+  [style.width.px]="geometry.canopy.width"
+  [style.height.px]="geometry.canopy.height"
+  [style.--fruit.px]="fruitSize"
+  [style.--cell.px]="cellWidth">
+  <button
+    *ngFor="let student of students; trackBy: trackById"
+    type="button"
+    class="tree-fruit"
+    [attr.data-fruit]="student.id"
+    [style.left.%]="slotOf(student).x"
+    [style.top.%]="slotOf(student).y"
+    (click)="pick.emit(student)">
+    <span class="tree-fruit-body">
+      <img class="tree-apple" [src]="appleOf(student)" alt="" draggable="false">
+      <img *ngIf="avatarOf(student) as url" class="tree-fruit-face" [src]="url" alt="" draggable="false">
+      <span *ngIf="!avatarOf(student)" class="tree-fruit-initial" aria-hidden="true">{{ initial(student) }}</span>
+    </span>
+    <span class="tree-fruit-name">{{ student.text }}</span>
+  </button>
+</div>

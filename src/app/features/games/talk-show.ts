@@ -40,6 +40,7 @@ import { buildSpeakingTest, findPowerWords, isInArea, SpPart, SpTurn } from './s
 import { CommonModule } from '@angular/common';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 // Talk Show (docs/talk-show.md): a speaking mock exam - Starters, Movers, Flyers, KET, PET, IELTS.
 // The examiner's lines are read aloud, the candidate answers "on air" against a soft timer, the
@@ -246,11 +247,11 @@ export class TalkShowComponent implements OnInit, OnDestroy {
         this.router.navigate(['/topics', this.topicId, 'activities']);
         return;
       }
-      this.startSound = this.loadSound('assets/sound/start.mp3');
+      this.startSound = this.loadSound('assets/sound/round-start.wav');
       this.timeUpSound = this.loadSound('assets/sound/timer.mp3');
       this.popSound = this.loadSound('assets/sound/pop.mp3');
       this.collectSound = this.loadSound('assets/sound/collect.mp3');
-      this.buzzSound = this.loadSound('assets/sound/buzz.mp3');
+      this.buzzSound = this.loadSound('assets/sound/try-again.wav');
       this.partSound = this.loadSound('assets/sound/achieve.mp3');
       this.rewardSound = this.loadSound('assets/sound/reward-reveal.mp3');
     } catch (error) {
@@ -410,7 +411,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
     this.stopTurn();
     this.view = 'part';
     this.turnIndex = 0;
-    if (this.partIndex > 0) this.playSound(this.partSound, 0.45);
+    if (this.partIndex > 0) this.playSound(this.partSound);
     this.say(this.partIntro);
     this.cdr.detectChanges();
   }
@@ -472,7 +473,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
     const part = this.part;
     if (!part) return;
     this.phase = 'live';
-    this.playSound(this.startSound, 0.35);
+    this.playSound(this.startSound);
     this.runClock(turnSeconds(this.exam, part.type) * 1000);
     this.startRecorder();
   }
@@ -534,7 +535,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
         return;
       }
       this.phase = 'over';
-      this.playSound(this.timeUpSound, 0.5);
+      this.playSound(this.timeUpSound);
     });
   }
 
@@ -752,7 +753,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
       if (on) this.heardWords.add(key);
       else this.heardWords.delete(key);
     });
-    if (on) this.playSound(this.popSound, 0.4);
+    if (on) this.playSound(this.popSound);
   }
 
   private diffKey(index: number): string {
@@ -769,7 +770,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
       this.foundDiffs.delete(key);
     } else {
       this.foundDiffs.add(key);
-      this.playSound(this.collectSound, 0.45);
+      this.playSound(this.collectSound);
     }
   }
 
@@ -788,11 +789,11 @@ export class TalkShowComponent implements OnInit, OnDestroy {
     if (!hasOdd || option.odd) {
       this.oddAnswers.set(key, { chosen: index, firstTry: !answered });
       this.answerShown = true;
-      this.playSound(this.collectSound, 0.5);
+      this.playSound(this.collectSound);
     } else {
       if (!this.oddAnswers.has(key)) this.oddAnswers.set(key, { chosen: -1, firstTry: false });
       this.wrongOption = index;
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       this.timers.set(() => {
         this.wrongOption = -1;
         this.cdr.detectChanges();
@@ -841,7 +842,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
     } else if (isInArea(point, turn.area)) {
       this.pointAnswers.set(key, { ...point, correct: true, firstTry: !this.pointMissed.has(key) });
       this.pointMiss = null;
-      this.playSound(this.collectSound, 0.5);
+      this.playSound(this.collectSound);
     } else {
       this.missPoint(key, point);
     }
@@ -855,7 +856,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
     if (!answer || answer.correct !== null) return;
     if (right) {
       this.pointAnswers.set(key, { ...answer, correct: true, firstTry: !this.pointMissed.has(key) });
-      this.playSound(this.collectSound, 0.5);
+      this.playSound(this.collectSound);
     } else {
       this.pointAnswers.delete(key);
       this.missPoint(key, answer);
@@ -865,7 +866,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
   private missPoint(key: string, point: { x: number; y: number }) {
     this.pointMissed.add(key);
     this.pointMiss = { x: point.x, y: point.y };
-    this.playSound(this.buzzSound, 0.4);
+    this.playSound(this.buzzSound);
     this.timers.set(() => {
       this.pointMiss = null;
       this.cdr.detectChanges();
@@ -1193,7 +1194,7 @@ export class TalkShowComponent implements OnInit, OnDestroy {
     this.closeMicrophone();
     this.saveLastResult();
     if (first) {
-      this.playSound(this.rewardSound, 0.5);
+      this.playSound(this.rewardSound);
       void this.celebrate();
     }
   }
@@ -1547,14 +1548,13 @@ export class TalkShowComponent implements OnInit, OnDestroy {
   }
 
   private loadSound(src: string): HTMLAudioElement {
-    const sound = new Audio(src);
+    const sound = gameSound(src);
     sound.load();
     return sound;
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(e => console.debug('Sound error:', e));
   }

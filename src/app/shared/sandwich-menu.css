@@ -26,7 +26,7 @@
   position: absolute;
   bottom: 64px;
   left: 0;
-  width: 168px;
+  width: 190px;
   background: var(--np-dialog, #fff);
   border-radius: 10px;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
@@ -56,4 +56,33 @@
 
 .menu-action:hover {
   background: rgb(var(--np-ink) / 0.06);
+}
+
+.menu-sound {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 8px 8px 2px;
+  border-top: 1px solid rgb(var(--np-ink) / 0.12);
+}
+
+.menu-sound-btn {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 9999px;
+  background: rgb(var(--np-ink) / 0.06);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.menu-sound-range {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  accent-color: #4f46e5;
+  cursor: pointer;
 }

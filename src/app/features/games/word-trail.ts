@@ -9,10 +9,11 @@ import { GameKeyboardHelpComponent, GameKeyboardShortcut } from '../../shared/ga
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
 import { isTypingTarget } from './game-utils';
-import { MEDALS, TEAM_COLORS, clampTeamCount, finishOrderRankings } from './team-results';
+import { MEDALS, TEAM_COLORS, clampTeamCount, finishOrderRankings, winnerTitle } from './team-results';
 import { getTeamIndexForKey, teamKeyboardShortcutLabel } from './team-keyboard-layout';
 import { TrailBoard, TrailBoardHost, TrailSoundName, TrailTile } from './word-trail-board';
 import { TrailSentence, buildTrailSentences } from './word-trail-model';
+import { gameSound } from '../../core/game-sound';
 
 // How the words are laid out on each team's board: below 1 means more rows than columns, as words
 // are wide and narrow boards would otherwise shrink them to fit across.
@@ -48,7 +49,7 @@ export class WordTrailComponent implements OnInit, OnDestroy, TrailBoardHost {
   private readonly sounds = {
     link: this.loadSound('assets/sound/pop.mp3'),
     card: this.loadSound('assets/sound/capture.mp3'),
-    wrong: this.loadSound('assets/sound/buzz.mp3'),
+    wrong: this.loadSound('assets/sound/try-again.wav'),
     done: this.loadSound('assets/sound/collect.mp3'),
     finish: this.loadSound('assets/sound/reward-reveal.mp3')
   };
@@ -132,8 +133,7 @@ export class WordTrailComponent implements OnInit, OnDestroy, TrailBoardHost {
 
   get finishTitle(): string {
     if (!this.teamMode) return this.langService.translate('wordTrailAllDone');
-    const winner = this.boards.find(board => board.place === 1);
-    return this.langService.translate('wordSearchTeamWins', { number: (winner?.team ?? 0) + 1 });
+    return winnerTitle(this.langService, this.finishRankings);
   }
 
   get finishMessage(): string {
@@ -149,7 +149,7 @@ export class WordTrailComponent implements OnInit, OnDestroy, TrailBoardHost {
   }
 
   teamName(team: number): string {
-    return `${this.langService.translate('team')} ${team + 1}`;
+    return this.langService.translate('gameTeamNumber', { number: team + 1 });
   }
 
   /** The words are the answer, so the clue is only ever a picture or audio. */
@@ -249,7 +249,7 @@ export class WordTrailComponent implements OnInit, OnDestroy, TrailBoardHost {
 
   private loadSound(src: string): HTMLAudioElement | null {
     if (typeof Audio === 'undefined') return null;
-    const sound = new Audio(src);
+    const sound = gameSound(src);
     sound.load();
     return sound;
   }

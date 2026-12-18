@@ -1,6 +1,7 @@
 import { Injectable, NgZone } from '@angular/core';
 import { DbService } from '../db';
-import { CefrLevel, SpeakingExam } from '../db.model';
+import { CefrLevel, SpeakingExam, StoryBubble } from '../db.model';
+import { storyBubblesToPicture } from '../../features/topics/story-bubbles';
 import { getStoredVoiceLanguage } from '../audio-voice';
 import { AiItemDraft, AiTopicDraft } from './ai-topic-draft';
 import { AiMediaMode, AiTopicRequest, ReadingTasksRequest } from './ai-topic-prompt';
@@ -25,6 +26,8 @@ export interface LessonPackItem {
   /** The words on the picture when it is a word card. */
   imageText?: string;
   audio: Blob | null;
+  /** Story Talk: the speech bubble's place. */
+  bubble?: StoryBubble;
 }
 
 /** One topic to make: a lesson pack box, or a lesson planner topic. */
@@ -154,9 +157,11 @@ export class LessonPackRun<B extends LessonPackJob = LessonPackBox> {
       return;
     }
     if (this.cancelled) return;
+    // Story Talk: the speech bubbles' places go from the page photo onto the story picture.
+    if (card.box.recipe === 'story') draft = { ...draft, items: storyBubblesToPicture(draft.items) };
     card.topicName = draft.topicName;
     card.notes = draft.notes;
-    card.items = draft.items.map(item => ({ text: item.text, audioText: item.audioText, image: null, audio: null }));
+    card.items = draft.items.map(item => ({ text: item.text, audioText: item.audioText, image: null, audio: null, bubble: item.bubble }));
     card.status = 'media';
     this.changed();
     this.queueMedia(card, draft, pages);
@@ -238,7 +243,8 @@ export class LessonPackService {
         audioSource: item.audio ?? undefined,
         audioPitch: item.audio ? 0 : undefined,
         audioSpeed: item.audio ? 1 : undefined,
-        audioText: item.audio ? item.audioText : undefined
+        audioText: item.audio ? item.audioText : undefined,
+        bubble: item.bubble
       })));
       ids.push(id);
     }

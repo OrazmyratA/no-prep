@@ -16,8 +16,9 @@ import {
 } from './shuffle-cups-model';
 import { CupSlideSound } from './shuffle-cups-sound';
 import { Cup, CupSoundName, CupTable, CupTableHost } from './shuffle-cups-table';
-import { MEDALS, TEAM_COLORS, clampTeamCount, finishOrderRankings } from './team-results';
+import { MEDALS, TEAM_COLORS, clampTeamCount, finishOrderRankings, winnerTitle } from './team-results';
 import { getTeamIndexForKey, teamKeyboardShortcutLabel } from './team-keyboard-layout';
+import { gameSound } from '../../core/game-sound';
 
 // Each team's share of the screen, leaving the app's floating button on the right clear.
 const TEAMS_WIDTH_VW = 94;
@@ -52,7 +53,7 @@ export class ShuffleCupsComponent implements OnInit, OnDestroy, CupTableHost {
   private readonly sounds = {
     lift: this.loadSound('assets/sound/flip.mp3'),
     card: this.loadSound('assets/sound/capture.mp3'),
-    wrong: this.loadSound('assets/sound/buzz.mp3'),
+    wrong: this.loadSound('assets/sound/try-again.wav'),
     found: this.loadSound('assets/sound/collect.mp3'),
     finish: this.loadSound('assets/sound/reward-reveal.mp3')
   };
@@ -117,8 +118,7 @@ export class ShuffleCupsComponent implements OnInit, OnDestroy, CupTableHost {
 
   get finishTitle(): string {
     if (!this.teamMode) return this.langService.translate('shuffleCupsAllFound');
-    const winner = this.tables.find(table => table.place === 1);
-    return this.langService.translate('wordSearchTeamWins', { number: (winner?.team ?? 0) + 1 });
+    return winnerTitle(this.langService, this.finishRankings);
   }
 
   get finishRankings(): GameFinishRanking[] {
@@ -134,7 +134,7 @@ export class ShuffleCupsComponent implements OnInit, OnDestroy, CupTableHost {
   }
 
   teamName(team: number): string {
-    return `${this.langService.translate('team')} ${team + 1}`;
+    return this.langService.translate('gameTeamNumber', { number: team + 1 });
   }
 
   imageUrl(item: Item): string | null {
@@ -245,7 +245,7 @@ export class ShuffleCupsComponent implements OnInit, OnDestroy, CupTableHost {
 
   private loadSound(src: string): HTMLAudioElement | null {
     if (typeof Audio === 'undefined') return null;
-    const sound = new Audio(src);
+    const sound = gameSound(src);
     sound.load();
     return sound;
   }

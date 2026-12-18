@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import { LESSON_PACK_BOXES } from './ai-topic-recipes';
 import { DEFAULT_READING_TASKS } from './ai-topic-prompt';
 import { AiTopicError } from './ai-topic.service';
-import { LessonPackRequest, LessonPackService } from './lesson-pack.service';
+import { LessonPackJob, LessonPackRequest, LessonPackService } from './lesson-pack.service';
 
 const draftItem = (text: string) => ({
   text, imageKind: 'none', imageQuery: '', imageStyle: 'photo', imagePage: -1,
@@ -49,6 +49,23 @@ describe('LessonPackService', () => {
   });
 
   const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  it('keeps the speech bubbles of a story topic, in their place on the story picture', async () => {
+    ai.generateDraft = vi.fn(async () => ({
+      topicName: 'At the party', language: 'en-GB', notes: [],
+      items: [
+        { ...draftItem(''), imageKind: 'pageCrop', imagePage: 0, imageCrop: { x: 0, y: 0, width: 1, height: 1 } },
+        draftItem('Hello! {@100,100,200,400}')
+      ]
+    }));
+    const run = service.start<LessonPackJob>([{ recipe: 'story' }], { ...request, promptFor: () => 'p' } as LessonPackRequest<LessonPackJob>, () => {});
+    await vi.waitFor(() => expect(run.cards[0].status).toBe('ready'));
+    await service.save([{ card: run.cards[0], name: 'At the party' }], null);
+
+    const saved = db.addItems.mock.calls[0][1] as { text: string; bubble?: { check?: boolean } }[];
+    expect(saved[1].text).toBe('Hello!');
+    expect(saved[1].bubble?.check).toBe(true);
+  });
 
   it('makes one request per box with its recipe, then fills pictures and audio', async () => {
     const run = service.start(LESSON_PACK_BOXES, request, () => {});

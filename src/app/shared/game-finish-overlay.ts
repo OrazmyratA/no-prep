@@ -1,5 +1,6 @@
 import {
   AfterViewInit,
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   HostListener,
@@ -7,15 +8,17 @@ import {
   Input,
   NgZone,
   OnDestroy,
+  OnInit,
   Output
 } from '@angular/core';
 import confetti from 'canvas-confetti';
 import { CommonModule } from '@angular/common';
+import { gameSound, holdWinSound, playGameSound } from '../core/game-sound';
 import { TranslatePipe } from './translate-pipe';
 
 export interface GameFinishRanking {
+  /** 1 for the winner. Teams that share a place have the same number. */
   position?: number;
-  medal?: string;
   name: string;
   score?: string | number;
   color?: string;
@@ -89,6 +92,12 @@ function activeSeason(): string | undefined {
   return typeof document === 'undefined' ? undefined : document.documentElement.dataset['season'];
 }
 
+const PODIUM_PLACES = 3;
+const PODIUM_FIRST_REVEAL_MS = 600;
+/** When the winner appears, with the end of drumroll.wav. */
+const PODIUM_WINNER_MS = 2300;
+const MEDALS = ['🥇', '🥈', '🥉'];
+
 @Injectable({ providedIn: 'root' })
 export class GameFinishConfettiService {
   async create(): Promise<ConfettiInstance> {
@@ -102,7 +111,7 @@ export class GameFinishConfettiService {
   templateUrl: './game-finish-overlay.html',
   styleUrls: ['./game-finish-overlay.css']
 })
-export class GameFinishOverlayComponent implements AfterViewInit, OnDestroy {
+export class GameFinishOverlayComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() title = '';
   @Input() message = '';
   @Input() icon = '';
@@ -115,6 +124,12 @@ export class GameFinishOverlayComponent implements AfterViewInit, OnDestroy {
   @Output() playAgain = new EventEmitter<void>();
   @Output() activities = new EventEmitter<void>();
 
+  /** Places from this one down are on the podium already; 1 = everyone, so the result is complete. */
+  shownFromPlace = 1;
+  private podiumTimers: ReturnType<typeof setTimeout>[] = [];
+  private drumroll: HTMLAudioElement | null = null;
+  private winSound: HTMLAudioElement | null = null;
+
   private confettiInstance: ConfettiInstance | null = null;
   private confettiTimer: ReturnType<typeof setInterval> | null = null;
   private readonly confettiColors = ['#facc15', '#38bdf8', '#fb7185', '#34d399', '#a78bfa', '#f97316', '#ffffff'];
@@ -124,10 +139,85 @@ export class GameFinishOverlayComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private ngZone: NgZone,
-    private confettiService: GameFinishConfettiService
+    private confettiService: GameFinishConfettiService,
+    private cdr: ChangeDetectorRef
   ) {}
 
+  ngOnInit() {
+    if (this.hasPodium) this.startPodium();
+  }
+
+  get hasPodium(): boolean {
+    return this.rankings.length > 1;
+  }
+
+  /** False while the podium still keeps the winner secret. */
+  get resultShown(): boolean {
+    return this.shownFromPlace <= 1;
+  }
+
+  /** Second on the left, the winner in the middle, third on the right. */
+  get podium(): GameFinishRanking[] {
+    const [first, second, third] = this.rankings;
+    return [second, first, third].filter(ranking => !!ranking);
+  }
+
+  get belowPodium(): GameFinishRanking[] {
+    return this.rankings.slice(PODIUM_PLACES);
+  }
+
+  placeOf(ranking: GameFinishRanking): number {
+    return ranking.position ?? this.rankings.indexOf(ranking) + 1;
+  }
+
+  medalOf(ranking: GameFinishRanking): string {
+    return MEDALS[this.placeOf(ranking) - 1] ?? `${this.placeOf(ranking)}.`;
+  }
+
+  isShown(ranking: GameFinishRanking): boolean {
+    return this.placeOf(ranking) >= this.shownFromPlace;
+  }
+
+  /** A press anywhere during the build-up goes straight to the winner. */
+  skipPodium() {
+    if (!this.resultShown) this.showWinner();
+  }
+
+  private startPodium() {
+    const places = [...new Set(this.podium.map(ranking => this.placeOf(ranking)))].sort((a, b) => b - a);
+    const others = places.filter(place => place > 1);
+    this.shownFromPlace = Math.max(...places) + 1;
+    holdWinSound(true);
+    this.drumroll = gameSound('assets/sound/drumroll.wav');
+    playGameSound(this.drumroll);
+
+    const step = (PODIUM_WINNER_MS - PODIUM_FIRST_REVEAL_MS) / Math.max(1, others.length);
+    others.forEach((place, index) => this.podiumTimers.push(setTimeout(() => {
+      this.shownFromPlace = place;
+      this.cdr.detectChanges();
+    }, PODIUM_FIRST_REVEAL_MS + index * step)));
+    this.podiumTimers.push(setTimeout(() => this.showWinner(), PODIUM_WINNER_MS));
+  }
+
+  private showWinner() {
+    this.stopPodium();
+    this.shownFromPlace = 1;
+    this.winSound = gameSound('assets/sound/reward-reveal.mp3');
+    playGameSound(this.winSound);
+    this.cdr.detectChanges();
+    this.ngZone.runOutsideAngular(() => void this.startConfetti());
+  }
+
+  private stopPodium() {
+    this.podiumTimers.forEach(timer => clearTimeout(timer));
+    this.podiumTimers = [];
+    this.drumroll?.pause();
+    this.drumroll = null;
+    holdWinSound(false);
+  }
+
   ngAfterViewInit() {
+    if (this.hasPodium) return; // The confetti waits for the winner.
     this.ngZone.runOutsideAngular(() => {
       const start = () => this.startConfetti();
       if (typeof requestAnimationFrame === 'function') {
@@ -140,6 +230,8 @@ export class GameFinishOverlayComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.isDestroyed = true;
+    this.stopPodium();
+    this.winSound?.pause();
     this.stopConfetti();
   }
 
@@ -152,7 +244,8 @@ export class GameFinishOverlayComponent implements AfterViewInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      this.onPlayAgain();
+      if (!this.resultShown) this.skipPodium();
+      else this.onPlayAgain();
       return;
     }
 
@@ -186,8 +279,8 @@ export class GameFinishOverlayComponent implements AfterViewInit, OnDestroy {
     this.activities.emit();
   }
 
-  trackByRanking(index: number, ranking: GameFinishRanking): string | number {
-    return ranking.position ?? ranking.name ?? index;
+  trackByRanking(_: number, ranking: GameFinishRanking): string {
+    return ranking.name;
   }
 
   private async startConfetti() {

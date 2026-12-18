@@ -1,26 +1,42 @@
-<div class="game-finish-overlay" role="dialog" aria-modal="true" [attr.aria-label]="title">
+<div class="game-finish-overlay" role="dialog" aria-modal="true" [attr.aria-label]="title"
+     [class.game-finish-building]="!resultShown" (click)="skipPodium()">
   <div class="game-finish-card">
-    <div class="game-finish-crown" aria-hidden="true">
+    <div *ngIf="!hasPodium" class="game-finish-crown" aria-hidden="true">
       <span>{{ icon || '★' }}</span>
     </div>
 
-    <h2 *ngIf="title" class="game-finish-title">{{ title }}</h2>
-    <p *ngIf="message" class="game-finish-message">{{ message }}</p>
+    <h2 *ngIf="title" class="game-finish-title" aria-live="polite">{{ resultShown ? title : ('gameWinnerIs' | translate) }}</h2>
+    <p *ngIf="message" class="game-finish-message game-finish-later">{{ message }}</p>
 
-    <div *ngIf="rankings.length" class="game-finish-rankings">
-      <div
-        *ngFor="let ranking of rankings; trackBy: trackByRanking"
-        class="game-finish-ranking-row"
-      >
-        <span class="game-finish-medal">{{ ranking.medal || ranking.position }}</span>
-        <span class="game-finish-name" [style.color]="ranking.color || null">{{ ranking.name }}</span>
+    <ol *ngIf="hasPodium" class="game-podium" [class.game-podium-three]="podium.length === 3">
+      <li *ngFor="let ranking of podium; trackBy: trackByRanking"
+          class="game-podium-place"
+          [class.game-podium-shown]="isShown(ranking)"
+          [attr.data-place]="placeOf(ranking)"
+          [style.--team-color]="ranking.color || null">
+        <div class="game-podium-team" [attr.aria-hidden]="!isShown(ranking)">
+          <span class="game-podium-medal" aria-hidden="true">{{ medalOf(ranking) }}</span>
+          <strong class="game-podium-name">{{ ranking.name }}</strong>
+        </div>
+        <div class="game-podium-step">
+          <span class="game-podium-number">{{ placeOf(ranking) }}</span>
+          <span *ngIf="ranking.score !== undefined" class="game-podium-score">{{ ranking.score }}</span>
+        </div>
+      </li>
+    </ol>
+
+    <div *ngIf="belowPodium.length" class="game-finish-rankings game-finish-later">
+      <div *ngFor="let ranking of belowPodium; trackBy: trackByRanking" class="game-finish-ranking-row"
+           [style.border-inline-start-color]="ranking.color || null">
+        <span class="game-finish-medal">{{ medalOf(ranking) }}</span>
+        <span class="game-finish-name">{{ ranking.name }}</span>
         <strong *ngIf="ranking.score !== undefined" class="game-finish-score">{{ ranking.score }}</strong>
       </div>
     </div>
 
-    <ng-content></ng-content>
+    <div class="game-finish-later"><ng-content></ng-content></div>
 
-    <div class="game-finish-actions" [class.secondary-first]="!primaryFirst">
+    <div class="game-finish-actions game-finish-later" [class.secondary-first]="!primaryFirst">
       <button
         type="button"
         class="game-finish-btn game-finish-primary"

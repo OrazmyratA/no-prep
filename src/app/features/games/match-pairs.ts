@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface Card {
   id: number;
@@ -102,15 +103,13 @@ export class MatchPairsComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    this.flipSound = new Audio('assets/sound/flip.mp3');
-    this.flipSound.volume = 0.4;
+    this.flipSound = gameSound('assets/sound/flip.mp3');
     this.flipSound.load();
-    this.buzzSound = new Audio('assets/sound/buzz.mp3');
+    this.buzzSound = gameSound('assets/sound/try-again.wav');
     this.buzzSound.load();
-    this.collectSound = new Audio('assets/sound/collect.mp3');
-    this.collectSound.volume = 0.4;
+    this.collectSound = gameSound('assets/sound/collect.mp3');
     this.collectSound.load();
-    this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+    this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
     this.rewardSound.load();
 
     this.calculateCardSize();

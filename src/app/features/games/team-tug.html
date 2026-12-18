@@ -117,18 +117,10 @@
 
   <app-game-finish-overlay
     *ngIf="gameStatus === 'leftWin' || gameStatus === 'rightWin' || gameStatus === 'draw'"
-    [title]="gameStatus === 'draw' ? ('teamTugDraw' | translate) : ('teamTugWins' | translate)"
-    [message]="leftTeam.score + ' / ' + rightTeam.score"
+    [title]="finishTitle"
+    [rankings]="finishRankings"
     (playAgain)="resetGame()"
     (activities)="onMenuAction('activity')">
-    <div class="winner-scoreboard">
-      <div class="score-chip left-chip">
-        <strong>{{ leftTeam.score }}</strong>
-      </div>
-      <div class="score-chip right-chip">
-        <strong>{{ rightTeam.score }}</strong>
-      </div>
-    </div>
   </app-game-finish-overlay>
 
 

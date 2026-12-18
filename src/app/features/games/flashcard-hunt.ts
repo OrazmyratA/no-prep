@@ -24,6 +24,8 @@ import { CommonModule } from '@angular/common';
 import { GameCountdownComponent } from '../../shared/game-countdown';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { winnerTitle } from './team-results';
 
 type HuntPhase = 'loading' | 'countdown' | 'hunt' | 'transition' | 'quiz' | 'finished';
 type CardState = 'entering' | 'idle' | 'hit' | 'flying' | 'fading';
@@ -169,7 +171,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
   shakeOptionId: number | null = null;
 
   gameFinished = false;
-  finishTitleKey = 'gameResults';
+  finishTitle = '';
   finishMessage = '';
   finishRankings: GameFinishRanking[] = [];
 
@@ -282,8 +284,8 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
     this.loadSound('collect', 'assets/sound/collect.mp3');
     this.loadSound('explode', 'assets/sound/explode.mp3');
     this.loadSound('freeze', 'assets/sound/down.mp3');
-    this.loadSound('buzz', 'assets/sound/buzz.mp3');
-    this.loadSound('stop', 'assets/sound/stop.mp3');
+    this.loadSound('buzz', 'assets/sound/try-again.wav');
+    this.loadSound('stop', 'assets/sound/round-end.wav');
     this.loadSound('achieve', 'assets/sound/achieve.mp3');
     this.loadSound('tenSec', 'assets/sound/10sec.mp3');
     this.loadSound('reward', 'assets/sound/reward-reveal.mp3');
@@ -579,7 +581,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
       this.timeLeftMs = Math.max(0, this.huntEndsAt - performance.now());
       if (!this.tenSecondWarningPlayed && this.timeLeftMs <= FRENZY_SECONDS * 1000 && this.timeLeftMs > 0) {
         this.tenSecondWarningPlayed = true;
-        this.playSound('tenSec', 0.7);
+        this.playSound('tenSec');
       }
       if (this.timeLeftMs <= 0) {
         this.endHunt('timeout');
@@ -635,7 +637,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
     const ty = team.targetY;
     const from = this.pilePosition(team);
     const gen = this.huntGeneration;
-    this.playSound('shoot', 0.5, true);
+    this.playSound('shoot', true);
 
     const ball = document.createElement('img');
     ball.src = team.ballSrc;
@@ -703,7 +705,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
     card.hitTeam = team.id;
     card.stuckX = Math.min(85, Math.max(15, ((x - card.x) / CARD_W + 0.5) * 100));
     card.stuckY = Math.min(85, Math.max(15, ((y - card.y) / CARD_H + 0.5) * 100));
-    this.playSound('hit', 0.8, true);
+    this.playSound('hit', true);
 
     team.combo = now - team.lastHitAt < COMBO_WINDOW_MS ? team.combo + 1 : 1;
     team.lastHitAt = now;
@@ -723,7 +725,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
       this.boardCards = this.boardCards.filter(c => c.uid !== card.uid);
       if (card.item) team.collected.push(card.item);
       this.bumpTray(team);
-      this.playSound('collect', 0.6, true);
+      this.playSound('collect', true);
       if (this.phase === 'hunt') {
         this.setGameTimeout(() => {
           if (this.phase !== 'hunt') return;
@@ -766,8 +768,8 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
     team.frozenUntil = performance.now() + FREEZE_MS;
     team.combo = 0;
     this.refreshFreezeState();
-    this.playSound('explode', 0.9, true);
-    this.setGameTimeout(() => this.playSound('freeze', 0.6, true), 250);
+    this.playSound('explode', true);
+    this.setGameTimeout(() => this.playSound('freeze', true), 250);
     this.stageShaking = true;
 
     team.lives = Math.max(0, team.lives - 1);
@@ -856,7 +858,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
     this.boardCards.push(card);
     this.goldenCard = card;
     this.goldenExpireAt = now + GOLDEN_VISIBLE_MS;
-    this.playSound('golden', 0.7, true);
+    this.playSound('golden', true);
     this.setGameTimeout(() => {
       if (card.state === 'entering') {
         card.state = 'idle';
@@ -883,7 +885,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
     this.goldenCard = null;
     this.goldenNextAt = performance.now() + GOLDEN_GAP_MS;
     team.bonus += GOLDEN_POINTS;
-    this.playSound('cash', 0.9, true);
+    this.playSound('cash', true);
     this.showTeamLabel(team, `+${GOLDEN_POINTS} ⭐`);
     this.bumpTray(team);
     this.cdr.detectChanges();
@@ -1089,7 +1091,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private markWrong(wrongOption: Item | null) {
-    this.playSound('buzz', 0.5);
+    this.playSound('buzz');
 
     if (this.teamCount === 1) {
       // One team: the card stays until they get it, but it no longer earns a point.
@@ -1158,19 +1160,17 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
       const tie = this.totalScore(red) === this.totalScore(blue);
       const sorted = [...this.teams].sort((a, b) => this.totalScore(b) - this.totalScore(a));
       this.finishRankings = sorted.map((team, i) => ({
-        medal: tie ? '🥇' : (i === 0 ? '🥇' : '🥈'),
+        position: tie ? 1 : i + 1,
         name: t(team.nameKey),
         score: `${hunted(team)} · ⭐ ${this.totalScore(team)}`,
         color: team.hex
       }));
-      this.finishTitleKey = 'gameResults';
-      this.finishMessage = tie
-        ? t('flashcardHuntTie')
-        : this.langService?.translate('flashcardHuntTeamWins', { team: t(sorted[0].nameKey) }) ?? '';
+      this.finishTitle = this.langService ? winnerTitle(this.langService, this.finishRankings) : '';
+      this.finishMessage = '';
     } else {
       const team = this.teams[0];
       this.finishRankings = [];
-      this.finishTitleKey = 'flashcardHuntTitle';
+      this.finishTitle = t('flashcardHuntTitle');
       const bonus = team?.bonus
         ? ` · ${this.langService?.translate('flashcardHuntGoldenBonus', { points: team.bonus }) ?? ''}`
         : '';
@@ -1329,7 +1329,7 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   private loadSound(name: string, src: string) {
-    const audio = new Audio(src);
+    const audio = gameSound(src);
     audio.preload = 'auto';
     audio.load();
     this.sounds[name] = audio;
@@ -1337,11 +1337,10 @@ export class FlashcardHuntComponent implements OnInit, AfterViewInit, OnDestroy 
 
   // `overlap` plays a throwaway copy so rapid-fire effects (shots, hits) can stack
   // instead of restarting each other.
-  private playSound(name: string, volume = 1, overlap = false) {
+  private playSound(name: string, overlap = false) {
     const base = this.sounds[name];
     if (!base) return;
-    const sound = overlap ? (base.cloneNode() as HTMLAudioElement) : base;
-    sound.volume = volume;
+    const sound = overlap ? gameSound(base.src) : base;
     if (!overlap) sound.currentTime = 0;
     sound.play().catch(e => console.debug('Sound error:', e));
   }

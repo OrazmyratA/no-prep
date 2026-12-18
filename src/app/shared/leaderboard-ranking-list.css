@@ -35,6 +35,8 @@
 .lb-list-rows {
   flex: 0 0 max(200px, calc((100% - (var(--lb-main-cols, 1) - 1) * 0.6rem) / var(--lb-main-cols, 1)));
   min-width: 200px;
+  /* Rows put the name on its own line when their column is narrow (leaderboard-student-row.css). */
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;

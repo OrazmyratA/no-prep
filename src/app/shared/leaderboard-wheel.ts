@@ -1,4 +1,5 @@
-import { AfterViewChecked, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewChecked, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { shuffled } from '../features/games/game-utils';
 import { LeaderboardEntry } from './leaderboard.model';
 
 @Component({
@@ -20,9 +21,14 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
   @Output() landed = new EventEmitter<LeaderboardEntry>();
 
   spinning = false;
-  readonly canvasSize = 380;
+  /** True while playShuffle() is mixing the wedges; SPIN waits for it. */
+  shuffling = false;
+  readonly canvasSize = 560;
 
   private rotation = 0;
+  // What is drawn while a spin or shuffle runs, so a change to `entries` halfway (someone marked
+  // absent, scores reset) can't move wedges under the pointer. Null = draw `entries`.
+  private animatedEntries: LeaderboardEntry[] | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
   private lastDrawnCanvas: HTMLCanvasElement | null = null;
   private lastDrawnKey = '';
@@ -37,6 +43,8 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
   private readonly images = new Map<number, HTMLImageElement>();
   private readonly loadingIds = new Set<number>();
   private readonly objectUrls: string[] = [];
+
+  constructor(private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.spinSound = new Audio('assets/sound/wheel.mp3');
@@ -76,13 +84,14 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
 
   spin() {
     const items = this.entries;
-    if (this.spinning || items.length === 0) return;
+    if (this.spinning || this.shuffling || items.length === 0) return;
 
     if (this.spinSound) {
       this.spinSound.currentTime = 0;
       this.spinSound.play().catch(e => console.debug('Sound error:', e));
     }
     this.spinning = true;
+    this.animatedEntries = items;
 
     const count = items.length;
     const segmentAngle = (2 * Math.PI) / count;
@@ -124,7 +133,46 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
       } else {
         this.spinFrameId = null;
         this.spinning = false;
+        this.animatedEntries = null;
         this.landed.emit(landedEntry);
+      }
+    };
+    this.spinFrameId = requestAnimationFrame(animate);
+  }
+
+  /**
+   * Shows the wedges being mixed before they settle on the new order in `entries`. Students
+   * without a photo all look the same ('?'), so without this a reshuffle can't be seen at all.
+   * Like spin(), it runs even with system animations off: the teacher asked for it with a tap.
+   */
+  playShuffle() {
+    if (this.spinning || this.shuffling || this.entries.length < 2) return;
+
+    this.shuffling = true;
+    const start = performance.now();
+    const duration = 900;
+    const mixEvery = 90;
+    const startRotation = this.rotation;
+    const totalDelta = (2 + Math.random()) * 2 * Math.PI;
+    let lastMix = -1;
+
+    const animate = (time: number) => {
+      if (this.destroyed) return;
+      const progress = Math.max(0, Math.min((time - start) / duration, 1));
+      this.rotation = startRotation + totalDelta * (1 - Math.pow(1 - progress, 3));
+      // The real order is in place for the last, slow part of the turn.
+      const mix = Math.floor((progress * duration) / mixEvery);
+      if (progress >= 0.6) this.animatedEntries = null;
+      else if (mix !== lastMix) this.animatedEntries = shuffled(this.entries);
+      lastMix = mix;
+      this.drawWheel();
+
+      if (progress < 1) {
+        this.spinFrameId = requestAnimationFrame(animate);
+      } else {
+        this.spinFrameId = null;
+        this.shuffling = false;
+        this.cdr.detectChanges();
       }
     };
     this.spinFrameId = requestAnimationFrame(animate);
@@ -169,7 +217,8 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
     const centerX = size / 2;
     const centerY = size / 2;
     const radius = size * 0.45;
-    const count = this.entries.length;
+    const entries = this.animatedEntries ?? this.entries;
+    const count = entries.length;
 
     ctx.clearRect(0, 0, size, size);
 
@@ -181,7 +230,7 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
     } else {
       const angle = (2 * Math.PI) / count;
       for (let i = 0; i < count; i++) {
-        const entry = this.entries[i];
+        const entry = entries[i];
         const startAngle = i * angle + this.rotation;
         const endAngle = startAngle + angle;
 
@@ -227,7 +276,7 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
         ctx.rotate(tangentAngle);
 
         const img = this.images.get(entry.itemId);
-        const imageSize = Math.max(36, Math.min(78, radius * 0.42));
+        const imageSize = Math.max(36, Math.min(110, radius * 0.42));
         if (img) {
           ctx.save();
           ctx.beginPath();
@@ -251,7 +300,7 @@ export class LeaderboardWheelComponent implements OnInit, OnChanges, AfterViewCh
           ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
           ctx.stroke();
 
-          ctx.font = `bold ${Math.max(20, Math.min(38, imageSize * 0.5))}px Arial`;
+          ctx.font = `bold ${Math.max(20, Math.min(54, imageSize * 0.5))}px Arial`;
           ctx.fillStyle = 'white';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';

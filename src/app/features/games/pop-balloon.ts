@@ -11,9 +11,11 @@ import { AIT_DEFAULT_ORDER, AitType } from '../../shared/ait-selector';
 import { aitContentKey, itemHasAitContent, parseAitOrder } from '../../shared/ait-content';
 import { TrackedAudio, isTypingTarget, TimerBag } from './game-utils';
 import { CommonModule } from '@angular/common';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { scoreRankings, winnerTitle } from './team-results';
 
 type RPSChoice = 'rock' | 'paper' | 'scissors';
 
@@ -96,7 +98,8 @@ export class PopBalloonComponent implements OnInit, AfterViewInit, OnDestroy {
   teamCount = 1;
   teamMode = false;
   rankedTeamsWithPosition: { team: PopTeam; position: number; medal: string }[] = [];
-  maxScore = 1;
+  finishRankings: GameFinishRanking[] = [];
+  finishTitle = '';
   forceSimpleMode = true;
   gameActive = true;
   showGift = true;
@@ -235,19 +238,17 @@ export class PopBalloonComponent implements OnInit, AfterViewInit, OnDestroy {
       this.items = allItems;
       await this.loadGiftRewardItems();
 
-      this.popSound = new Audio('assets/sound/pop.mp3');
+      this.popSound = gameSound('assets/sound/pop.mp3');
       this.popSound.load();
-      this.popSound.volume = 0.35;
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardSound.load();
-      this.rewardSound.volume = 0.35;
-      this.correctSound = new Audio('assets/sound/collect.mp3');
+      this.correctSound = gameSound('assets/sound/collect.mp3');
       this.correctSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.cashSound = new Audio('assets/sound/cash.mp3');
+      this.cashSound = gameSound('assets/sound/cash.mp3');
       this.cashSound.load();
-      this.powerUpSound = new Audio('assets/sound/power-up.mp3');
+      this.powerUpSound = gameSound('assets/sound/power-up.mp3');
       this.powerUpSound.load();
 
       this.createTeams();
@@ -272,7 +273,7 @@ export class PopBalloonComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showVictoryPopup = false;
     this.rankedTeamsWithPosition = [];
     this.winnerTeamId = null;
-    this.maxScore = 1;
+    this.finishRankings = [];
     this.gameStartTime = performance.now();
     this.rewardNumber = null;
     this.rewardGiftItem = null;
@@ -323,7 +324,7 @@ export class PopBalloonComponent implements OnInit, AfterViewInit, OnDestroy {
     const laneHeight = Math.max(1, window.innerHeight);
     this.teams = Array.from({ length: this.teamCount }, (_, index) => ({
       id: index,
-      name: `${this.langService.translate('team')} ${index + 1}`,
+      name: this.langService.translate('gameTeamNumber', { number: index + 1 }),
       color: this.teamColors[index % this.teamColors.length],
       balloons: this.createBalloonSet(false, laneWidth, laneHeight, index),
       giftPosition: 'hidden' as GiftPosition,
@@ -1359,7 +1360,8 @@ private dropGiftAndRevealReward(teamId = 0) {
       });
     }
     this.rankedTeamsWithPosition = ranked;
-    this.maxScore = Math.max(1, ranked[0]?.team.score ?? 1);
+    this.finishRankings = scoreRankings(this.teams.map(team => ({ name: team.name, color: team.color, value: team.score })));
+    this.finishTitle = winnerTitle(this.langService, this.finishRankings);
   }
 
   resetGame() {
