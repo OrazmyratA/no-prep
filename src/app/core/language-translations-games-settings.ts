@@ -266,6 +266,19 @@ export const GAME_SETTINGS_TRANSLATIONS: TranslationDictionary = {
   vi: 'Chọn một chủ đề cho món quà bất ngờ',
 },
 
+'bookGameTopicPickerCombineHint': {
+  en: 'Need more than one? Tick them and combine them here.',
+  tk: 'Birden köp gerekmi? Olary belläň we şu ýerde birleşdiriň.',
+  ru: 'Нужно несколько? Отметьте их и объедините прямо здесь.',
+  cn: '需要多个主题？勾选它们，直接在这里合并。',
+  cde: 'Mehr als eins nötig? Hake sie an und kombiniere sie gleich hier.',
+  es: '¿Necesitas más de uno? Márcalos y combínalos aquí mismo.',
+  fr: 'Besoin de plusieurs ? Cochez-les et combinez-les ici.',
+  kr: '여러 개가 필요한가요? 체크해서 여기서 바로 합치세요.',
+  sa: 'هل تحتاج إلى أكثر من موضوع؟ حدّدها وادمجها هنا.',
+  vi: 'Cần nhiều hơn một? Đánh dấu rồi gộp ngay tại đây.',
+},
+
 'bookGameTopicPickerBannerHint': {
   en: 'Pick a topic for this game marker',
   tk: 'Bu oýun bellikleri üçin tema saýlaň',

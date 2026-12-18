@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { MAX_ICON_LINKS, iconLinkCount } from '../../../core/book-icon-links';
 
 @Component({
   selector: 'app-book-creator-inspector',
@@ -9,19 +10,21 @@ import { Component, Input } from '@angular/core';
 export class BookCreatorInspectorComponent {
   @Input({ required: true }) creator!: any;
 
+  readonly maxLinks = MAX_ICON_LINKS;
+
   /**
-   * A game icon shows only its chosen topic and chosen activities; "Change" opens the full tools.
-   * Keys include the element (and topic), so choosing another topic or icon closes them again.
+   * A game icon shows only its chosen topics and chosen activities; "Add another topic" opens the
+   * full tools. Keys include the element and how many topics it has, so adding one closes them again.
    */
   private changingTopicKey: string | null = null;
   private editingActivitiesFor: string | null = null;
 
   private topicKey(element: any): string {
-    return `${element.id}:${element.data?.['topicId'] ?? ''}`;
+    return `${element.id}:${iconLinkCount(element)}`;
   }
 
   isChoosingTopic(element: any): boolean {
-    return !element.data?.['topicId'] || this.changingTopicKey === this.topicKey(element);
+    return !iconLinkCount(element) || this.changingTopicKey === this.topicKey(element);
   }
 
   toggleTopicChange(element: any): void {

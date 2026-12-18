@@ -1204,6 +1204,7 @@ export class ReadingDetectiveComponent implements OnInit, OnDestroy {
     }
     this.startParagraph(this.readIndex + 1);
     this.cdr.detectChanges();
+    document.querySelector('.rd-sheet-current')?.scrollIntoView?.({ block: 'nearest' });
   }
 
   togglePause() {

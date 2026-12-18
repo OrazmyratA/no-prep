@@ -1,7 +1,7 @@
 <div class="topics-page np-page min-h-screen p-6">
   <div class="topics-shell mx-auto w-full max-w-screen-xl" [class.has-index]="indexLetters.length">
     <div *ngIf="leaderboardState.isSelecting" class="leaderboard-picker-banner">
-      <span>{{ pickerBannerHintKey | translate }}</span>
+      <span>{{ pickerBannerHintKey | translate }}<small *ngIf="canCombineWhilePicking" class="picker-banner-more">{{ 'bookGameTopicPickerCombineHint' | translate }}</small></span>
       <button type="button" (click)="leaderboardState.cancelTopicSelection()">{{ 'leaderboardPickerBannerCancel' | translate }}</button>
     </div>
     <div *ngIf="presentationPick.isPicking && isPresentationsCategory" class="leaderboard-picker-banner">
@@ -479,7 +479,7 @@
                          (moved)="onFoldersMoved()"></app-library-folders>
     <div *ngIf="(filteredTopics$ | async)?.length || (!isSearching && topicCount); else emptyOrNoMatch"
          class="library-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-         [class.selecting]="selectedTopicIds.size > 0">
+         [class.selecting]="selectedTopicIds.size > 0 || canCombineWhilePicking">
       <div *ngIf="!leaderboardState.isSelecting"
            class="library-new-card library-new-card--topic np-card"
            [class.btn-disabled]="!fullAccess">
@@ -615,6 +615,25 @@
               (click)="jumpToLetter(entry.letter)">{{ entry.letter }}</button>
     </nav>
     <div *ngIf="indexBubble" class="az-bubble" aria-hidden="true">{{ indexBubble }}</div>
+
+    <!-- Picking a topic for a book's game icon: the ticked ones can be combined and used at once. -->
+    <div *ngIf="canCombineWhilePicking && selectedTopicIds.size" class="selection-bar" role="toolbar"
+         [attr.aria-label]="'librarySelectedCount' | translate: { n: selectedTopicIds.size }">
+      <button type="button" class="sel-icon-btn" (click)="clearSelection()" [disabled]="combiningPick"
+              [attr.title]="'libraryClearSelection' | translate" [attr.aria-label]="'libraryClearSelection' | translate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <span class="sel-count">{{ 'librarySelectedCount' | translate: { n: selectedTopicIds.size } }}</span>
+      <span class="sel-divider" aria-hidden="true"></span>
+      <span *ngIf="selectedTopicIds.size < 2; else combineUse" class="sel-hint">{{ 'librarySelectTwoToCombine' | translate }}</span>
+      <ng-template #combineUse>
+        <button type="button" class="sel-btn sel-main" [disabled]="combiningPick"
+                (click)="fullAccess ? combineAndPick() : licenseService.requestReopen()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v6a4 4 0 0 0 4 4h0a4 4 0 0 0 4-4V4M12 14v6"/></svg>
+          <span>{{ 'libraryCombineAndUse' | translate }}</span>
+        </button>
+      </ng-template>
+    </div>
 
     <!-- Ticked topics/books: what to do with them, in one bar at the bottom (Esc clears). -->
     <div *ngIf="selectedLibraryCount && !leaderboardState.isSelecting" class="selection-bar" role="toolbar"

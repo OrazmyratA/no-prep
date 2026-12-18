@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { combineLatest } from 'rxjs';
+import { combineLatest, skip } from 'rxjs';
 import { FolderService } from '../../core/folders';
 import { LibraryFoldersComponent } from '../../shared/library-folders';
 import { FormsModule } from '@angular/forms';
@@ -26,7 +26,7 @@ import { TranslatePipe } from '../../shared/translate-pipe';
   imports: [DatePipe, FormsModule, TranslatePipe, LibraryFoldersComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './presentation-library.html',
-  styleUrls: ['./presentation-library.css']
+  styleUrls: ['./presentation-library.css', '../../shared/selection-bar.css']
 })
 export class PresentationLibraryComponent implements OnInit, OnChanges, OnDestroy {
   /** The library's search box. */
@@ -89,6 +89,63 @@ export class PresentationLibraryComponent implements OnInit, OnChanges, OnDestro
     this.folders.requestMove('ppt', [id]);
   }
 
+  // ---- Ticked presentations: the selection bar ----
+
+  selectedIds = new Set<string>();
+
+  /** No ticking while a presentation is being picked for a book, or a class list for the leaderboard. */
+  get canSelect(): boolean {
+    return !this.selecting && !this.pick.isPicking;
+  }
+
+  /** What is on screen now (PowerPoint files only show where PowerPoint can play them). */
+  private get shownIds(): string[] {
+    return [...this.visibleLinks.map((link) => link.id), ...(this.powerPointHere ? this.visible.map((item) => item.id) : [])];
+  }
+
+  get allShownSelected(): boolean {
+    return this.shownIds.every((id) => this.selectedIds.has(id));
+  }
+
+  toggleSelection(id: string, checked: boolean): void {
+    const next = new Set(this.selectedIds);
+    if (checked) next.add(id);
+    else next.delete(id);
+    this.selectedIds = next;
+    this.cdr.markForCheck();
+  }
+
+  selectAllShown(): void {
+    this.selectedIds = new Set(this.shownIds);
+    this.cdr.markForCheck();
+  }
+
+  clearSelection(): void {
+    if (!this.selectedIds.size) return;
+    this.selectedIds = new Set();
+    this.cdr.markForCheck();
+  }
+
+  moveSelected(): void {
+    if (this.needsAccess()) return;
+    this.folders.requestMove('ppt', Array.from(this.selectedIds));
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    // Not while a dialog is open over the page (it closes first).
+    if (document.querySelector('.lf-overlay, [role=dialog][aria-modal=true]')) return;
+    this.clearSelection();
+  }
+
+  /** A deleted one is no longer ticked. */
+  private dropMissingTicks(): void {
+    if (!this.selectedIds.size) return;
+    const known = new Set([...this.items.map((item) => item.id), ...this.links.map((link) => link.id)]);
+    const kept = [...this.selectedIds].filter((id) => known.has(id));
+    if (kept.length !== this.selectedIds.size) this.selectedIds = new Set(kept);
+  }
+
   /** Added on this tab (a file, a blank one, a link, an .html file): into the folder being looked at. */
   private placeNewOnes(): void {
     const ids = [...this.items.map((item) => item.id), ...this.links.map((link) => link.id)];
@@ -129,6 +186,8 @@ export class PresentationLibraryComponent implements OnInit, OnChanges, OnDestro
         this.applySearch();
         this.cdr.markForCheck();
       }),
+      // Another folder: what was ticked is out of sight.
+      this.folders.current$.pipe(skip(1)).subscribe(() => this.clearSelection()),
       combineLatest([this.folders.current$, this.folders.folders$, this.folders.placements$, this.folders.sort$]).subscribe(() => {
         this.applySearch();
         this.cdr.markForCheck();
@@ -154,6 +213,7 @@ export class PresentationLibraryComponent implements OnInit, OnChanges, OnDestro
 
   private applySearch(): void {
     this.placeNewOnes();
+    this.dropMissingTicks();
     const term = (this.search ?? '').trim().toLowerCase();
     const current = this.folders.currentId;
     const here = (id: string) => this.folders.placementOf('ppt', id) === current;

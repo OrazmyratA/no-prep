@@ -27,6 +27,9 @@
   </div>
 </div>
 
+<!-- Welcome video: first launch and after each new version; any key or click closes it. -->
+<app-welcome-video></app-welcome-video>
+
 <!-- License overlay (full‑screen when needed) -->
 <div *ngIf="showLicenseOverlay" class="license-overlay">
   <app-license (dismissLicense)="hideLicenseOverlay()"></app-license>

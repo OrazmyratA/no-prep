@@ -1,4 +1,5 @@
 import { MARK_SIZE } from '../../../core/ai-topic/task-gaps';
+import { iconLinkCount } from '../../../core/book-icon-links';
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { LessonPackService } from '../../../core/ai-topic/lesson-pack.service';
 import { AiChoicesService } from '../../../core/ai-topic/ai-choices';
@@ -462,6 +463,8 @@ Tomorrow I will help my mom.`;
   }
 
   ngOnDestroy(): void {
+    this.taskPrep.cancel();
+    this.lessonPlanner.cancelAnalyse();
     document.removeEventListener('pointermove', this.pointerMoveListener);
     this.routeSubscription?.unsubscribe();
     this.stopGuideDotRecording();
@@ -743,6 +746,11 @@ Tomorrow I will help my mom.`;
   }
 
   // Order of a guide dot on the page (what the reader unlocks first, second, ...); 0 if it is the only one.
+  /** How many topics / presentations a game or PPT icon holds (its badge shows from 2). */
+  iconLinkCount(element: BookElement): number {
+    return element.type === 'game' || element.type === 'presentation' ? iconLinkCount(element) : 0;
+  }
+
   getGuideDotNumber(element: BookElement): number {
     return getGuideDotNumber(getOrderedGuideDots(this.selectedPage?.elements ?? []), element.id);
   }
@@ -1348,11 +1356,28 @@ Tomorrow I will help my mom.`;
     await this.gameController.createTopicForGame(element);
   }
 
-  async editGameTopic(element: BookElement): Promise<void> {
-    await this.gameController.editGameTopic(element);
+  gameTopics(element: BookElement): { topicId: number; topicName: string }[] {
+    return this.gameController.gameTopics(element);
+  }
+
+  removeGameTopicAt(element: BookElement, index: number): void {
+    this.gameController.removeGameTopicAt(element, index);
+  }
+
+  moveGameTopic(element: BookElement, index: number, delta: number): void {
+    this.gameController.moveGameTopic(element, index, delta);
+  }
+
+  async editGameTopic(element: BookElement, topicId?: number): Promise<void> {
+    await this.gameController.editGameTopic(element, topicId);
   }
 
   /** PPT icon: choose on the Presentations tab, come back with it linked. */
+  /** The row a PPT icon's panel opens on: the presentation just added to it, once. */
+  takeAddedPresentationIndex(elementId: string): number | null {
+    return this.presentationController.takeAddedIndex(elementId);
+  }
+
   async choosePresentationFromList(element: BookElement): Promise<void> {
     await this.presentationController.choosePresentationFromList(element);
   }
@@ -1393,8 +1418,8 @@ Tomorrow I will help my mom.`;
     this.cdr.markForCheck();
   }
 
-  renderAiPages(text: string, maxPages: number): Promise<AiPagesResult> {
-    return this.gameController.renderAiPages(text, maxPages);
+  renderAiPages(text: string, maxPages: number, signal?: AbortSignal): Promise<AiPagesResult> {
+    return this.gameController.renderAiPages(text, maxPages, signal);
   }
 
   async deleteGameTopic(element: BookElement): Promise<void> {

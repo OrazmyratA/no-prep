@@ -214,10 +214,28 @@ export class FlipTilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridColumns = best.columns;
     this.gridRows = best.rows;
     this.cardSize = best.size;
-    this.cardTextSize = Math.max(9, Math.min(16, Math.floor(this.cardSize / 8)));
+    this.cardTextSize = Math.max(12, Math.min(30, Math.floor(this.cardSize / 10)));
     this.boardHeight = best.rows * this.cardSize + (best.rows - 1) * this.gap;
     this.rebuildCardRows();
     this.cdr.detectChanges();
+  }
+
+  /**
+   * As big as the card allows: a caption under a picture gets up to 2 lines, a text-only card
+   * fills the card. Estimated from the text length (≈0.6em a letter), so long texts shrink.
+   */
+  cardFontSize(card: FlipTileCard): number {
+    const text = (card.item.text ?? '').trim();
+    const length = Math.max(4, text.length);
+    const width = this.cardSize * 0.86;
+    if (card.imageSrc) {
+      const twoLines = (2 * width) / (0.6 * length);
+      return Math.round(Math.max(12, Math.min(this.cardSize * 0.115, twoLines)));
+    }
+    const area = width * this.cardSize * 0.62;
+    const fit = Math.sqrt(area / (0.6 * 1.2 * length));
+    const longestWord = Math.max(...text.split(/\s+/).map((word) => word.length), 1);
+    return Math.round(Math.max(14, Math.min(this.cardSize * 0.24, fit, width / (0.62 * longestWord))));
   }
 
 private rebuildCardRows() {

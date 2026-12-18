@@ -1,0 +1,159 @@
+/* Full screen, edge to edge, above everything in the app. */
+.wv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  background: #0f172a;
+  cursor: pointer;
+  animation: wv-in 380ms ease-out both;
+}
+
+.wv-backdrop.is-closing {
+  animation: wv-out 260ms ease-in both;
+}
+
+.wv-fill,
+.wv-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wv-fill {
+  object-fit: cover;
+  filter: blur(28px) saturate(1.15);
+  transform: scale(1.12);
+}
+
+/* Wide screens (16:9, 16:10, 3:2): fill completely, at most a sliver of the edges is trimmed. */
+.wv-video {
+  object-fit: cover;
+  animation: wv-zoom-in 520ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.wv-backdrop.is-closing .wv-video {
+  animation: wv-zoom-out 260ms ease-in both;
+}
+
+/* Square-ish or portrait screens: show the whole picture, the blurred copy fills around it. */
+@media (max-aspect-ratio: 7 / 5) {
+  .wv-video { object-fit: contain; }
+}
+
+.wv-skip,
+.wv-sound {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(15 23 42 / 0.62);
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.wv-skip {
+  top: 1.25rem;
+  right: 1.25rem;
+  padding: 0.6rem 1.25rem;
+  font-size: 1.1rem;
+}
+
+.wv-sound {
+  bottom: 1.4rem;
+  left: 1.25rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 1.15rem;
+}
+
+.wv-sound.is-muted {
+  background: #2563eb;
+  animation: wv-pulse 1.6s ease-in-out infinite;
+}
+
+.wv-sound-label {
+  font-size: 0.95rem;
+}
+
+.wv-skip:hover,
+.wv-sound:hover {
+  background: rgb(15 23 42 / 0.82);
+  transform: translateY(-1px);
+}
+
+.wv-sound.is-muted:hover {
+  background: #1d4ed8;
+}
+
+.wv-skip:focus-visible,
+.wv-sound:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.wv-hint {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 1.5rem;
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  border-radius: 9999px;
+  background: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(4px);
+  color: rgb(255 255 255 / 0.92);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: wv-hint-in 600ms 900ms ease-out both;
+}
+
+.wv-progress {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgb(15 23 42 / 0.18);
+}
+
+.wv-progress span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #8b5cf6);
+  transform-origin: left;
+  transition: transform 250ms linear;
+}
+
+@keyframes wv-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wv-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes wv-zoom-in { from { transform: scale(1.04); } to { transform: none; } }
+@keyframes wv-zoom-out { from { transform: none; } to { transform: scale(1.03); } }
+@keyframes wv-hint-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translateX(-50%); } }
+@keyframes wv-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(37 99 235 / 0.55); } 50% { box-shadow: 0 0 0 10px rgb(37 99 235 / 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .wv-backdrop,
+  .wv-video,
+  .wv-hint,
+  .wv-sound.is-muted {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .wv-skip { top: 0.6rem; right: 0.6rem; padding: 0.4rem 0.85rem; font-size: 0.9rem; }
+  .wv-sound { bottom: 0.8rem; left: 0.6rem; }
+  .wv-hint { bottom: 3.6rem; font-size: 0.8rem; white-space: normal; width: max-content; max-width: 86vw; }
+}

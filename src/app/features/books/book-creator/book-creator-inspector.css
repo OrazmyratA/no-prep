@@ -1307,6 +1307,93 @@
   white-space: nowrap;
 }
 
+/* A game icon's topics: one row each, ✏️ ↑ ↓ ✕ on the right. */
+.icon-link-list {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.linked-topic-card .icon-link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.3rem 0.3rem 0.3rem 0.45rem;
+  border: 1px solid #bbf7d0;
+  border-radius: 0.45rem;
+  background: #ffffff;
+}
+
+.linked-topic-card .icon-link-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 9999px;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 0.72rem;
+  text-transform: none;
+}
+
+.linked-topic-card .icon-link-name {
+  flex: 1;
+  color: #14532d;
+  font-size: 0.9rem;
+}
+
+.linked-topic-card .icon-link-tools {
+  flex: none;
+  display: inline-flex;
+  gap: 0.15rem;
+  text-transform: none;
+}
+
+.icon-link-btn {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.35rem;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.icon-link-btn:hover:not(:disabled) {
+  border-color: #94a3b8;
+  background: #ffffff;
+}
+
+.icon-link-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.icon-link-btn.is-remove:hover:not(:disabled) {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.linked-topic-card .icon-link-add {
+  margin-top: 0.3rem;
+  justify-self: start;
+}
+
+.linked-topic-card .icon-link-full {
+  text-transform: none;
+  font-weight: 700;
+}
+
 .game-topic-picker-btn {
   display: flex;
   align-items: center;

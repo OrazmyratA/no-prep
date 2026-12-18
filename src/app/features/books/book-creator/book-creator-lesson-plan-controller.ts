@@ -95,6 +95,8 @@ export class BookCreatorLessonPlanController {
   planClassName = '';
 
   analysing = false;
+  /** Stops the Analyse or Re-plan that is running; null when none is. */
+  private analyseAbort: AbortController | null = null;
   error: LessonPlanError | null = null;
   plan: LessonPlan | null = null;
   /** The open plan's id in `book.lessonPlans`. */
@@ -262,13 +264,16 @@ export class BookCreatorLessonPlanController {
     if (replan && !this.plan) return;
     this.error = null;
     this.analysing = true;
+    const abort = new AbortController();
+    this.analyseAbort = abort;
     try {
       const pagesText = replan ? this.replanPagesText() : this.pagesValue;
       if (pagesText === null) {
         this.inZone(() => this.error = { key: 'lessonPlanOpenPlanPages', params: {}, detail: '' });
         return;
       }
-      const rendered: AiPagesResult = await this.creator.renderAiPages(pagesText, limit);
+      const rendered: AiPagesResult = await this.creator.renderAiPages(pagesText, limit, abort.signal);
+      if (abort.signal.aborted) return;
       if (!rendered.ok) {
         this.inZone(() => this.error = { key: rendered.key, params: rendered.params, detail: '' });
         return;
@@ -282,8 +287,9 @@ export class BookCreatorLessonPlanController {
         planLanguage: this.english ? 'English' : (LANGUAGE_NAMES[lang] ?? 'English'),
         previous: replan ? this.plan : null,
         change: replan ? this.change : undefined
-      }, rendered.images);
+      }, rendered.images, { signal: abort.signal });
       const ratios = await Promise.all(rendered.images.map(pageRatio));
+      if (abort.signal.aborted) return;
       this.inZone(() => {
         const pages: BookPage[] = this.creator.activePages;
         this.plan = plan;
@@ -307,11 +313,27 @@ export class BookCreatorLessonPlanController {
         this.persist();
       });
     } catch (error) {
+      // Cancelled: the teacher knows, and any open plan is as it was.
+      if (abort.signal.aborted) return;
       console.error('Lesson plan failed', error);
       this.inZone(() => this.error = { key: 'lessonPlanFailed', params: {}, detail: error instanceof AiTopicError ? error.message : '' });
     } finally {
-      this.inZone(() => this.analysing = false);
+      // After a Cancel another Analyse may be running already: leave that one alone.
+      if (this.analyseAbort === abort) {
+        this.analyseAbort = null;
+        this.inZone(() => this.analysing = false);
+      }
     }
+  }
+
+  /**
+   * Stops Analyse or Re-plan at once, while it reads the pages or waits for the AI. An open plan
+   * and the typed change stay as they were.
+   */
+  cancelAnalyse(): void {
+    this.analyseAbort?.abort();
+    this.analyseAbort = null;
+    this.analysing = false;
   }
 
   /** The AI's answer can arrive outside Angular's zone (desktop IPC), so the panel would not redraw. */

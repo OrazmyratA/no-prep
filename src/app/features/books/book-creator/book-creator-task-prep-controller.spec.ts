@@ -56,7 +56,7 @@ describe('BookCreatorTaskPrepController', () => {
 
   it('frames each exercise as a draft after the page\'s own frames, snapped to the printed text', async () => {
     await prep.analyse();
-    expect(creator.renderAiPages).toHaveBeenCalledWith('1', 3);
+    expect(creator.renderAiPages.mock.calls[0].slice(0, 2)).toEqual(['1', 3]);
     expect(creator.captureHistory).toHaveBeenCalledTimes(1);
     const [p1, p2] = creator.activePages;
     expect(p1.elements.map((e: BookElement) => e.id).slice(0, 1)).toEqual(['own']);
@@ -72,6 +72,40 @@ describe('BookCreatorTaskPrepController', () => {
     // Analysing again replaces the drafts instead of adding more.
     await prep.analyse();
     expect(prep.drafts.length).toBe(2);
+  });
+
+  it('stops at once while the pages load, without asking the AI, and can start again', async () => {
+    const pages = await creator.renderAiPages();
+    let finishPages!: (value: unknown) => void;
+    creator.renderAiPages = vi.fn(() => new Promise(resolve => finishPages = resolve));
+    const first = prep.analyse();
+    prep.cancel();
+    expect(prep.analysing).toBe(false);
+
+    // A second Analyse is not disturbed when the cancelled one ends.
+    const finishFirst = finishPages;
+    const second = prep.analyse();
+    finishFirst(pages);
+    await first;
+    expect(prep.analysing).toBe(true);
+    expect(creator.aiTopic.prepareTasks).not.toHaveBeenCalled();
+    finishPages(pages);
+    await second;
+    expect([prep.analysing, prep.drafts.length]).toEqual([false, 2]);
+  });
+
+  it('stops the AI request, shows no error and keeps the earlier drafts', async () => {
+    await prep.analyse();
+    const before = prep.drafts.map(draft => draft.exerciseId);
+    creator.aiTopic.prepareTasks = vi.fn((_provider, _request, _images, options) => new Promise((_, reject) =>
+      options.signal.addEventListener('abort', () => reject(new AiTopicError('Cancelled.', 'CANCELLED')))));
+    const run = prep.analyse();
+    await vi.waitFor(() => expect(creator.aiTopic.prepareTasks).toHaveBeenCalled());
+    prep.cancel();
+    await run;
+    expect([prep.analysing, prep.error]).toEqual([false, null]);
+    expect(prep.drafts.map(draft => draft.exerciseId)).toEqual(before);
+    expect(creator.captureHistory).toHaveBeenCalledTimes(1);
   });
 
   it('accepts a draft as a normal frame, removes one, and keeps drafts away from students', async () => {

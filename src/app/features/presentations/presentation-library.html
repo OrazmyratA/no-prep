@@ -4,8 +4,9 @@
   <p class="pres-note">{{ 'presentationsNeedPowerPoint' | translate }}</p>
 }
 <app-library-folders kind="ppt" [itemFolders]="pptFolderIds" [searching]="searching"
-                     [canEdit]="fullAccess" [picking]="selecting || pick.isPicking"></app-library-folders>
-<section class="pres-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                     [canEdit]="fullAccess" [picking]="selecting || pick.isPicking"
+                     (moved)="clearSelection()"></app-library-folders>
+<section [class.selecting]="selectedIds.size" class="pres-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
   @if (!selecting) {
     @if (powerPointHere) {
         <!-- Add: PowerPoint files (main), or a blank one to make in PowerPoint (corner). -->
@@ -95,7 +96,13 @@
   }
 
     @for (link of visibleLinks; track link.id) {
-      <article class="pres-card np-card np-card-lift" (click)="playLink(link)">
+      <article class="pres-card np-card np-card-lift" [class.is-selected]="selectedIds.has(link.id)" (click)="playLink(link)">
+        @if (canSelect) {
+          <label class="pres-check" (click)="$event.stopPropagation()">
+            <input type="checkbox" [checked]="selectedIds.has(link.id)" [attr.aria-label]="link.title"
+                   (change)="toggleSelection(link.id, $any($event.target).checked)">
+          </label>
+        }
         <div class="pres-thumb pres-link-thumb" [class.is-google]="link.source === 'google'" [class.is-web]="link.source === 'web'" [class.is-html]="link.source === 'html'">
           <span class="pres-link-mark" aria-hidden="true">{{ sourceInfo(link.source).icon }}</span>
           <span class="pres-play" aria-hidden="true">{{ pick.isPicking ? '✓' : '▶' }}</span>
@@ -140,7 +147,13 @@
 
   @if (powerPointHere) {
       @for (item of visible; track item.id) {
-        <article class="pres-card np-card np-card-lift" [class.is-editing]="editing.has(item.id)" (click)="play(item)">
+        <article class="pres-card np-card np-card-lift" [class.is-editing]="editing.has(item.id)" [class.is-selected]="selectedIds.has(item.id)" (click)="play(item)">
+          @if (canSelect) {
+            <label class="pres-check" (click)="$event.stopPropagation()">
+              <input type="checkbox" [checked]="selectedIds.has(item.id)" [attr.aria-label]="item.title"
+                     (change)="toggleSelection(item.id, $any($event.target).checked)">
+            </label>
+          }
           <div class="pres-thumb">
             @if (thumbs.get(thumbKey(item)); as src) {
               <img [src]="src" [alt]="item.title" loading="lazy">
@@ -199,4 +212,23 @@
 
 @if (!loading && powerPointHere && !items.length && !links.length) {
   <p class="pres-hint">{{ 'presentationsHint' | translate }}</p>
+}
+
+<!-- Ticked presentations: move them together (Esc clears). -->
+@if (canSelect && selectedIds.size) {
+  <div class="selection-bar" role="toolbar" [attr.aria-label]="'librarySelectedCount' | translate: { n: selectedIds.size }">
+    <button type="button" class="sel-icon-btn" (click)="clearSelection()"
+            [attr.title]="'libraryClearSelection' | translate" [attr.aria-label]="'libraryClearSelection' | translate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="sel-count">{{ 'librarySelectedCount' | translate: { n: selectedIds.size } }}</span>
+    @if (!allShownSelected) {
+      <button type="button" class="sel-link" (click)="selectAllShown()">{{ 'librarySelectAll' | translate }}</button>
+    }
+    <span class="sel-divider" aria-hidden="true"></span>
+    <button type="button" class="sel-btn" (click)="moveSelected()" [attr.aria-label]="'folderMoveTo' | translate">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M10 13h6m-2.5-2.5L16 13l-2.5 2.5"/></svg>
+      <span>{{ 'folderMoveTo' | translate }}</span>
+    </button>
+  </div>
 }

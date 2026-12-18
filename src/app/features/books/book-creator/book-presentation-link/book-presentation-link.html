@@ -1,4 +1,25 @@
 <div class="bpl">
+  @if (entries.length > 1) {
+    <!-- Several presentations on one icon: the reader shows a short menu. Click a row to set its start slide. -->
+    <span class="bpl-list-title">{{ 'creatorLinkedPresentations' | translate }}</span>
+    <ol class="bpl-list">
+      @for (entry of entries; track $index; let i = $index, first = $first, last = $last) {
+        <li class="bpl-row" [class.is-selected]="i === currentIndex">
+          <button type="button" class="bpl-row-pick" (click)="select(i)" [attr.aria-pressed]="i === currentIndex">
+            <span class="bpl-row-number" aria-hidden="true">{{ i + 1 }}</span>
+            <span class="bpl-row-icon" aria-hidden="true">{{ entryIcon(entry) }}</span>
+            <span class="bpl-row-name" [attr.title]="entry['presentationTitle']">{{ entry['presentationTitle'] }}</span>
+          </button>
+          <button type="button" class="bpl-row-btn" [disabled]="first" (click)="move(i, -1)"
+                  [attr.title]="'creatorMoveLinkUp' | translate" [attr.aria-label]="'creatorMoveLinkUp' | translate">↑</button>
+          <button type="button" class="bpl-row-btn" [disabled]="last" (click)="move(i, 1)"
+                  [attr.title]="'creatorMoveLinkDown' | translate" [attr.aria-label]="'creatorMoveLinkDown' | translate">↓</button>
+          <button type="button" class="bpl-row-btn is-remove" (click)="unlink(i)"
+                  [attr.title]="'creatorRemoveFromIcon' | translate" [attr.aria-label]="'creatorRemoveFromIcon' | translate">✕</button>
+        </li>
+      }
+    </ol>
+  }
   @if (linked; as item) {
     <div class="bpl-linked">
       <div class="bpl-linked-thumb">
@@ -56,8 +77,8 @@
     </div>
   } @else {
     <div class="bpl-empty">
-      @if (linkedId && element.data['presentationTitle']) {
-        <span>{{ 'creatorPresentationNotHere' | translate: { title: element.data['presentationTitle'] } }}</span>
+      @if (linkedId && linkedTitle) {
+        <span>{{ 'creatorPresentationNotHere' | translate: { title: linkedTitle } }}</span>
       } @else {
         <span>{{ 'creatorNoPresentationLinked' | translate }}</span>
       }
@@ -66,8 +87,13 @@
   }
 
   <!-- Like the game icon's "Choose topic": pick it on the Presentations tab, come back here. -->
-  <button type="button" class="bpl-choose" (click)="creator.choosePresentationFromList(element)">
-    <span>{{ 'creatorChoosePresentationButton' | translate }}</span>
-    <span aria-hidden="true">🔍</span>
-  </button>
+  <!-- With one or more already on the icon, the next one picked is added to the list. -->
+  @if (entries.length < maxLinks) {
+    <button type="button" class="bpl-choose" (click)="creator.choosePresentationFromList(element)">
+      <span>{{ (entries.length ? 'creatorAddAnotherPresentation' : 'creatorChoosePresentationButton') | translate }}</span>
+      <span aria-hidden="true">{{ entries.length ? '＋' : '🔍' }}</span>
+    </button>
+  } @else {
+    <small class="bpl-full">{{ 'creatorIconFull' | translate: { max: maxLinks } }}</small>
+  }
 </div>

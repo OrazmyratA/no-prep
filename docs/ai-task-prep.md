@@ -186,6 +186,10 @@ from letter shapes, not from reading the page).
   - Typing boxes: the user's earlier design keeps capitals and punctuation exact (the spec says
     so); only curly / straight quotes and extra spaces are now ignored (`comparableAnswer`).
   - 4 + 4 keys. Full suite 72 files / 383 tests.
+- **Cancel (2026-12-18).** "✕ Cancel" beside the button while it works (`prep.cancel()`): stops at once
+  while the pages load or the AI answers, places nothing, keeps earlier drafts; leaving the book
+  creator cancels too. The lesson planner's Analyse and Re-plan have the same button
+  (`planner.cancelAnalyse()`).
 - **All four phases are built.** Still to do: a check with a real coursebook and a real AI
   (Gemini / Claude / ChatGPT): box accuracy on real layouts, two-column pages, exercises that
   run over two pages, and answer quality.

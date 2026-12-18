@@ -1,6 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { PresentationService } from '../../../core/presentations';
-import { PresentationLinkService } from '../../../core/presentation-links';
+import { LINK_SOURCES, PresentationLinkService, toLinkTarget } from '../../../core/presentation-links';
 import { SwipeDirective } from '../../../shared/swipe.directive';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -88,6 +88,8 @@ import { BookReaderVideoController } from './book-reader-video-controller';
 import { BookReaderLayoutController } from './book-reader-layout-controller';
 import { BookReaderProgressController } from './book-reader-progress-controller';
 import { cloneTextAnnotation } from './book-reader-annotation-utils';
+import { IconChoice, placeIconChoice } from './book-reader-icon-choice';
+import { IconLink, iconLinkCount, iconLinks, updateIconLink } from '../../../core/book-icon-links';
 import { BookReaderPageFrameComponent } from './book-reader-page-frame';
 import { PdfPageCanvasComponent, PdfPrefetchRequest } from '../pdf-page-canvas/pdf-page-canvas';
 import { SubtitleSession, VideoSubtitlesService, bookVideoSubtitles } from '../../../core/subtitles/video-subtitles';
@@ -1177,16 +1179,65 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    if (element.type === 'game') {
-      if (!(await this.confirmStopSpeakingForInterruption())) return;
-      this.stopGuideAudioAndReturnHome();
-      await this.openGameElement(element, page);
-      return;
+    if (element.type === 'game' || element.type === 'presentation') {
+      // Several topics / presentations on one icon: a short menu next to it first.
+      if (iconLinkCount(element) > 1) {
+        this.openIconChoice(element, event, page);
+        return;
+      }
+      await this.openIconLink(element, 0, page);
     }
+  }
 
-    if (element.type === 'presentation') {
-      if (!(await this.confirmStopSpeakingForInterruption())) return;
-      await this.openPresentationElement(element, page);
+  /** The menu of a game / PPT icon that holds more than one (null = closed). */
+  iconChoice: (IconChoice & { element: BookElement; page: BookPage | null | undefined }) | null = null;
+
+  /** How many topics / presentations an icon holds (its badge shows from 2). */
+  iconLinkCount(element: BookElement): number {
+    return element.type === 'game' || element.type === 'presentation' ? iconLinkCount(element) : 0;
+  }
+
+  private openIconChoice(element: BookElement, event: MouseEvent | undefined, page: BookPage | null | undefined): void {
+    const links = iconLinks(element);
+    const target = (event?.currentTarget ?? event?.target) as HTMLElement | null;
+    const rect = target?.closest('.reader-element')?.getBoundingClientRect() ?? target?.getBoundingClientRect();
+    const box = rect ?? { left: window.innerWidth / 2, right: window.innerWidth / 2, top: window.innerHeight / 2, bottom: window.innerHeight / 2 };
+    const kind = element.type === 'presentation' ? 'presentation' : 'game';
+    this.iconChoice = {
+      kind,
+      options: links.map(link => ({
+        name: String((kind === 'game' ? link['topicName'] : link['presentationTitle']) || '…'),
+        icon: kind === 'game' ? '🎮' : this.presentationMark(link)
+      })),
+      ...placeIconChoice(box, links.length, { width: window.innerWidth, height: window.innerHeight }),
+      element,
+      page
+    };
+  }
+
+  private presentationMark(link: IconLink): string {
+    if (link['presentationKind'] !== 'link') return '📽️';
+    const source = toLinkTarget(String(link['presentationUrl'] || ''))?.source;
+    return (source && LINK_SOURCES[source]?.icon) || '🔗';
+  }
+
+  closeIconChoice(): void {
+    this.iconChoice = null;
+  }
+
+  async pickIconChoice(index: number): Promise<void> {
+    const choice = this.iconChoice;
+    this.iconChoice = null;
+    if (choice) await this.openIconLink(choice.element, index, choice.page ?? this.currentPage);
+  }
+
+  private async openIconLink(element: BookElement, index: number, page = this.currentPage): Promise<void> {
+    if (!(await this.confirmStopSpeakingForInterruption())) return;
+    if (element.type === 'game') {
+      this.stopGuideAudioAndReturnHome();
+      await this.openGameElement(element, page, index);
+    } else {
+      await this.openPresentationElement(element, page, index);
     }
   }
 
@@ -1954,20 +2005,22 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
    * A book shared from another computer links a presentation that isn't here; one added here
    * with the same title is used instead.
    */
-  private async openPresentationElement(element: BookElement, page = this.currentPage): Promise<void> {
+  private async openPresentationElement(element: BookElement, page = this.currentPage, index = 0): Promise<void> {
+    // One of the icon's presentations (the first, for an icon that holds one).
+    const entry: IconLink = iconLinks(element)[index] ?? element.data;
     const returnParams = {
       returnToBookId: this.book?.id || '',
       returnToBookPageId: page?.id || this.currentPage?.id || '',
       returnToBookPageSource: this.pageSource,
       returnToWorkbookId: this.activeWorkbookId || ''
     };
-    if (element.data['presentationKind'] === 'link') {
+    if (entry['presentationKind'] === 'link') {
       // Canva / Google Slides: plays on every device. The book carries the link, so a book shared
       // from another teacher adds it to this device's Presentations the first time.
-      const linkId = String(element.data['presentationId'] || '');
+      const linkId = String(entry['presentationId'] || '');
       let link = linkId ? await this.presentationLinks.get(linkId) : null;
-      if (!link && element.data['presentationUrl']) {
-        link = await this.presentationLinks.add(String(element.data['presentationUrl']), String(element.data['presentationTitle'] || ''), linkId || undefined);
+      if (!link && entry['presentationUrl']) {
+        link = await this.presentationLinks.add(String(entry['presentationUrl']), String(entry['presentationTitle'] || ''), linkId || undefined);
       }
       if (!link) {
         window.alert(this.languageService.translate('readerPresentationNotLinked'));
@@ -1981,8 +2034,8 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
       window.alert(this.languageService.translate('presentationsDesktopOnly'));
       return;
     }
-    const linkedId = String(element.data['presentationId'] || '');
-    const title = String(element.data['presentationTitle'] || '').trim().toLowerCase();
+    const linkedId = String(entry['presentationId'] || '');
+    const title = String(entry['presentationTitle'] || '').trim().toLowerCase();
     if (!linkedId) {
       window.alert(this.languageService.translate('readerPresentationNotLinked'));
       return;
@@ -1992,19 +2045,20 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
     const item = items.find((entry) => entry.id === linkedId)
       ?? (title ? items.find((entry) => entry.title.trim().toLowerCase() === title) : undefined);
     if (!item) {
-      window.alert(this.languageService.translate('readerPresentationMissing', { title: element.data['presentationTitle'] || '' }));
+      window.alert(this.languageService.translate('readerPresentationMissing', { title: entry['presentationTitle'] || '' }));
       return;
     }
     this.stopGuideAudioAndReturnHome();
-    const startSlide = Math.max(1, Number(element.data['startSlide']) || 1);
+    const startSlide = Math.max(1, Number(entry['startSlide']) || 1);
     await this.router.navigate(['/presentations', item.id, 'play'], {
       queryParams: { ...returnParams, ...(startSlide > 1 ? { slide: startSlide } : {}) }
     });
   }
 
-  private async openGameElement(element: BookElement, page = this.currentPage): Promise<void> {
-    let topicId = Number(element.data['topicId']);
-    topicId = await this.ensureGameTopicAvailable(element, topicId);
+  private async openGameElement(element: BookElement, page = this.currentPage, index = 0): Promise<void> {
+    // One of the icon's topics (the first, for an icon that holds one).
+    const entry: IconLink = iconLinks(element)[index] ?? element.data;
+    const topicId = await this.ensureGameTopicAvailable(element, entry, index);
     if (!Number.isFinite(topicId) || topicId <= 0) {
       window.alert(this.languageService.translate('readerChooseGameTopicFirst'));
       return;
@@ -2036,8 +2090,10 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  private async ensureGameTopicAvailable(element: BookElement, topicId: number): Promise<number> {
-    const bookTopicPath = String(element.data['bookTopicPath'] || '');
+  /** The topic of one of the icon's entries on this computer, made from the book's copy if needed. */
+  private async ensureGameTopicAvailable(element: BookElement, entry: IconLink, index: number): Promise<number> {
+    const topicId = Number(entry['topicId']);
+    const bookTopicPath = String(entry['bookTopicPath'] || '');
     if (!this.book || !bookTopicPath) {
       if (Number.isFinite(topicId) && topicId > 0 && await this.db.getTopicById(topicId)) {
         return topicId;
@@ -2055,7 +2111,7 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
         return topicId;
       }
       const snapshot = JSON.parse(snapshotText);
-      const name = String(snapshot?.topic?.name || element.data['label'] || 'Book Game Topic');
+      const name = String(snapshot?.topic?.name || entry['topicName'] || 'Book Game Topic');
       const snapshotItems = getSafeBookTopicItems(snapshot);
       if (Number.isFinite(topicId) && topicId > 0 && await this.doesTopicMatchSnapshot(topicId, name, snapshotItems)) {
         return topicId;
@@ -2070,9 +2126,13 @@ export class BookReaderComponent implements OnInit, AfterViewInit, OnDestroy {
           })))
         : [{ text: name, image: undefined, audio: undefined }];
       await this.db.addItems(newTopicId, items);
-      element.data['topicId'] = newTopicId;
-      element.data['topicName'] = name;
-      element.data['label'] = name;
+      if (iconLinks(element)[index]) {
+        updateIconLink(element, index, { topicId: newTopicId, topicName: name });
+      } else {
+        element.data['topicId'] = newTopicId;
+        element.data['topicName'] = name;
+        element.data['label'] = name;
+      }
       return newTopicId;
     } catch {
       return topicId;

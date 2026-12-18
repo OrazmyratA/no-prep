@@ -271,9 +271,10 @@ export class AiTopicService {
   }
 
   /** AI lesson planner "Analyse" / "Re-plan": the plan for these book pages, nothing generated yet. */
-  async analyseLesson(provider: AiTopicProviderId, request: LessonPlanRequest, pages: Blob[]): Promise<LessonPlan> {
+  async analyseLesson(provider: AiTopicProviderId, request: LessonPlanRequest, pages: Blob[], options?: AiRunOptions): Promise<LessonPlan> {
     const images = await this.pagesToBase64(provider, pages);
-    const result = await this.run<{ text: string }>('aiTopicGenerateDraft', 'text', undefined, {
+    if (options?.signal?.aborted) throw new AiTopicError('', 'CANCELLED');
+    const result = await this.run<{ text: string }>('aiTopicGenerateDraft', 'text', options, {
       provider,
       systemPrompt: buildLessonPlanSystemPrompt(),
       userText: buildLessonPlanUserText(request),
@@ -288,9 +289,10 @@ export class AiTopicService {
   }
 
   /** Book creator "✨ Prepare tasks": the exercises on these book pages and where they are. */
-  async prepareTasks(provider: AiTopicProviderId, request: TaskPrepRequest, pages: Blob[]): Promise<TaskPrepResult> {
+  async prepareTasks(provider: AiTopicProviderId, request: TaskPrepRequest, pages: Blob[], options?: AiRunOptions): Promise<TaskPrepResult> {
     const images = await this.pagesToBase64(provider, pages);
-    const result = await this.run<{ text: string }>('aiTopicGenerateDraft', 'text', undefined, {
+    if (options?.signal?.aborted) throw new AiTopicError('', 'CANCELLED');
+    const result = await this.run<{ text: string }>('aiTopicGenerateDraft', 'text', options, {
       provider,
       systemPrompt: buildTaskPrepSystemPrompt(),
       userText: buildTaskPrepUserText(request),

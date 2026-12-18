@@ -1,0 +1,32 @@
+@if (visible) {
+  <div class="wv-backdrop" [class.is-closing]="closing" (click)="close()"
+       role="dialog" aria-modal="true" [attr.aria-label]="'welcomeVideoTitle' | translate">
+    <!-- Blurred copy of the first frame fills any space the video leaves on tall or square screens. -->
+    <img class="wv-fill" src="assets/welcome/welcome-poster.webp" alt="" aria-hidden="true">
+
+    <video #video class="wv-video"
+           src="assets/welcome/welcome.mp4"
+           poster="assets/welcome/welcome-poster.webp"
+           preload="auto" playsinline
+           (timeupdate)="onTimeUpdate(video)"
+           (ended)="close()"
+           (error)="close()"></video>
+
+    <button type="button" class="wv-skip" (click)="$event.stopPropagation(); close()">
+      {{ 'welcomeVideoSkip' | translate }} <span aria-hidden="true">›</span>
+    </button>
+
+    <button type="button" class="wv-sound" [class.is-muted]="muted" (click)="toggleSound($event)"
+            [attr.aria-label]="(muted ? 'welcomeVideoSoundOn' : 'welcomeVideoSoundOff') | translate"
+            [attr.title]="(muted ? 'welcomeVideoSoundOn' : 'welcomeVideoSoundOff') | translate">
+      <span aria-hidden="true">{{ muted ? '🔇' : '🔊' }}</span>
+      @if (muted) {
+        <span class="wv-sound-label">{{ 'welcomeVideoSoundOn' | translate }}</span>
+      }
+    </button>
+
+    <p class="wv-hint">{{ 'welcomeVideoHint' | translate }}</p>
+
+    <div class="wv-progress" aria-hidden="true"><span [style.transform]="'scaleX(' + progress + ')'"></span></div>
+  </div>
+}

@@ -1,4 +1,5 @@
 import { MARK_SIZE } from '../../../core/ai-topic/task-gaps';
+import { iconLinks, moveIconLink, removeIconLink, setIconLinks, upsertIconLink } from '../../../core/book-icon-links';
 import { BookElement, BookPage, numberedPageCount, pageIndexForNumber } from '../../../core/book.model';
 import { parsePageList } from '../../../core/ai-topic/page-list';
 import { normalizeAllowedActivityIds } from '../../topics/activity-select/activity-restriction';
@@ -65,21 +66,18 @@ export class BookCreatorGameController {
     }
     const images = result.images;
 
-    // Same doors as the Create / Edit topic buttons: a linked topic gets the new items added
-    // (the dialog offers add or replace), otherwise a new topic is made for this marker.
+    // Same door as "Create topic": the new topic is added to the icon's list. (To add items to a
+    // topic the icon already has, its ✏️ opens the topic form, which has ✨ too.)
     this.creator.aiPageHandoff.give(images);
-    const topicId = Number(element.data['topicId']);
-    const navigated = Number.isFinite(topicId) && topicId > 0
-      ? await this.editGameTopic(element)
-      : await this.createTopicForGame(element);
+    const navigated = await this.createTopicForGame(element);
     if (!navigated) this.creator.aiPageHandoff.take();
   }
 
   /**
    * Renders the typed pages ("12-13") of the open page list as photos for the AI. Also used by
-   * the AI lesson planner. Only PDF pages can be read.
+   * the AI lesson planner. Only PDF pages can be read. `signal` stops it before the next page.
    */
-  async renderAiPages(text: string, maxPages: number): Promise<AiPagesResult> {
+  async renderAiPages(text: string, maxPages: number, signal?: AbortSignal): Promise<AiPagesResult> {
     const pages: BookPage[] = this.creator.activePages;
     const count = numberedPageCount(pages);
     const parsed = parsePageList(text, count, maxPages);
@@ -105,6 +103,7 @@ export class BookCreatorGameController {
     try {
       // One at a time: a full-size page canvas takes several MB.
       for (const source of sources) {
+        if (signal?.aborted) break;
         images.push(await PdfPageCanvasComponent.renderToBlob(
           source.url, source.page.pdfPage || 1, this.creator.getPageRotation(source.page)
         ));
@@ -187,10 +186,31 @@ export class BookCreatorGameController {
     return !!navigated;
   }
 
-  /** Resolves to whether the topic form actually opened. */
-  async editGameTopic(element: BookElement): Promise<boolean> {
+  /** The icon's topics, first one first (see book-icon-links). */
+  gameTopics(element: BookElement): { topicId: number; topicName: string }[] {
+    return iconLinks(element).map(link => ({ topicId: Number(link['topicId']), topicName: String(link['topicName'] || '') }));
+  }
+
+  removeGameTopicAt(element: BookElement, index: number): void {
+    if (element.type !== 'game') return;
+    this.creator.captureHistory();
+    removeIconLink(element, index);
+    if (!iconLinks(element).length) {
+      element.data['activityMode'] = 'all';
+      element.data['allowedActivityIds'] = [];
+    }
+  }
+
+  moveGameTopic(element: BookElement, index: number, delta: number): void {
+    if (element.type !== 'game') return;
+    this.creator.captureHistory();
+    moveIconLink(element, index, delta);
+  }
+
+  /** Resolves to whether the topic form actually opened. Edits the first topic unless told which. */
+  async editGameTopic(element: BookElement, topicIdValue?: number): Promise<boolean> {
     if (!this.creator.book || element.type !== 'game') return false;
-    const topicId = Number(element.data['topicId']);
+    const topicId = Number(topicIdValue ?? element.data['topicId']);
     if (!Number.isFinite(topicId) || topicId <= 0) {
       return this.createTopicForGame(element);
     }
@@ -219,11 +239,11 @@ export class BookCreatorGameController {
       await this.creator.db.deleteTopic(topicId);
     }
     this.creator.captureHistory();
-    element.data['topicId'] = null;
-    element.data['topicName'] = '';
-    element.data['bookTopicPath'] = '';
-    element.data['activityMode'] = 'all';
-    element.data['allowedActivityIds'] = [];
+    removeIconLink(element, 0);
+    if (!iconLinks(element).length) {
+      element.data['activityMode'] = 'all';
+      element.data['allowedActivityIds'] = [];
+    }
   }
 
   // Full-page, searchable topic picker (same LeaderboardStateService round trip as the
@@ -263,20 +283,21 @@ export class BookCreatorGameController {
   private async applyTopicToGameElement(element: BookElement, topicId: number): Promise<boolean> {
     const topic = await this.creator.db.getTopicById(topicId);
     if (!topic) return false;
-    element.data['topicId'] = topic.id || topicId;
-    element.data['topicName'] = topic.name;
-    element.data['label'] = topic.name;
+    const id = topic.id || topicId;
+    const known = iconLinks(element).find(link => Number(link['topicId']) === id);
     const snapshotResult = await this.saveGameTopicSnapshot(element, topicId);
-    element.data['bookTopicPath'] = snapshotResult?.relativePath || element.data['bookTopicPath'] || '';
-    return true;
+    // Added to the icon's list (or refreshed, when the icon already has this topic).
+    return upsertIconLink(element, {
+      topicId: id,
+      topicName: topic.name,
+      bookTopicPath: snapshotResult?.relativePath || known?.['bookTopicPath'] || ''
+    }) >= 0;
   }
 
   clearGameTopicLink(element: BookElement): void {
     if (element.type !== 'game') return;
     this.creator.captureHistory();
-    element.data['topicId'] = null;
-    element.data['topicName'] = '';
-    element.data['bookTopicPath'] = '';
+    setIconLinks(element, []);
     element.data['activityMode'] = 'all';
     element.data['allowedActivityIds'] = [];
   }
@@ -313,12 +334,13 @@ export class BookCreatorGameController {
 
     const topicId = Number(query.get('linkedTopicId'));
     if (Number.isFinite(topicId) && topicId > 0) {
-      const topicTitle = query.get('linkedTopicTitle') || 'Topic';
-      const bookTopicPath = query.get('bookTopicPath') || '';
-      location.element.data['topicId'] = topicId;
-      location.element.data['topicName'] = topicTitle;
-      location.element.data['bookTopicPath'] = bookTopicPath;
-      location.element.data['label'] = topicTitle;
+      // A new topic joins the icon's list; an edited one is updated where it is.
+      upsertIconLink(location.element, {
+        topicId,
+        topicName: query.get('linkedTopicTitle') || 'Topic',
+        // Empty when the book can't keep topic files here: the path it had stays.
+        ...(query.get('bookTopicPath') ? { bookTopicPath: query.get('bookTopicPath') } : {})
+      });
     }
     await this.jumpToGameElement(location);
   }

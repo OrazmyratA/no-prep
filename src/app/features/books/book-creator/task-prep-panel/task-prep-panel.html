@@ -35,9 +35,12 @@
         <label><input type="checkbox" [checked]="prep.marks.notes" (change)="prep.setMark('notes', $any($event.target).checked)" [disabled]="prep.analysing">
           <img src="assets/images/book/note.png" alt="">{{ 'taskPrepMarkNotes' | translate }}</label>
       </div>
-      <button type="button" class="lp-primary" (click)="prep.analyse()" [disabled]="prep.analysing">
-        ✨ {{ (prep.analysing ? 'taskPrepAnalysing' : 'taskPrepAnalyse') | translate }}
-      </button>
+      <div class="lp-run">
+        <button type="button" class="lp-primary" (click)="prep.analyse()" [disabled]="prep.analysing">
+          ✨ {{ (prep.analysing ? 'taskPrepAnalysing' : 'taskPrepAnalyse') | translate }}
+        </button>
+        <button *ngIf="prep.analysing" type="button" class="lp-secondary" (click)="prep.cancel()">✕ {{ 'aiRunCancel' | translate }}</button>
+      </div>
     </div>
 
     <p *ngIf="prep.error as error" class="lp-error" role="alert">

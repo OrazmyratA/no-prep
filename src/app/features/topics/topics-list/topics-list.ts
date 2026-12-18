@@ -42,11 +42,26 @@ function whenIdle(task: () => void): () => void {
   return () => clearTimeout(id);
 }
 
+const COMBINED_NAME_MAX = 80;
+
+/**
+ * "Animals + Food + Colours"; when that gets too long, the names that fit and how many more:
+ * "Animals + Food + 4". A book saves its topics in files with these names, and Windows refuses
+ * very long ones.
+ */
+export function combinedTopicName(names: string[]): string {
+  const all = names.join(' + ');
+  if (all.length <= COMBINED_NAME_MAX) return all;
+  let shown = names.length - 1;
+  while (shown > 1 && names.slice(0, shown).join(' + ').length > COMBINED_NAME_MAX - 5) shown--;
+  return `${names.slice(0, shown).join(' + ').slice(0, COMBINED_NAME_MAX - 5).trim()} + ${names.length - shown}`;
+}
+
 @Component({
   selector: 'app-topics-list',
   standalone: false,
   templateUrl: './topics-list.html',
-  styleUrls: ['./topics-list.css']
+  styleUrls: ['./topics-list.css', '../../../shared/selection-bar.css']
 })
 export class TopicsListComponent implements OnInit, AfterViewInit, OnDestroy {
   topics$!: Observable<Topic[]>;
@@ -994,11 +1009,34 @@ async deleteTopic(id: number) {
     showAppNotification('Select at least two items to combine.', 'error');
   }
 
-async combineSelectedTopics() {
+  /** Picking a topic for a book's game icon: several can be ticked and combined right here. */
+  get canCombineWhilePicking(): boolean {
+    return this.isTopicsCategory && this.leaderboardState.activeSelectionSource === 'book-game-topic';
+  }
+
+  /** The combined topic is being made (a double click must not make two). */
+  combiningPick = false;
+
+  /** "Combine and use": makes one topic of the ticked ones and picks it for the game icon. */
+  async combineAndPick(): Promise<void> {
+    if (this.combiningPick) return;
+    this.combiningPick = true;
+    try {
+      const topicId = await this.combineSelectedTopics();
+      // Not if the teacher pressed Cancel meanwhile: nothing is being picked any more.
+      if (topicId !== null && this.canCombineWhilePicking) await this.leaderboardState.completeTopicSelection(topicId);
+    } finally {
+      this.combiningPick = false;
+      this.scheduleViewRefresh();
+    }
+  }
+
+/** Makes one new topic from the ticked ones, in the order they were ticked; its id, or null. */
+async combineSelectedTopics(): Promise<number | null> {
   if (!this.canCombineTopics) {
     const msg = this.langService.translate('selectAtLeastTwoTopics');
     showAppNotification(msg, 'error');
-    return;
+    return null;
   }
 
   const selectedIds = Array.from(this.selectedTopicIds);
@@ -1008,11 +1046,11 @@ async combineSelectedTopics() {
   if (topics.length < 2) {
     const msg = this.langService.translate('unableToFindSelectedTopics');
     showAppNotification(msg, 'error');
-    return;
+    return null;
   }
 
   const itemsGroups = await Promise.all(selectedIds.map(id => this.db.getItemsSnapshot(id)));
-  const combinedName = topics.map(topic => topic.name).join(' + ');
+  const combinedName = combinedTopicName(topics.map(topic => topic.name));
   const newTopicId = await this.db.createTopic(combinedName);
   const mergedItems: Omit<Item, 'id' | 'topicId' | 'createdAt' | 'order'>[] = [];
 
@@ -1033,6 +1071,7 @@ async combineSelectedTopics() {
   }
 
   this.selectedTopicIds = new Set();
+  return newTopicId;
 }
 
   importTopics() {

@@ -55,7 +55,7 @@ describe('BookCreatorLessonPlanController', () => {
   it('plans the open page by default, in the app language, and re-plans with the change', async () => {
     planner.goal = 'ordering food';
     await planner.analyse();
-    expect(creator.renderAiPages).toHaveBeenCalledWith('54', 3);
+    expect(creator.renderAiPages.mock.calls[0].slice(0, 2)).toEqual(['54', 3]);
     const [provider, request] = creator.aiTopic.analyseLesson.mock.calls[0];
     expect(provider).toBe('groq');
     expect([request.pageNumbers, request.goal, request.planLanguage, request.previous]).toEqual([[54], 'ordering food', 'Russian', null]);
@@ -69,10 +69,43 @@ describe('BookCreatorLessonPlanController', () => {
     const before = planner.plan;
     await planner.analyse(true);
     const [, again] = creator.aiTopic.analyseLesson.mock.calls[1];
-    expect(creator.renderAiPages.mock.calls[1]).toEqual(['54', 3]);
+    expect(creator.renderAiPages.mock.calls[1].slice(0, 2)).toEqual(['54', 3]);
     expect(again.previous).toBe(before);
     expect([again.change, again.planLanguage]).toEqual(['make it 30 minutes', 'English']);
     expect(planner.change).toBe('');
+  });
+
+  it('stops at once while the pages load, without asking the AI, and can start again', async () => {
+    const pages = await creator.renderAiPages('54');
+    const finish: ((value: unknown) => void)[] = [];
+    creator.renderAiPages = vi.fn(() => new Promise(resolve => finish.push(resolve)));
+    const first = planner.analyse();
+    planner.cancelAnalyse();
+    expect(planner.analysing).toBe(false);
+
+    // A second Analyse is not disturbed when the cancelled one ends.
+    const second = planner.analyse();
+    finish[0](pages);
+    await first;
+    expect(planner.analysing).toBe(true);
+    expect(creator.aiTopic.analyseLesson).not.toHaveBeenCalled();
+    finish[1](pages);
+    await second;
+    expect([planner.analysing, planner.plan?.unit]).toEqual([false, 'Unit 5']);
+  });
+
+  it('stops a re-plan, shows no error and keeps the plan and the typed change', async () => {
+    await planner.analyse();
+    const before = planner.plan;
+    planner.change = 'more speaking';
+    creator.aiTopic.analyseLesson = vi.fn((_provider, _request, _images, options) => new Promise((_, reject) =>
+      options.signal.addEventListener('abort', () => reject(new AiTopicError('Cancelled.', 'CANCELLED')))));
+    const run = planner.analyse(true);
+    await vi.waitFor(() => expect(creator.aiTopic.analyseLesson).toHaveBeenCalled());
+    planner.cancelAnalyse();
+    await run;
+    expect([planner.analysing, planner.error, planner.change]).toEqual([false, null, 'more speaking']);
+    expect(planner.plan).toBe(before);
   });
 
   it('plans with the AI picked in the panel, shared with the topic form', async () => {

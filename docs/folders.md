@@ -13,7 +13,8 @@ Teachers organise their topics, books and presentations in folders, like Google 
 - **A folder** has a name, one of 8 colours and an optional emoji. Its card shows "3 topics · 1 folder".
   - It is faded when it holds nothing of this tab's kind, for example on the PowerPoint tab when it has no presentations.
   - Its tools (show on hover, always on touch screens): edit, Move to…, delete.
-- **Moving** is done with the **Move to…** icon on each card, or the "Move to… (n)" button for ticked topics or books. Nothing is dragged. Folders can be moved too, but never into themselves.
+- **Moving** is done with the **Move to…** icon on each card, or the "Move to…" button for ticked topics, books or presentations. Nothing is dragged. Folders can be moved too, but never into themselves.
+  - **＋ New folder** in the Move to… window makes a folder in the one being looked at and moves everything straight into it. The ＋ beside a folder makes it inside that folder instead.
 - **Deleting a folder deletes nothing inside.** Its folders and items move up one level.
 - **Search** looks in every folder. Each result shows its folder path (📁 Grade 3 › Unit 1).
 - **New things go into the folder being looked at:**

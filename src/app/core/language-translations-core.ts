@@ -4932,6 +4932,32 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   vi: 'Chuyển vào thư mục',
 },
 
+'folderCreateMove': {
+  en: 'Create and move',
+  tk: 'Döret we göçür',
+  ru: 'Создать и переместить',
+  cn: '创建并移动',
+  cde: 'Erstellen und verschieben',
+  es: 'Crear y mover',
+  fr: 'Créer et déplacer',
+  kr: '만들고 이동',
+  sa: 'إنشاء ونقل',
+  vi: 'Tạo và chuyển',
+},
+
+'folderNewInside': {
+  en: 'New folder in “{name}”',
+  tk: '“{name}” içinde täze bukja',
+  ru: 'Новая папка в «{name}»',
+  cn: '在“{name}”中新建文件夹',
+  cde: 'Neuer Ordner in „{name}“',
+  es: 'Carpeta nueva en «{name}»',
+  fr: 'Nouveau dossier dans « {name} »',
+  kr: '“{name}” 안에 새 폴더',
+  sa: 'مجلد جديد في «{name}»',
+  vi: 'Thư mục mới trong “{name}”',
+},
+
 'folderMoved': {
   en: 'Moved to {name}',
   tk: '{name} bukjasyna göçürildi',
@@ -5179,6 +5205,19 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   vi: 'Xóa',
 },
 
+'libraryCombineAndUse': {
+  en: 'Combine and use',
+  tk: 'Birleşdir we ulan',
+  ru: 'Объединить и использовать',
+  cn: '合并并使用',
+  cde: 'Kombinieren und verwenden',
+  es: 'Combinar y usar',
+  fr: 'Combiner et utiliser',
+  kr: '합쳐서 사용',
+  sa: 'دمج واستخدام',
+  vi: 'Gộp và dùng',
+},
+
 'librarySelectTwoToCombine': {
   en: 'Tick at least two to combine',
   tk: 'Birleşdirmek üçin azyndan ikisini belläň',
@@ -5385,5 +5424,70 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   kr: '• 📄 주제 파일: 내보낸 주제는 이제 ".noprep" 파일이에요. 두 번 클릭하면(안드로이드에서는 WhatsApp, Telegram, 파일 앱에서 열면) No-Prep이 열리고 "이 주제를 라이브러리에 추가할까요?"라고 물어요. 예전 .json 파일도 계속 가져올 수 있어요.\n• 🔊 ChatGPT 음성이 1월에 예전 모델이 종료되기 전에 OpenAI의 새 음성 모델로 바뀌었어요.',
   sa: '• 📄 ملفات الموضوعات: الموضوع المُصدَّر أصبح ملف «.noprep». انقر عليه نقرًا مزدوجًا (أو افتحه من WhatsApp أو Telegram أو الملفات على Android) فيفتح No-Prep ويسأل «إضافة هذا الموضوع إلى مكتبتك؟». ما زالت ملفات .json القديمة تُستورد.\n• 🔊 انتقل صوت ChatGPT إلى نموذج الصوت الجديد من OpenAI قبل إيقاف النموذج القديم في يناير.',
   vi: '• 📄 Tệp chủ đề: chủ đề xuất ra giờ là tệp ".noprep". Nhấp đúp vào tệp (hoặc mở từ WhatsApp, Telegram hay Tệp trên Android), No-Prep sẽ mở và hỏi "Thêm chủ đề này vào thư viện?". Tệp .json cũ vẫn nhập được.\n• 🔊 Giọng ChatGPT đã chuyển sang mô hình giọng nói mới của OpenAI, trước khi mô hình cũ ngừng hoạt động vào tháng Một.',
+},
+
+'welcomeVideoTitle': {
+  en: 'Welcome to No-Prep',
+  tk: 'No-Prep-e hoş geldiňiz',
+  ru: 'Добро пожаловать в No-Prep',
+  cn: '欢迎使用 No-Prep',
+  cde: 'Willkommen bei No-Prep',
+  es: 'Bienvenido a No-Prep',
+  fr: 'Bienvenue dans No-Prep',
+  kr: 'No-Prep에 오신 것을 환영해요',
+  sa: 'مرحبًا بك في No-Prep',
+  vi: 'Chào mừng đến với No-Prep',
+},
+
+'welcomeVideoSkip': {
+  en: 'Skip',
+  tk: 'Geç',
+  ru: 'Пропустить',
+  cn: '跳过',
+  cde: 'Überspringen',
+  es: 'Saltar',
+  fr: 'Passer',
+  kr: '건너뛰기',
+  sa: 'تخطٍّ',
+  vi: 'Bỏ qua',
+},
+
+'welcomeVideoSoundOn': {
+  en: 'Sound on',
+  tk: 'Sesi aç',
+  ru: 'Включить звук',
+  cn: '打开声音',
+  cde: 'Ton an',
+  es: 'Activar sonido',
+  fr: 'Activer le son',
+  kr: '소리 켜기',
+  sa: 'تشغيل الصوت',
+  vi: 'Bật âm thanh',
+},
+
+'welcomeVideoSoundOff': {
+  en: 'Sound off',
+  tk: 'Sesi öçür',
+  ru: 'Выключить звук',
+  cn: '关闭声音',
+  cde: 'Ton aus',
+  es: 'Silenciar',
+  fr: 'Couper le son',
+  kr: '소리 끄기',
+  sa: 'كتم الصوت',
+  vi: 'Tắt âm thanh',
+},
+
+'welcomeVideoHint': {
+  en: 'Press any key or click anywhere to start',
+  tk: 'Başlamak üçin islendik düwmä basyň ýa-da islendik ýere basyň',
+  ru: 'Нажмите любую клавишу или щёлкните в любом месте, чтобы начать',
+  cn: '按任意键或点击任意位置开始',
+  cde: 'Zum Starten eine beliebige Taste drücken oder irgendwo klicken',
+  es: 'Pulsa cualquier tecla o haz clic en cualquier parte para empezar',
+  fr: 'Appuyez sur une touche ou cliquez n\'importe où pour commencer',
+  kr: '아무 키나 누르거나 아무 곳이나 클릭하면 시작해요',
+  sa: 'اضغط أي مفتاح أو انقر في أي مكان للبدء',
+  vi: 'Nhấn phím bất kỳ hoặc bấm vào bất cứ đâu để bắt đầu',
 },
 };
