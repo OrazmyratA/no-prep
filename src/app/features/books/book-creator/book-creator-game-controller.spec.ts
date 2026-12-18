@@ -249,6 +249,42 @@ describe('BookCreatorGameController: full-page topic picker', () => {
     expect(navigations).toEqual([['/books', 'book-1', 'edit']]);
   });
 
+  it('adds a second picked topic to the icon instead of replacing the first', async () => {
+    topics[9] = { id: 9, name: 'Food' };
+    const element = creator.book.pages[1].elements[0];
+    Object.assign(element.data, { topicId: 7, topicName: 'Animals', label: 'Animals' });
+    creator.route.snapshot.queryParamMap = queryParamMap({ bookElementId: 'm1', pickedTopicId: '9', pickedTopicSource: 'book-game-topic' });
+
+    await controller.attachReturnedTopic();
+
+    expect(controller.gameTopics(element)).toEqual([{ topicId: 7, topicName: 'Animals' }, { topicId: 9, topicName: 'Food' }]);
+    expect(element.data.topicId).toBe(7);
+    expect(element.data.label).toBe('Animals');
+  });
+
+  it('updates an edited second topic where it is, keeping its book copy', async () => {
+    const element = creator.book.pages[1].elements[0];
+    Object.assign(element.data, { topicId: 7, topicName: 'Animals', moreLinks: [{ topicId: 9, topicName: 'Food', bookTopicPath: 'assets/games/Food.json' }] });
+    creator.route.snapshot.queryParamMap = queryParamMap({ linkedElementId: 'm1', linkedTopicId: '9', linkedTopicTitle: 'Food and drink' });
+
+    await controller.attachReturnedTopic();
+
+    expect(element.data.moreLinks).toEqual([{ topicId: 9, topicName: 'Food and drink', bookTopicPath: 'assets/games/Food.json' }]);
+    expect(controller.gameTopics(element).length).toBe(2);
+  });
+
+  it('removing the first topic moves the next one into its place', () => {
+    const element = creator.book.pages[1].elements[0];
+    Object.assign(element.data, { topicId: 7, topicName: 'Animals', activityMode: 'selected', allowedActivityIds: ['anagram'], moreLinks: [{ topicId: 9, topicName: 'Food' }] });
+    controller.removeGameTopicAt(element, 0);
+    expect(element.data.topicId).toBe(9);
+    expect(element.data.activityMode).toBe('selected');
+    controller.removeGameTopicAt(element, 0);
+    expect(element.data.topicId).toBeNull();
+    expect(element.data.activityMode).toBe('all');
+    expect(captureHistoryCalls).toBe(2);
+  });
+
   it('jumps back to the marker on Edit Topic\'s back button, with no topic change (linkedElementId alone)', async () => {
     creator.route.snapshot.queryParamMap = queryParamMap({ linkedElementId: 'm1' });
 

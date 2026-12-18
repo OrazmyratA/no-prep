@@ -111,9 +111,12 @@
         {{ 'lessonPlanEnglish' | translate }}
       </label>
       <ng-container *ngTemplateOutlet="aboutYou"></ng-container>
-      <button type="button" class="lp-primary" (click)="planner.analyse()" [disabled]="planner.analysing">
-        ✨ {{ (planner.analysing ? 'lessonPlanAnalysing' : 'lessonPlanAnalyse') | translate }}
-      </button>
+      <div class="lp-run">
+        <button type="button" class="lp-primary" (click)="planner.analyse()" [disabled]="planner.analysing">
+          ✨ {{ (planner.analysing ? 'lessonPlanAnalysing' : 'lessonPlanAnalyse') | translate }}
+        </button>
+        <button *ngIf="planner.analysing" type="button" class="lp-secondary" (click)="planner.cancelAnalyse()">✕ {{ 'aiRunCancel' | translate }}</button>
+      </div>
     </div>
 
     <p *ngIf="planner.error as error" class="lp-error" role="alert">
@@ -282,6 +285,7 @@
         <button type="button" class="lp-secondary" (click)="planner.analyse(true)" [disabled]="planner.analysing || planner.creating">
           ↻ {{ (planner.analysing ? 'lessonPlanAnalysing' : 'lessonPlanReplan') | translate }}
         </button>
+        <button *ngIf="planner.analysing" type="button" class="lp-secondary" (click)="planner.cancelAnalyse()">✕ {{ 'aiRunCancel' | translate }}</button>
       </div>
       <!-- Download to share -->
       <ng-container *ngTemplateOutlet="aboutYou"></ng-container>

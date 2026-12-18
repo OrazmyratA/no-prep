@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { BookElement } from '../../../../core/book.model';
+import { IconLink, MAX_ICON_LINKS, iconLinks, moveIconLink, removeIconLink, updateIconLink } from '../../../../core/book-icon-links';
 import { PresentationLink } from '../../../../core/db.model';
 import { LINK_SOURCES, LinkSource, PresentationLinkService, toLinkTarget } from '../../../../core/presentation-links';
 import { PresentationItem, PresentationService } from '../../../../core/presentations';
@@ -14,7 +15,8 @@ import { TranslatePipe } from '../../../../shared/translate-pipe';
  *
  * Element data: presentationKind ('file' | 'link'), presentationId, presentationTitle, startSlide
  * (PowerPoint), presentationUrl (links: the book carries the link itself, so a shared book plays
- * it on any device).
+ * it on any device). An icon can hold several presentations (book-icon-links): they are listed
+ * one per row, and the card and slide grid below show the selected one.
  */
 @Component({
   selector: 'app-book-presentation-link',
@@ -24,9 +26,13 @@ import { TranslatePipe } from '../../../../shared/translate-pipe';
   templateUrl: './book-presentation-link.html',
   styleUrls: ['./book-presentation-link.css']
 })
-export class BookPresentationLinkComponent implements OnInit, OnDestroy {
+export class BookPresentationLinkComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) creator!: any;
   @Input({ required: true }) element!: BookElement;
+
+  readonly maxLinks = MAX_ICON_LINKS;
+  /** Which of the icon's presentations the card and slide grid show. */
+  selectedIndex = 0;
 
   items: PresentationItem[] = [];
   links: PresentationLink[] = [];
@@ -48,7 +54,16 @@ export class BookPresentationLinkComponent implements OnInit, OnDestroy {
     private cdr: ChangeDetectorRef
   ) {}
 
+  /** Another PPT icon selected while the panel stays open: start on its first presentation. */
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes['element'];
+    if (change && !change.firstChange && change.previousValue?.id !== change.currentValue?.id) {
+      this.selectedIndex = this.creator.takeAddedPresentationIndex?.(this.element.id) ?? 0;
+    }
+  }
+
   async ngOnInit(): Promise<void> {
+    this.selectedIndex = this.creator.takeAddedPresentationIndex?.(this.element.id) ?? 0;
     this.subscriptions.push(
       this.presentations.items$.subscribe((items) => {
         this.items = items;
@@ -69,12 +84,54 @@ export class BookPresentationLinkComponent implements OnInit, OnDestroy {
     this.subscriptions.forEach((s) => s.unsubscribe());
   }
 
+  /** The icon's presentations, first one first. */
+  get entries(): IconLink[] {
+    return iconLinks(this.element);
+  }
+
+  /** The selected presentation (the first, unless the teacher picked another row). */
+  get current(): IconLink | null {
+    const entries = this.entries;
+    if (!entries.length) return null;
+    return entries[Math.min(this.selectedIndex, entries.length - 1)];
+  }
+
+  get currentIndex(): number {
+    return Math.min(this.selectedIndex, Math.max(0, this.entries.length - 1));
+  }
+
   get linkedId(): string {
-    return String(this.element.data['presentationId'] || '');
+    return String(this.current?.['presentationId'] || '');
+  }
+
+  get linkedTitle(): string {
+    return String(this.current?.['presentationTitle'] || '');
   }
 
   get isLinkKind(): boolean {
-    return this.element.data['presentationKind'] === 'link';
+    return this.current?.['presentationKind'] === 'link';
+  }
+
+  /** A row's mark: the link's source (Canva, Google...) or 📽️ for a PowerPoint file. */
+  entryIcon(entry: IconLink): string {
+    if (entry['presentationKind'] !== 'link') return '📽️';
+    const target = toLinkTarget(String(entry['presentationUrl'] || ''));
+    const local = this.links.find((link) => link.id === String(entry['presentationId'] || ''));
+    return this.sourceIcon(local?.source ?? target?.source ?? 'canva');
+  }
+
+  select(index: number): void {
+    if (index === this.selectedIndex) return;
+    this.selectedIndex = index;
+    this.cdr.markForCheck();
+  }
+
+  move(index: number, delta: number): void {
+    this.creator.captureHistory();
+    moveIconLink(this.element, index, delta);
+    if (this.selectedIndex === index) this.selectedIndex = index + delta;
+    else if (this.selectedIndex === index + delta) this.selectedIndex = index;
+    this.cdr.markForCheck();
   }
 
   /** The linked PowerPoint file, if it is on this computer. */
@@ -91,8 +148,8 @@ export class BookPresentationLinkComponent implements OnInit, OnDestroy {
     if (!this.isLinkKind || !this.linkedId) return null;
     const local = this.links.find((link) => link.id === this.linkedId);
     if (local) return local;
-    const target = toLinkTarget(String(this.element.data['presentationUrl'] || ''));
-    return target ? { title: String(this.element.data['presentationTitle'] || ''), source: target.source } : null;
+    const target = toLinkTarget(String(this.current?.['presentationUrl'] || ''));
+    return target ? { title: this.linkedTitle, source: target.source } : null;
   }
 
   sourceIcon(source: LinkSource): string {
@@ -193,17 +250,14 @@ export class BookPresentationLinkComponent implements OnInit, OnDestroy {
   }
 
   get startSlide(): number {
-    return Math.max(1, Number(this.element.data['startSlide']) || 1);
+    return Math.max(1, Number(this.current?.['startSlide']) || 1);
   }
 
-  unlink(): void {
+  /** Takes a presentation off this icon (the selected one when no index is given). */
+  unlink(index = this.currentIndex): void {
     this.creator.captureHistory();
-    this.element.data['presentationKind'] = 'file';
-    this.element.data['presentationId'] = null;
-    this.element.data['presentationTitle'] = '';
-    this.element.data['presentationUrl'] = '';
-    this.element.data['label'] = 'PowerPoint';
-    this.element.data['startSlide'] = 1;
+    removeIconLink(this.element, index);
+    if (this.selectedIndex >= index && this.selectedIndex > 0) this.selectedIndex--;
     this.cdr.markForCheck();
   }
 
@@ -212,7 +266,7 @@ export class BookPresentationLinkComponent implements OnInit, OnDestroy {
     const slide = Math.min(max, Math.max(1, Math.round(Number(value)) || 1));
     if (slide === this.startSlide) return;
     this.creator.captureHistory();
-    this.element.data['startSlide'] = slide;
+    updateIconLink(this.element, this.currentIndex, { startSlide: slide });
     this.cdr.markForCheck();
     setTimeout(() => this.scrollToStart(), 0);
   }

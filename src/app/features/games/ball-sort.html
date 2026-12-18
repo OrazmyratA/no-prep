@@ -159,23 +159,10 @@
 
   <app-game-finish-overlay
     *ngIf="finishOverlayVisible"
-    [title]="teamCount > 1 ? ('gameResults' | translate) : finishTitle"
+    [title]="finishTitle"
+    [rankings]="finishRankings"
     (playAgain)="resetGame()"
     (activities)="goToActivities()">
-    <div *ngIf="teamCount > 1" class="ball-sort-results">
-      <div *ngFor="let entry of finishResultTeams; trackBy: trackByResultTeam"
-           class="ball-sort-result-row">
-        <div class="ball-sort-result-medal">{{ entry.medal }}</div>
-        <div class="ball-sort-result-name" [style.color]="teamColor(entry.team)">{{ entry.team.name }}</div>
-        <div class="ball-sort-result-track">
-          <div class="ball-sort-result-bar"
-               [style.width.%]="entry.percent"
-               [style.backgroundColor]="teamColor(entry.team)">
-            <span *ngIf="entry.score > 0">{{ entry.score }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
   </app-game-finish-overlay>
 
   <app-sandwich-menu (action)="onMenuAction($event)"></app-sandwich-menu>

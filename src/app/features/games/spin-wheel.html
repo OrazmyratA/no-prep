@@ -124,8 +124,7 @@
 
     <app-game-finish-overlay
       *ngIf="gameFinished"
-      [title]="'spinWheelTitle' | translate"
-      [message]="'spinWheelNoItemsLeft' | translate"
+      [title]="'spinWheelNoItemsLeft' | translate"
       (playAgain)="resetGame()"
       (activities)="onMenuAction('activity')">
     </app-game-finish-overlay>

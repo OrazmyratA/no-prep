@@ -97,6 +97,8 @@ export class BookCreatorTaskPrepController {
   providerId: AiTopicProviderId | null = null;
   pagesText = '';
   analysing = false;
+  /** Stops the Analyse that is running; null when none is. */
+  private runAbort: AbortController | null = null;
   error: TaskPrepError | null = null;
   /** The AI's notes from the last Analyse. */
   notes: string[] = [];
@@ -166,8 +168,11 @@ export class BookCreatorTaskPrepController {
     if (this.analysing || limit === null) return;
     this.error = null;
     this.analysing = true;
+    const abort = new AbortController();
+    this.runAbort = abort;
     try {
-      const rendered: AiPagesResult = await this.creator.renderAiPages(this.pagesValue, limit);
+      const rendered: AiPagesResult = await this.creator.renderAiPages(this.pagesValue, limit, abort.signal);
+      if (abort.signal.aborted) return;
       if (!rendered.ok) {
         this.inZone(() => this.error = { key: rendered.key, params: rendered.params, detail: '' });
         return;
@@ -175,26 +180,43 @@ export class BookCreatorTaskPrepController {
       const pages: BookPage[] = this.creator.activePages;
       const targets = rendered.indexes.map(i => pages[i]);
       const [result, texts, ratios] = await Promise.all([
-        this.askAi(rendered),
+        this.askAi(rendered, abort.signal),
         Promise.all(targets.map(page => this.readText(page))),
         Promise.all(rendered.images.map(pageRatio))
       ]);
+      if (abort.signal.aborted) return;
       this.inZone(() => this.place(result, targets, texts, ratios));
     } catch (error) {
+      // Cancelled: the teacher knows, and the page is as it was.
+      if (abort.signal.aborted) return;
       console.error('Prepare tasks failed', error);
       this.inZone(() => this.error = { key: 'taskPrepFailed', params: {}, detail: error instanceof AiTopicError ? error.message : '' });
     } finally {
-      this.inZone(() => this.analysing = false);
+      // After a Cancel another Analyse may be running already: leave that one alone.
+      if (this.runAbort === abort) {
+        this.runAbort = null;
+        this.inZone(() => this.analysing = false);
+      }
     }
   }
 
-  private async askAi(rendered: Extract<AiPagesResult, { ok: true }>): Promise<TaskPrepResult> {
+  /**
+   * Stops Analyse at once, while it reads the pages or waits for the AI. A page still being
+   * drawn finishes unseen; nothing is placed, and earlier drafts stay.
+   */
+  cancel(): void {
+    this.runAbort?.abort();
+    this.runAbort = null;
+    this.analysing = false;
+  }
+
+  private async askAi(rendered: Extract<AiPagesResult, { ok: true }>, signal: AbortSignal): Promise<TaskPrepResult> {
     const providerId = await this.providerToUse();
     const lang: string = this.creator.languageService.currentLang;
     return this.creator.aiTopic.prepareTasks(providerId, {
       pageNumbers: rendered.pages,
       teacherLanguage: LANGUAGE_NAMES[lang] ?? 'English'
-    }, rendered.images);
+    }, rendered.images, { signal });
   }
 
   /** The page's printed text, or [] (a scanned page, or not a PDF page). */

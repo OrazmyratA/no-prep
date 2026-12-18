@@ -64,10 +64,13 @@
                         (click)="playCardAudio($event, card)">
                   🔊
                 </button>
-                <div *ngIf="card.imageSrc" class="w-full h-3/4 flex items-center justify-center">
-                  <img [src]="card.imageSrc" class="max-h-full max-w-full object-contain">
+                <div *ngIf="card.imageSrc" class="card-image">
+                  <img [src]="card.imageSrc" alt="">
                 </div>
-                <p *ngIf="card.item.text && !isTextHidden(card)" class="text-center font-semibold mt-1" [style.fontSize.px]="cardTextSize">{{ card.item.text }}</p>
+                <!-- Picture cards: the text sits on a coloured caption band; text-only cards fill the card. -->
+                <p *ngIf="card.item.text && !isTextHidden(card)"
+                   [class]="card.imageSrc ? 'card-caption' : 'card-text-only'"
+                   [style.fontSize.px]="cardFontSize(card)">{{ card.item.text }}</p>
                 <button *ngIf="card.item.text && isTextHidden(card)" type="button" class="show-text-btn show-text-btn--card"
                         [class.show-text-btn--centered]="!card.imageSrc"
                         [style.fontSize.px]="cardTextSize * 1.6"

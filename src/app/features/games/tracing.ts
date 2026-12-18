@@ -18,6 +18,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface LetterSlot {
   char: string;
@@ -113,11 +114,11 @@ export class TracingComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.traceIndicesByItem = this.items.map(item => this.computeTraceIndices(Array.from((item.text ?? '').normalize('NFC'))));
 
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardSound.load();
-      this.captureSound = new Audio('assets/sound/capture.mp3');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
       this.captureSound.load();
 
       this.loadItem(0);
@@ -285,7 +286,7 @@ export class TracingComponent implements OnInit, AfterViewInit, OnDestroy {
       await this.delay(1000);
       if (this.destroyed || token !== this.revealToken) return;
       slot.isRevealed = true;
-      this.playSound(this.collectSound, 0.55);
+      this.playSound(this.collectSound);
       this.cdr.detectChanges();
     }
 
@@ -310,9 +311,8 @@ export class TracingComponent implements OnInit, AfterViewInit, OnDestroy {
     return new Promise(resolve => window.setTimeout(resolve, ms));
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume: number = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(() => {});
   }
@@ -323,7 +323,7 @@ export class TracingComponent implements OnInit, AfterViewInit, OnDestroy {
       this.finishTimer = null;
       if (this.destroyed) return;
       this.gameFinished = true;
-      this.playSound(this.rewardSound, 0.75);
+      this.playSound(this.rewardSound);
       this.cdr.detectChanges();
     }, 2000);
   }
@@ -493,7 +493,7 @@ export class TracingComponent implements OnInit, AfterViewInit, OnDestroy {
   // ---- Media flip ----
   toggleMediaFlip() {
     this.isMediaFlipped = !this.isMediaFlipped;
-    this.playSound(this.captureSound, 0.65);
+    this.playSound(this.captureSound);
   }
 
   // ---- Keyboard shortcuts ----

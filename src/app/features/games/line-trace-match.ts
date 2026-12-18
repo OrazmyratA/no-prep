@@ -21,6 +21,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface Point {
   x: number;
@@ -174,11 +175,11 @@ export class LineTraceMatchComponent implements OnInit, AfterViewInit, OnDestroy
       }
       this.pairCount = Math.min(this.pairCount, this.qualifyingItems.length);
 
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardSound.load();
 
       this.startRound();
@@ -366,7 +367,7 @@ export class LineTraceMatchComponent implements OnInit, AfterViewInit, OnDestroy
     this.activePointerId = null;
     this.dragSourceId = null;
     this.selectedElementId = null;
-    this.playSound(this.buzzSound, 0.6);
+    this.playSound(this.buzzSound);
     const points = this.dragPoints;
     this.dragPoints = [];
     this.flashWrongPath(points);
@@ -525,7 +526,7 @@ export class LineTraceMatchComponent implements OnInit, AfterViewInit, OnDestroy
     target.matched = true;
     if (!this.missedSinceMatch) this.cleanCount++;
     this.missedSinceMatch = false;
-    this.playSound(this.collectSound, 0.6);
+    this.playSound(this.collectSound);
 
     if (this.soundQuizActive && this.normalizeText(source.text) === this.currentSoundText) {
       this.advanceSoundQuiz();
@@ -540,7 +541,7 @@ export class LineTraceMatchComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   private showWrongFlash(source: BoardElement, target: BoardElement, rawPath: Point[], shake = false) {
-    this.playSound(this.buzzSound, 0.6);
+    this.playSound(this.buzzSound);
 
     if (shake) {
       source.shake = true;
@@ -622,7 +623,7 @@ export class LineTraceMatchComponent implements OnInit, AfterViewInit, OnDestroy
       this.finishTimer = null;
       if (this.destroyed) return;
       this.gameFinished = true;
-      this.playSound(this.rewardSound, 0.75);
+      this.playSound(this.rewardSound);
       this.cdr.detectChanges();
     }, 1500);
   }
@@ -898,9 +899,8 @@ export class LineTraceMatchComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   // ---- Audio ----
-  private playSound(sound: HTMLAudioElement | null, volume: number = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(() => {});
   }

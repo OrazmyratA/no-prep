@@ -9,9 +9,11 @@ import { GameKeyboardShortcut, GameKeyboardHelpComponent } from '../../shared/ga
 import { TrackedAudio, isTypingTarget, TimerBag, GameCountdown } from './game-utils';
 import { CommonModule } from '@angular/common';
 import { GameCountdownComponent } from '../../shared/game-countdown';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { scoreRankings, TEAM_COLORS, winnerTitle } from './team-results';
 
 interface WordTile {
   id: number;
@@ -154,15 +156,15 @@ export class TeamSentenceComponent implements OnInit, OnDestroy {
         ? [...this.sentences]
         : this.sentences.flatMap(sentence => sentence.split(/\s+/).filter(Boolean));
 
-      this.correctSound = new Audio('assets/sound/collect.mp3');
+      this.correctSound = gameSound('assets/sound/collect.mp3');
       this.correctSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.winSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.winSound = gameSound('assets/sound/reward-reveal.mp3');
       this.winSound.load();
-      this.explodeSound = new Audio('assets/sound/explode.mp3');
+      this.explodeSound = gameSound('assets/sound/explode.mp3');
       this.explodeSound.load();
-      this.captureSound = new Audio('assets/sound/capture.mp3');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
       this.captureSound.load();
 
       this.startGame();
@@ -635,11 +637,18 @@ export class TeamSentenceComponent implements OnInit, OnDestroy {
   }
 
   get finishTitle(): string {
-    if (this.winner === 'draw') {
-      return this.langService.translate('teamSentenceDraw');
-    }
-    const teamKey = this.winner === 'right' ? 'teamSentenceRightTeam' : 'teamSentenceLeftTeam';
-    return `${this.langService.translate(teamKey)} ${this.langService.translate('teamSentenceWins')}`;
+    return this.singleTeamMode
+      ? this.langService.translate('unjumbleAllSentencesSolved')
+      : winnerTitle(this.langService, this.finishRankings);
+  }
+
+  get finishRankings(): GameFinishRanking[] {
+    if (this.singleTeamMode) return [];
+    return scoreRankings([this.teams.left, this.teams.right].map((team, index) => ({
+      name: this.langService.translate('gameTeamNumber', { number: index + 1 }),
+      color: TEAM_COLORS[index],
+      value: team.score
+    })));
   }
 
   onCardClick() {

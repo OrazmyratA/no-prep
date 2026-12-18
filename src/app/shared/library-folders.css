@@ -255,6 +255,7 @@
   inset: 0;
   z-index: 9600;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
   background: rgb(15 23 42 / 0.55);
@@ -420,4 +421,80 @@
   font-size: 0.75rem;
   font-weight: 800;
   white-space: nowrap;
+}
+
+/* A folder in the list, with its ＋ (make a folder inside it and move there). */
+.lf-move-line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.lf-move-line .lf-move-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.lf-move-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: #2563eb;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.lf-move-add:hover,
+.lf-move-add:focus-visible {
+  background: rgb(37 99 235 / 0.14);
+}
+
+.lf-move-new {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.7rem;
+  background: rgb(37 99 235 / 0.08);
+}
+
+.lf-move-new input {
+  flex: 1 1 7.5rem;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 2px solid #2563eb;
+  border-radius: 0.55rem;
+  background: var(--np-dialog-well, #f9fafb);
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.lf-move-new input:focus {
+  outline: none;
+}
+
+.lf-move-create {
+  flex: none;
+  margin-left: auto;
+  padding: 0.45rem 0.8rem;
+  white-space: nowrap;
+}
+
+.lf-move-newbtn {
+  margin-right: auto;
+  border: 0;
+  background: rgb(37 99 235 / 0.12);
+  color: #2563eb;
+}
+
+.lf-move-newbtn:hover {
+  background: rgb(37 99 235 / 0.2);
 }

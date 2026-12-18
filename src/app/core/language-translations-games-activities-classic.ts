@@ -16,16 +16,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameBallSortDesc': {
-  en: 'Sort topic images by colored balls before the other teams finish.',
-  tk: 'Beýleki toparlar gutarmanka, temanyň suratlaryny reňkli şarlar boýunça tertiple.',
-  ru: 'Рассортируйте картинки темы по цветным шарам раньше других команд.',
-  cn: '在其他队伍完成之前，按彩球颜色整理主题图片。',
-  cde: 'Sortiere die Bilder des Themas nach farbigen Kugeln, bevor die anderen Teams fertig sind.',
-  es: 'Ordena las imágenes del tema por bolas de colores antes de que terminen los otros equipos.',
-  fr: 'Triez les images du thème par boules de couleur avant que les autres équipes aient fini.',
-  kr: '다른 팀이 끝나기 전에 주제 그림을 색깔 공별로 정리하세요.',
-  sa: 'رتّب صور الموضوع حسب الكرات الملونة قبل أن تنتهي الفرق الأخرى.',
-  vi: 'Xếp hình ảnh của chủ đề theo màu bóng trước khi các đội khác hoàn thành.',
+  en: 'Sort the coloured balls before the other teams do!',
+  tk: 'Reňkli toplary beýleki toparlardan öň tertipläň!',
+  ru: 'Разложите цветные шары раньше других команд!',
+  cn: '抢在其他队之前把彩球分好类！',
+  cde: 'Sortiere die bunten Bälle schneller als die anderen Teams!',
+  es: '¡Ordena las bolas de colores antes que los demás equipos!',
+  fr: 'Trie les boules de couleur avant les autres équipes !',
+  kr: '다른 팀보다 먼저 색깔 공을 정리해요!',
+  sa: 'رتّب الكرات الملونة قبل الفرق الأخرى!',
+  vi: 'Xếp các quả bóng màu trước các đội khác!',
 },
 
 'ballSortLoading': {
@@ -105,23 +105,6 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
   sa: 'فرز رائع!',
   vi: 'Xếp tuyệt vời!',
 },
-'gameResults': {
-  en: 'Game Results',
-  tk: 'Oýunyň Netijeleri',
-  ru: 'Результаты игры',
-  cn: '游戏结果',
-  cde: 'Spielergebnisse',
-  es: 'Resultados del juego',
-  fr: 'Résultats du jeu',
-  kr: '게임 결과',
-  sa: 'نتائج اللعبة',
-  vi: 'Kết quả trò chơi',
-},
-
-
-
-
-
 'gameSpinWheelName': {
   en: 'Spin the Wheel',
   tk: 'Çarhy aýla',
@@ -139,16 +122,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameSpinWheelDesc': {
-  en: 'Spin to land on an item. Eliminate segments and continue.',
-  tk: 'Çarhy aýlaň we düşen oýüjügiňizdäki soraglara jogap beriň.',
-  ru: 'Вращайте колесо, чтобы выбрать элемент. Удаляйте сектора и продолжайте.',
-  cn: '旋转转盘选择项目，移除区块并继续。',
-  cde: 'Drehen Sie das Rad, um auf einem Element zu landen. Entfernen Sie Segmente und spielen Sie weiter.',
-  es: 'Gira para caer en un elemento. Elimina segmentos y continúa.',
-  fr: 'Tournez pour tomber sur un élément. Supprimez les segments et continuez.',
-  kr: '항목에 멈추도록 돌리세요. 구역을 제거하며 계속 진행하세요.',
-  sa: 'قم بتدوير العجلة للوصول إلى عنصر. أزل الأجزاء واستمر.',
-  vi: 'Quay để dừng ở một mục. Loại bỏ ô và chơi tiếp.',
+  en: 'Spin the wheel and see what you get!',
+  tk: 'Çarhy aýlaň we size näme düşýändigini görüň!',
+  ru: 'Крутите колесо и смотрите, что выпадет!',
+  cn: '转动转盘，看看你会转到什么！',
+  cde: 'Dreh das Rad und schau, was kommt!',
+  es: '¡Gira la rueda y mira qué te toca!',
+  fr: 'Fais tourner la roue et vois ce qui sort !',
+  kr: '돌림판을 돌려 무엇이 나오는지 봐요!',
+  sa: 'أدر العجلة وشاهد ما سيظهر!',
+  vi: 'Quay vòng quay và xem bạn được gì!',
 },
 
 
@@ -224,16 +207,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'spinWheelNoItemsLeft': {
-  en: 'No items left on the wheel!',
-  tk: 'Çarhda özleşdirme galmady!',
-  ru: 'На колесе не осталось элементов!',
-  cn: '转盘上没有剩余项目了！',
-  cde: 'Keine Elemente mehr auf dem Rad!',
-  es: '¡No quedan elementos en la rueda!',
-  fr: 'Il ne reste plus d’éléments sur la roue !',
-  kr: '휠에 남은 항목이 없습니다!',
-  sa: 'لم يتبق أي عناصر على العجلة!',
-  vi: 'Vòng quay đã hết mục!',
+  en: 'You cleared the whole wheel!',
+  tk: 'Tutuş çarhy boşatdyňyz!',
+  ru: 'Всё колесо пройдено!',
+  cn: '转盘全部完成了！',
+  cde: 'Das ganze Rad ist geschafft!',
+  es: '¡Completasteis toda la rueda!',
+  fr: 'Toute la roue est terminée !',
+  kr: '돌림판을 모두 끝냈어요!',
+  sa: 'لقد أنهيتم العجلة كلها!',
+  vi: 'Đã chơi hết cả vòng quay!',
 },
 
 
@@ -275,16 +258,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameRevealGameDesc': {
-  en: 'Image covered by squares that disappear over time.',
-  tk: 'Wagtyň geçmegi bilen ýitýän kwadratlar bilen örtülen suraty tiz wagta tanamak.',
-  ru: 'Изображение скрыто квадратами, которые постепенно исчезают.',
-  cn: '图片被方块覆盖，方块会逐渐消失。',
-  cde: 'Ein Bild wird von Quadraten bedeckt, die nach und nach verschwinden.',
-  es: 'Imagen cubierta por cuadrados que desaparecen con el tiempo.',
-  fr: 'Image recouverte de carrés qui disparaissent progressivement.',
-  kr: '시간이 지나며 사라지는 사각형으로 덮인 이미지입니다.',
-  sa: 'صورة مغطاة بمربعات تختفي تدريجياً مع الوقت.',
-  vi: 'Hình ảnh bị che bởi các ô vuông biến mất dần theo thời gian.',
+  en: 'The picture appears bit by bit. Who can guess it first?',
+  tk: 'Surat kem-kemden açylýar. Ilki kim tapar?',
+  ru: 'Картинка открывается понемногу. Кто угадает первым?',
+  cn: '图片一点点出现，谁先猜到？',
+  cde: 'Das Bild erscheint Stück für Stück. Wer errät es zuerst?',
+  es: 'La imagen aparece poco a poco. ¿Quién la adivina primero?',
+  fr: 'L’image apparaît petit à petit. Qui devinera en premier ?',
+  kr: '그림이 조금씩 나타나요. 누가 먼저 맞힐까요?',
+  sa: 'تظهر الصورة شيئاً فشيئاً. من يخمّنها أولاً؟',
+  vi: 'Bức tranh hiện ra từng chút. Ai đoán được trước?',
 },
 
 
@@ -462,16 +445,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameMatchPairsDesc': {
-  en: 'Match all pairs of cards to win.',
-  tk: 'Ýeňmek üçin ähli meňzeşleri tapyň.',
-  ru: 'Найдите все пары карт, чтобы выиграть.',
-  cn: '配对所有卡片即可获胜。',
-  cde: 'Finde alle Kartenpaare, um zu gewinnen.',
-  es: 'Encuentra todos los pares de cartas para ganar.',
-  fr: 'Associez toutes les paires de cartes pour gagner.',
-  kr: '모든 카드 쌍을 맞춰 승리하세요.',
-  sa: 'طابق جميع أزواج البطاقات للفوز.',
-  vi: 'Ghép đúng tất cả các cặp thẻ để chiến thắng.',
+  en: 'Remember where they are and find every pair.',
+  tk: 'Ýerlerini ýatda saklaň we ähli jübütleri tapyň.',
+  ru: 'Запомните, где что лежит, и найдите все пары.',
+  cn: '记住位置，找出所有配对。',
+  cde: 'Merk dir die Plätze und finde alle Paare.',
+  es: 'Recuerda dónde están y encuentra todas las parejas.',
+  fr: 'Retiens leur place et trouve toutes les paires.',
+  kr: '위치를 기억해 모든 짝을 찾아요.',
+  sa: 'تذكّر أماكنها واعثر على كل الأزواج.',
+  vi: 'Nhớ vị trí và tìm đủ các cặp.',
 },
 
 
@@ -622,16 +605,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameFlipTilesDesc': {
-  en: 'Flip tiles to reveal items and eliminate them.',
-  tk: 'Özleşdirmeleri açmak we aýyrmak üçin kartlary açyň.',
-  ru: 'Переворачивайте карточки, чтобы открыть элементы и удалить их.',
-  cn: '翻转卡片以显示项目并消除它们。',
-  cde: 'Drehen Sie Karten um, um Elemente aufzudecken und zu entfernen.',
-  es: 'Voltea las tarjetas para revelar elementos y eliminarlos.',
-  fr: 'Retournez les cartes pour révéler les éléments et les éliminer.',
-  kr: '항목을 표시하고 제거하려면 카드를 뒤집으세요.',
-  sa: 'اقلب البطاقات للكشف عن العناصر وإزالتها.',
-  vi: 'Lật thẻ để xem mục và loại bỏ chúng.',
+  en: 'Flip a card and say what you see.',
+  tk: 'Karty öwrüň we göreniňizi aýdyň.',
+  ru: 'Переверните карточку и назовите, что на ней.',
+  cn: '翻开卡片，说出你看到的。',
+  cde: 'Karte umdrehen und sagen, was du siehst.',
+  es: 'Gira una tarjeta y di lo que ves.',
+  fr: 'Retourne une carte et dis ce que tu vois.',
+  kr: '카드를 뒤집고 보이는 것을 말해요.',
+  sa: 'اقلب بطاقة وقل ما تراه.',
+  vi: 'Lật một thẻ và nói bạn thấy gì.',
 },
 
 
@@ -767,16 +750,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameWatchMemorizeDesc': {
-  en: 'Watch items scroll, then recall them.',
-  tk: 'Özleşdirmeleriň geçişine syn edip, soň olary saýgarmak.',
-  ru: 'Смотрите на прокручивающиеся элементы, а затем вспомните их.',
-  cn: '观看滚动的项目，然后回忆它们。',
-  cde: 'Beobachten Sie die vorbeilaufenden Elemente und merken Sie sie sich.',
-  es: 'Observa los elementos desplazarse y luego recuérdalos.',
-  fr: 'Regardez les éléments défiler puis mémorisez-les.',
-  kr: '항목이 지나가는 것을 보고 기억하세요.',
-  sa: 'شاهد العناصر أثناء مرورها ثم تذكرها.',
-  vi: 'Xem các mục chạy qua, sau đó nhớ lại.',
+  en: 'Watch closely as they pass, then pick the ones you saw.',
+  tk: 'Geçip barýanlara üns beriň, soň görenleriňizi saýlaň.',
+  ru: 'Внимательно смотрите, потом выберите то, что видели.',
+  cn: '仔细看它们经过，再选出你看到的。',
+  cde: 'Schau genau hin und wähle dann, was du gesehen hast.',
+  es: 'Mira con atención y elige después lo que viste.',
+  fr: 'Regarde bien passer les images, puis choisis celles que tu as vues.',
+  kr: '지나가는 것을 잘 보고, 본 것을 골라요.',
+  sa: 'راقب جيداً ثم اختر ما رأيته.',
+  vi: 'Nhìn kỹ khi chúng chạy qua rồi chọn những gì đã thấy.',
 },
 
 
@@ -886,16 +869,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameAnagramDesc': {
-  en: 'Unscramble the letters to form the correct word.',
-  tk: 'Dogry sözi düzmek üçin harplary tertipleşdiriň.',
-  ru: 'Переставьте буквы, чтобы составить правильное слово.',
-  cn: '重新排列字母以组成正确的单词。',
-  cde: 'Ordnen Sie die Buchstaben, um das richtige Wort zu bilden.',
-  es: 'Reordena las letras para formar la palabra correcta.',
-  fr: 'Remettez les lettres dans l’ordre pour former le mot correct.',
-  kr: '올바른 단어를 만들기 위해 글자를 재정렬하세요.',
-  sa: 'أعد ترتيب الحروف لتكوين الكلمة الصحيحة.',
-  vi: 'Sắp xếp lại các chữ cái để tạo thành từ đúng.',
+  en: 'The letters are mixed up. Can you spell the word?',
+  tk: 'Harplar garyşypdyr. Sözi düzüp bilersiňizmi?',
+  ru: 'Буквы перемешались. Сможете собрать слово?',
+  cn: '字母乱了，你能拼出单词吗？',
+  cde: 'Die Buchstaben sind durcheinander. Kannst du das Wort bilden?',
+  es: 'Las letras están mezcladas. ¿Puedes formar la palabra?',
+  fr: 'Les lettres sont mélangées. Peux-tu retrouver le mot ?',
+  kr: '글자가 뒤섞였어요. 단어를 맞출 수 있나요?',
+  sa: 'الحروف مبعثرة. هل يمكنك تكوين الكلمة؟',
+  vi: 'Các chữ cái bị xáo trộn. Bạn ghép được từ không?',
 },
 
 
@@ -935,32 +918,32 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameTracingDesc': {
-  en: 'Trace the missing letters, then reveal each word one letter at a time.',
-  tk: 'Ýetmeýän harplary yz sürüň, soň her sözi harpma-harp açyň.',
-  ru: 'Обведите недостающие буквы, затем откройте каждое слово по одной букве.',
-  cn: '描出缺少的字母，然后逐个字母揭示每个单词。',
-  cde: 'Zeichne die fehlenden Buchstaben nach und enthülle dann jedes Wort Buchstabe für Buchstabe.',
-  es: 'Traza las letras que faltan y luego revela cada palabra letra por letra.',
-  fr: 'Tracez les lettres manquantes, puis révélez chaque mot lettre par lettre.',
-  kr: '빠진 글자를 따라 쓴 다음, 각 단어를 한 글자씩 공개하세요.',
-  sa: 'تتبّع الحروف الناقصة ثم اكشف كل كلمة حرفًا حرفًا.',
-  vi: 'Tô các chữ cái còn thiếu, sau đó hiện từng từ theo từng chữ cái.',
+  en: 'Trace the missing letters and complete the word.',
+  tk: 'Ýetmeýän harplary ýazyp, sözi dolduryň.',
+  ru: 'Обведите пропущенные буквы и дополните слово.',
+  cn: '描出缺少的字母，把单词补完整。',
+  cde: 'Spure die fehlenden Buchstaben nach und vervollständige das Wort.',
+  es: 'Traza las letras que faltan y completa la palabra.',
+  fr: 'Trace les lettres manquantes et complète le mot.',
+  kr: '빠진 글자를 따라 써서 단어를 완성해요.',
+  sa: 'تتبّع الحروف الناقصة وأكمل الكلمة.',
+  vi: 'Tô các chữ còn thiếu để hoàn thành từ.',
 },
 
 
 
 
 'tracingAllWordsPracticed': {
-  en: 'All words practiced!',
-  tk: 'Ähli sözler türgenleşildi!',
-  ru: 'Все слова отработаны!',
-  cn: '所有单词都练习完了！',
-  cde: 'Alle Wörter geübt!',
-  es: '¡Todas las palabras practicadas!',
-  fr: 'Tous les mots sont travaillés !',
-  kr: '모든 단어를 연습했어요!',
-  sa: 'تم التدرّب على جميع الكلمات!',
-  vi: 'Đã luyện xong tất cả các từ!',
+  en: 'You traced every word!',
+  tk: 'Ähli sözleri ýazdyňyz!',
+  ru: 'Все слова обведены!',
+  cn: '所有单词都描完了！',
+  cde: 'Alle Wörter nachgespurt!',
+  es: '¡Trazaste todas las palabras!',
+  fr: 'Tu as tracé tous les mots !',
+  kr: '모든 단어를 따라 썼어요!',
+  sa: 'لقد تتبعت كل الكلمات!',
+  vi: 'Đã tô xong tất cả các từ!',
 },
 
 
@@ -1010,16 +993,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameLineTraceMatchDesc': {
-  en: 'Drag a line from each word to its matching picture.',
-  tk: 'Her sözden onuň suratyna çenli çyzyk çekiň.',
-  ru: 'Проведите линию от каждого слова к подходящей картинке.',
-  cn: '从每个单词拖出一条线，连到匹配的图片。',
-  cde: 'Ziehe von jedem Wort eine Linie zum passenden Bild.',
-  es: 'Arrastra una línea desde cada palabra hasta su imagen.',
-  fr: 'Tracez une ligne de chaque mot vers son image.',
-  kr: '각 단어에서 알맞은 그림까지 선을 이어 보세요.',
-  sa: 'اسحب خطًا من كل كلمة إلى صورتها المطابقة.',
-  vi: 'Kéo một đường từ mỗi từ đến hình ảnh phù hợp.',
+  en: 'Draw a line from each word to its picture.',
+  tk: 'Her sözden onuň suratyna çyzyk çekiň.',
+  ru: 'Проведите линию от каждого слова к его картинке.',
+  cn: '从每个单词画线连到对应的图片。',
+  cde: 'Ziehe eine Linie von jedem Wort zu seinem Bild.',
+  es: 'Dibuja una línea de cada palabra a su imagen.',
+  fr: 'Trace une ligne de chaque mot à son image.',
+  kr: '단어와 그림을 선으로 이어요.',
+  sa: 'ارسم خطاً من كل كلمة إلى صورتها.',
+  vi: 'Vẽ đường nối mỗi từ với bức tranh của nó.',
 },
 
 'lineTraceMatchNoItems': {
@@ -1125,16 +1108,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameWritingWorkshopDesc': {
-  en: 'Rebuild a model text paragraph by paragraph: answer each question card and fill in the gaps.',
-  tk: 'Nusga teksti abzas-abzas täzeden düzüň: her sorag kartyna jogap beriň we boşluklary dolduryň.',
-  ru: 'Восстановите образец текста абзац за абзацем: ответьте на каждую карточку-вопрос и заполните пропуски.',
-  cn: '逐段重建范文：回答每张问题卡并填写空白。',
-  cde: 'Baue einen Mustertext Absatz für Absatz nach: Beantworte jede Fragekarte und fülle die Lücken.',
-  es: 'Reconstruye un texto modelo párrafo a párrafo: responde cada tarjeta de pregunta y completa los huecos.',
-  fr: 'Reconstruisez un texte modèle paragraphe par paragraphe : répondez à chaque carte question et complétez les trous.',
-  kr: '모범 글을 문단별로 다시 완성하세요: 질문 카드에 답하고 빈칸을 채우세요.',
-  sa: 'أعد بناء النص النموذجي فقرة بفقرة: أجب عن كل بطاقة سؤال واملأ الفراغات.',
-  vi: 'Viết lại bài mẫu từng đoạn: trả lời từng thẻ câu hỏi và điền vào chỗ trống.',
+  en: 'Rebuild a good text step by step: put it in order and fill the gaps.',
+  tk: 'Gowy teksti ädimme-ädim dikeldiň: tertibe salyň we boşluklary dolduryň.',
+  ru: 'Восстановите хороший текст шаг за шагом: расставьте по порядку и заполните пропуски.',
+  cn: '一步步还原一篇好文章：排好顺序，填上空格。',
+  cde: 'Baue einen guten Text Schritt für Schritt nach: ordnen und Lücken füllen.',
+  es: 'Reconstruye un buen texto paso a paso: ordénalo y completa los huecos.',
+  fr: 'Reconstruis un bon texte pas à pas : remets-le en ordre et complète les trous.',
+  kr: '좋은 글을 차근차근 완성해요: 순서를 맞추고 빈칸을 채워요.',
+  sa: 'أعد بناء نص جيد خطوة بخطوة: رتّبه واملأ الفراغات.',
+  vi: 'Dựng lại một bài viết hay từng bước: xếp thứ tự và điền chỗ trống.',
 },
 
 'writingWorkshopNoSentences': {
@@ -1354,16 +1337,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameUnjumbleDesc': {
-  en: 'Drag words into the correct order to form a sentence.',
-  tk: 'Sözlem düzmek üçin sözleri dogry tertipde düzüň.',
-  ru: 'Перетащите слова в правильном порядке, чтобы составить предложение.',
-  cn: '将单词拖拽到正确顺序以组成句子。',
-  cde: 'Ziehen Sie die Wörter in die richtige Reihenfolge, um einen Satz zu bilden.',
-  es: 'Arrastra las palabras en el orden correcto para formar una oración.',
-  fr: 'Glissez les mots dans le bon ordre pour former une phrase.',
-  kr: '문장을 만들기 위해 단어를 올바른 순서로 드래그하세요.',
-  sa: 'اسحب الكلمات بالترتيب الصحيح لتكوين جملة.',
-  vi: 'Kéo các từ vào đúng thứ tự để tạo thành câu.',
+  en: 'The words are in the wrong order. Build the sentence!',
+  tk: 'Sözler nädogry tertipde. Sözlemi düzüň!',
+  ru: 'Слова перепутались. Соберите предложение!',
+  cn: '单词顺序乱了，把句子排好！',
+  cde: 'Die Wörter stehen falsch. Baue den Satz!',
+  es: 'Las palabras están desordenadas. ¡Forma la frase!',
+  fr: 'Les mots sont en désordre. Construis la phrase !',
+  kr: '단어 순서가 틀렸어요. 문장을 만들어요!',
+  sa: 'الكلمات ليست بالترتيب. كوّن الجملة!',
+  vi: 'Các từ bị sai thứ tự. Hãy xếp thành câu!',
 },
 
 
@@ -1474,16 +1457,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameWordSearchDesc': {
-  en: 'Find all hidden words in the letter grid.',
-  tk: 'Harplar kiletgasynda ähli gizlin sözleri tapyň.',
-  ru: 'Найдите все скрытые слова в сетке букв.',
-  cn: '在字母网格中找到所有隐藏的单词。',
-  cde: 'Finden Sie alle versteckten Wörter im Buchstabenraster.',
-  es: 'Encuentra todas las palabras ocultas en la cuadrícula de letras.',
-  fr: 'Trouvez tous les mots cachés dans la grille de lettres.',
-  kr: '문자 그리드에서 모든 숨겨진 단어를 찾으세요.',
-  sa: 'ابحث عن جميع الكلمات المخفية في شبكة الحروف.',
-  vi: 'Tìm tất cả các từ ẩn trong bảng chữ cái.',
+  en: 'The words are hiding in the letters. Find them all!',
+  tk: 'Sözler harplaryň arasynda gizlenýär. Ählisini tapyň!',
+  ru: 'Слова спрятались среди букв. Найдите их все!',
+  cn: '单词藏在字母里，把它们全找出来！',
+  cde: 'Die Wörter verstecken sich zwischen den Buchstaben. Finde sie alle!',
+  es: 'Las palabras se esconden entre las letras. ¡Encuéntralas todas!',
+  fr: 'Les mots se cachent parmi les lettres. Trouve-les tous !',
+  kr: '글자 속에 단어가 숨어 있어요. 모두 찾아봐요!',
+  sa: 'الكلمات مختبئة بين الحروف. اعثر عليها كلها!',
+  vi: 'Các từ đang trốn giữa những chữ cái. Hãy tìm hết!',
 },
 
 
@@ -1508,16 +1491,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameSpellingCheckDesc': {
-  en: 'Find the missing letter or word.',
-  tk: 'Ýetmeýän harp ýa-da sözi tap.',
-  ru: 'Найдите пропущенную букву или слово.',
-  cn: '找出缺少的字母或单词。',
-  cde: 'Finde den fehlenden Buchstaben oder das fehlende Wort.',
-  es: 'Encuentra la letra o palabra que falta.',
-  fr: 'Trouve la lettre ou le mot manquant.',
-  kr: '빠진 글자나 단어를 찾아보세요.',
-  sa: 'ابحث عن الحرف أو الكلمة المفقودة.',
-  vi: 'Tìm chữ cái hoặc từ bị thiếu.',
+  en: 'Something is missing. Can you find the letter or word?',
+  tk: 'Bir zat ýetmeýär. Harpy ýa-da sözi tapyp bilersiňizmi?',
+  ru: 'Чего-то не хватает. Найдёте букву или слово?',
+  cn: '少了点什么，你能找出字母或单词吗？',
+  cde: 'Hier fehlt etwas. Findest du den Buchstaben oder das Wort?',
+  es: 'Falta algo. ¿Puedes encontrar la letra o la palabra?',
+  fr: 'Il manque quelque chose. Trouves-tu la lettre ou le mot ?',
+  kr: '무언가 빠졌어요. 글자나 단어를 찾을 수 있나요?',
+  sa: 'هناك شيء ناقص. هل تجد الحرف أو الكلمة؟',
+  vi: 'Thiếu mất cái gì đó. Bạn tìm được chữ hoặc từ không?',
 },
 
 
@@ -1563,31 +1546,6 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
   vi: 'Đã tìm {found}/{total} từ',
 },
 
-'wordSearchTeamWins': {
-  en: 'Team {number} wins!',
-  tk: '{number}-nji topar ýeňdi!',
-  ru: 'Команда {number} победила!',
-  cn: '第 {number} 队获胜！',
-  cde: 'Team {number} gewinnt!',
-  es: '¡El equipo {number} gana!',
-  fr: 'L\'équipe {number} gagne !',
-  kr: '{number}팀 승리!',
-  sa: 'فاز الفريق {number}!',
-  vi: 'Đội {number} thắng!',
-},
-
-'wordSearchDraw': {
-  en: 'It\'s a draw!',
-  tk: 'Deňlik!',
-  ru: 'Ничья!',
-  cn: '平局！',
-  cde: 'Unentschieden!',
-  es: '¡Empate!',
-  fr: 'Égalité !',
-  kr: '무승부!',
-  sa: 'تعادل!',
-  vi: 'Hòa!',
-},
 'ballSortVictory': {
   en: 'You did it!',
   tk: 'Başardyň!',
@@ -1655,16 +1613,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gamePuzzleBuilderDesc': {
-  en: 'Build the picture jigsaw, or put the syllables of the word in order.',
-  tk: 'Suratyň böleklerini birleşdiriň ýa-da sözüň bogunlaryny yzygiderli goýuň.',
-  ru: 'Соберите картинку-пазл или расставьте слоги слова по порядку.',
-  cn: '拼好图片拼图，或把单词的音节按顺序排好。',
-  cde: 'Setze das Bildpuzzle zusammen oder bringe die Silben des Wortes in die richtige Reihenfolge.',
-  es: 'Arma el puzle de la imagen o pon en orden las sílabas de la palabra.',
-  fr: 'Reconstitue l’image en puzzle ou remets les syllabes du mot dans l’ordre.',
-  kr: '그림 퍼즐을 맞추거나 단어의 음절을 순서대로 놓으세요.',
-  sa: 'ركّب أحجية الصورة، أو رتّب مقاطع الكلمة بالترتيب الصحيح.',
-  vi: 'Ghép bức tranh hoặc xếp các âm tiết của từ theo đúng thứ tự.',
+  en: 'Put the pieces together: a picture, or a word in syllables.',
+  tk: 'Bölekleri birleşdiriň: surat ýa-da bogunlardan söz.',
+  ru: 'Соберите по кусочкам картинку или слово из слогов.',
+  cn: '把碎片拼起来：一幅图，或一个按音节拆开的单词。',
+  cde: 'Setze die Teile zusammen: ein Bild oder ein Wort aus Silben.',
+  es: 'Une las piezas: una imagen o una palabra en sílabas.',
+  fr: 'Assemble les pièces : une image ou un mot en syllabes.',
+  kr: '조각을 맞춰요: 그림 또는 음절로 나눈 단어.',
+  sa: 'اجمع القطع: صورة أو كلمة مقسّمة إلى مقاطع.',
+  vi: 'Ghép các mảnh lại: một bức tranh hoặc một từ chia theo âm tiết.',
 },
 
 'puzzleBuilderNoPictures': {
@@ -1785,16 +1743,16 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameStoryTalkDesc': {
-  en: 'Build the words in the story\'s speech bubbles, then say them.',
-  tk: 'Hekaýanyň gürrüň köpürjiklerindäki sözleri düz, soň olary aýt.',
-  ru: 'Собери слова в облачках истории и скажи их вслух.',
-  cn: '把故事对话气泡里的词排好，然后说出来。',
-  cde: 'Bau die Wörter in den Sprechblasen der Geschichte und sprich sie aus.',
-  es: 'Ordena las palabras de los bocadillos de la historia y dilas en voz alta.',
-  fr: 'Remets les mots des bulles de l\'histoire en ordre, puis dis-les.',
-  kr: '이야기 말풍선의 단어를 순서대로 맞추고 말해 보세요.',
-  sa: 'رتّب كلمات فقاعات الكلام في القصة ثم قلها.',
-  vi: 'Sắp xếp các từ trong bóng thoại của câu chuyện rồi nói to.',
+  en: 'What are they saying? Fill the speech bubbles, then say them.',
+  tk: 'Olar näme diýýärler? Gepleşik köpürjiklerini dolduryň, soň aýdyň.',
+  ru: 'Что они говорят? Заполните реплики и произнесите их.',
+  cn: '他们在说什么？填好对话气泡，再说出来。',
+  cde: 'Was sagen sie? Fülle die Sprechblasen und sprich sie dann.',
+  es: '¿Qué dicen? Completa los bocadillos y luego dilos.',
+  fr: 'Que disent-ils ? Remplis les bulles, puis dis-les.',
+  kr: '뭐라고 말할까요? 말풍선을 채우고 말해 봐요.',
+  sa: 'ماذا يقولون؟ املأ فقاعات الكلام ثم انطقها.',
+  vi: 'Họ đang nói gì? Điền bong bóng thoại rồi nói theo.',
 },
 
 'storyTalkNoStory': {
@@ -1847,6 +1805,19 @@ export const GAME_CLASSIC_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
   kr: '말풍선을 끌어 옮기고, 모서리를 끌어 크기를 바꾸세요.',
   sa: 'اسحب الفقاعة لتحريكها، واسحب زاويتها لتغيير حجمها.',
   vi: 'Kéo bóng thoại để di chuyển, kéo góc để đổi kích thước.',
+},
+
+'storyTalkPlaceFirst': {
+  en: 'Put each speech bubble in its place, then press Done.',
+  tk: 'Her gürrüň köpürjigini öz ýerinde goý, soň «Taýýar» bas.',
+  ru: 'Поставьте каждое облачко на своё место и нажмите «Готово».',
+  cn: '把每个对话气泡放到正确的位置，然后点“完成”。',
+  cde: 'Setze jede Sprechblase an ihren Platz und drücke dann „Fertig“.',
+  es: 'Pon cada bocadillo en su sitio y pulsa «Listo».',
+  fr: 'Place chaque bulle au bon endroit, puis appuie sur « Terminé ».',
+  kr: '말풍선을 제자리에 놓고 "완료"를 누르세요.',
+  sa: 'ضع كل فقاعة كلام في مكانها، ثم اضغط «تم».',
+  vi: 'Đặt từng bóng thoại vào đúng chỗ rồi bấm "Xong".',
 },
 
 'storyTalkTooSmall': {

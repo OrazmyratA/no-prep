@@ -693,57 +693,6 @@
   color: #334155;
 }
 
-.ball-sort-results {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.5rem;
-}
-
-.ball-sort-result-row {
-  display: grid;
-  grid-template-columns: 3rem minmax(5.5rem, 8rem) minmax(9rem, 1fr);
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.ball-sort-result-medal {
-  width: 3rem;
-  text-align: center;
-  font-size: 1.45rem;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.ball-sort-result-name {
-  min-width: 0;
-  font-weight: 900;
-  text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ball-sort-result-track {
-  height: 2.5rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: rgb(var(--np-ink) / 0.1);
-}
-
-.ball-sort-result-bar {
-  min-width: 0;
-  height: 100%;
-  border-radius: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-inline: 0.75rem;
-  color: #ffffff;
-  font-weight: 900;
-  box-sizing: border-box;
-  transition: width 0.5s ease-out;
-}
-
 @keyframes ballSortFlight {
   0% {
     transform: translate3d(var(--from-x), var(--from-y), 0) scale(1);
@@ -863,15 +812,6 @@
     width: clamp(1.55rem, 4vmin, 2rem);
     height: clamp(1.55rem, 4vmin, 2rem);
     font-size: clamp(0.95rem, 2.7vmin, 1.38rem);
-  }
-
-  .ball-sort-result-row {
-    grid-template-columns: 2.3rem minmax(4rem, 5.8rem) minmax(7rem, 1fr);
-    gap: 0.45rem;
-  }
-
-  .ball-sort-result-track {
-    height: 2.1rem;
   }
 }
 

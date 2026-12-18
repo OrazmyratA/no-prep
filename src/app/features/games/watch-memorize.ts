@@ -23,6 +23,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 @Component({
   selector: 'app-watch-memorize',
@@ -118,13 +119,13 @@ export class WatchMemorizeComponent implements OnInit, AfterViewInit, OnDestroy 
 
       this.applySettings(queryParams);
       // Preload sounds
-      this.flipSound = new Audio('assets/sound/flip.mp3');
+      this.flipSound = gameSound('assets/sound/flip.mp3');
       this.flipSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardSound.load();
       canStartGame = true;
     } catch (error) {
@@ -319,7 +320,7 @@ private nextScrollItem() {
   this.currentScrollIndex++;
   this.currentScrollItem = this.scrollingItems[this.currentScrollIndex];
   this.cdr.detectChanges();
-  this.playSound(this.flipSound, 0.3);
+  this.playSound(this.flipSound);
 
   const container = document.querySelector('.scroll-container') as HTMLElement;
   const element = document.querySelector('.scrolling-item') as HTMLElement;
@@ -471,7 +472,7 @@ private runActiveAnimation() {
         this.selectedIndices.add(index);
         if (!this.missedSincePick) this.cleanCount++;
         this.missedSincePick = false;
-        this.playSound(this.collectSound, 0.5);
+        this.playSound(this.collectSound);
         this.normalizeKeyboardSelection();
 
         // Check if all correct items have been selected
@@ -479,7 +480,7 @@ private runActiveAnimation() {
           this.gridItems.some((gridItem, idx) => gridItem === item && this.selectedIndices.has(idx))
         );
         if (allCorrectSelected) {
-          this.playSound(this.rewardSound, 0.6);
+          this.playSound(this.rewardSound);
           this.gameFinished = true;
           this.winPopupTimer = setTimeout(() => {
             this.showWinPopup = true;
@@ -501,7 +502,7 @@ private runActiveAnimation() {
           element.classList.remove('incorrect');
         }, 500);
       }
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
     }
     // Selecting a card only changes its border/color (box-sizing: border-box keeps its
     // outer size fixed), so no card's available text area actually changes here - no
@@ -748,9 +749,8 @@ private runActiveAnimation() {
     this.keyboardNumberBuffer = '';
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume: number = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (sound) {
-      sound.volume = volume;
       sound.currentTime = 0;
       sound.play().catch(e => console.debug('Sound error:', e));
     }

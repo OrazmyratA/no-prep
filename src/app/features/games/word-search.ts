@@ -9,9 +9,11 @@ import { GameKeyboardShortcut, GameKeyboardHelpComponent } from '../../shared/ga
 import { shuffled, TrackedAudio, isTypingTarget, GameCountdown } from './game-utils';
 import { CommonModule } from '@angular/common';
 import { GameCountdownComponent } from '../../shared/game-countdown';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { scoreRankings, winnerTitle } from './team-results';
 
 interface GridCell {
   letter: string;
@@ -67,17 +69,6 @@ interface BoardLayout {
   letters: string[][];
 }
 
-// One row of the two-team result: medal, team name, and a bar of words found.
-interface FinishResult {
-  teamNumber: number;
-  name: string;
-  color: string;
-  medal: string;
-  found: number;
-  total: number;
-  percent: number;
-}
-
 // One team's playfield. Solo play has a single board; two teams each get their own, with
 // the same words placed differently so neither team can copy the other's grid.
 interface WordSearchBoard {
@@ -122,7 +113,7 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
   timerMinutes = 3;
 
   // Filled in once when a two-team game ends, for the result popup's coloured bars.
-  finishResults: FinishResult[] = [];
+  finishResults: GameFinishRanking[] = [];
   timerRemaining: number | null = null;
   finishReason: 'complete' | 'timeUp' = 'complete';
   // When true, item texts on the cards stay hidden until revealed one by one.
@@ -214,13 +205,13 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      this.flipSound = new Audio('assets/sound/flip.mp3');
+      this.flipSound = gameSound('assets/sound/flip.mp3');
       this.flipSound.load();
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.victorySound = new Audio('assets/sound/reward-reveal.mp3');
+      this.victorySound = gameSound('assets/sound/reward-reveal.mp3');
       this.victorySound.load();
-      this.startSound = new Audio('assets/sound/start.mp3');
+      this.startSound = gameSound('assets/sound/tick.wav');
       this.startSound.load();
 
       this.buildGrid();
@@ -451,7 +442,6 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.finishReason = 'timeUp';
     this.buildFinishResults();
     this.gameFinished = true;
-    if (this.winnerNumber) this.playSound(this.victorySound, 1.0);
   }
 
   get timerDisplay(): string {
@@ -461,24 +451,9 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
     return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
   }
 
-  // Two teams only: whoever found every word first, otherwise the higher count when time
-  // runs out. null on a draw.
-  get winnerNumber(): number | null {
-    if (this.boards.length !== 2) return null;
-    if (this.completedBoard) return this.completedBoard.teamNumber;
-    const [a, b] = this.boards;
-    const scoreA = this.foundCount(a);
-    const scoreB = this.foundCount(b);
-    if (scoreA === scoreB) return null;
-    return scoreA > scoreB ? a.teamNumber : b.teamNumber;
-  }
-
   get finishTitle(): string {
     if (this.teamCount === 2) {
-      const winner = this.winnerNumber;
-      return winner
-        ? this.langService.translate('wordSearchTeamWins', { number: winner })
-        : this.langService.translate('wordSearchDraw');
+      return winnerTitle(this.langService, this.finishResults);
     }
     return this.langService.translate(this.finishReason === 'timeUp' ? 'wordSearchTimesUp' : 'wordSearchAllWordsFound');
   }
@@ -493,37 +468,13 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  // Ranks the teams like the reveal game's result: equal counts share a place, and the
-  // top place gets the gold medal (so a draw shows two gold medals).
   private buildFinishResults() {
-    if (this.teamCount !== 2) {
-      this.finishResults = [];
-      return;
-    }
-    const teamName = this.langService.translate('team');
-    const sorted = [...this.boards].sort(
-      (a, b) => this.foundCount(b) - this.foundCount(a) || a.teamNumber - b.teamNumber
-    );
-    const medals = ['🥇', '🥈', '🥉'];
-    let place = 1;
-    this.finishResults = sorted.map((board, index) => {
-      if (index > 0 && this.foundCount(board) !== this.foundCount(sorted[index - 1])) place++;
-      const found = this.foundCount(board);
-      const total = board.words.length;
-      return {
-        teamNumber: board.teamNumber,
-        name: `${teamName} ${board.teamNumber}`,
-        color: this.teamColors[(board.teamNumber - 1) % this.teamColors.length],
-        medal: medals[place - 1] ?? `${place}.`,
-        found,
-        total,
-        percent: total ? (found / total) * 100 : 0
-      };
-    });
-  }
-
-  trackByFinishResult(_: number, result: FinishResult): number {
-    return result.teamNumber;
+    this.finishResults = this.teamCount !== 2 ? [] : scoreRankings(this.boards.map(board => ({
+      name: this.langService.translate('gameTeamNumber', { number: board.teamNumber }),
+      color: this.teamColors[(board.teamNumber - 1) % this.teamColors.length],
+      value: this.foundCount(board),
+      score: `${this.foundCount(board)} / ${board.words.length}`
+    })));
   }
 
   toggleTextVisibility() {
@@ -559,7 +510,7 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     word.flipped = !word.flipped;
     if (!word.flipped) word.textRevealed = false;
-    this.playSound(this.flipSound, 0.2);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
   }
 
@@ -579,7 +530,7 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
     if (wordAtStart) {
       this.revealWord(board, wordAtStart);
     } else {
-      this.playSound(this.flipSound, 0.2);
+      this.playSound(this.flipSound);
     }
 
     this.cdr.detectChanges();
@@ -607,11 +558,11 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
           cell.color = word.color;
         }
         if (isLast) {
-          this.playSound(this.collectSound, 0.5);
+          this.playSound(this.collectSound);
           this.finishReveal(board, word);
         } else {
           // start.mp3 is much longer than one step, so restart it for a quick tick per letter.
-          this.playSound(this.startSound, 0.5);
+          this.playSound(this.startSound);
         }
         this.cdr.detectChanges();
       }, index * stepMs);
@@ -653,7 +604,7 @@ export class WordSearchComponent implements OnInit, AfterViewInit, OnDestroy {
     // unfinished word doesn't get to change the result.
     this.clearTimer();
     this.cancelReveal(board);
-    this.playSound(this.victorySound, 1.0);
+    this.playSound(this.victorySound);
     this.clearVictoryTimeout();
     this.victoryTimeoutId = setTimeout(() => {
       this.buildFinishResults();
@@ -898,9 +849,8 @@ private prepareWords(): WordCandidate[] {
     return overlapCount;
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume: number = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (sound) {
-      sound.volume = volume;
       sound.currentTime = 0;
       sound.play().catch(e => console.debug('Sound error:', e));
     }
@@ -991,7 +941,7 @@ private prepareWords(): WordCandidate[] {
     this.keyboardFocusVisible = true;
     if (nextIndex !== this.keyboardSelectedWordIndex) {
       this.keyboardSelectedWordIndex = nextIndex;
-      this.playSound(this.flipSound, 0.15);
+      this.playSound(this.flipSound);
     }
     this.cdr.detectChanges();
     this.scrollCardIntoView(nextIndex);
@@ -1036,7 +986,7 @@ private prepareWords(): WordCandidate[] {
   private revealKeyboardWord(board: WordSearchBoard, index: number) {
     const word = board.words[index];
     if (!word || word.found || board.revealingWord) {
-      this.playSound(this.flipSound, 0.15);
+      this.playSound(this.flipSound);
       return;
     }
 

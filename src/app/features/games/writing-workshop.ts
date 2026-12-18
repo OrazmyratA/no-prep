@@ -24,6 +24,7 @@ import {
 import { CommonModule } from '@angular/common';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 // Writing Workshop (docs/writing-workshop.md): the student rebuilds a model text paragraph by
 // paragraph. Each item is one sentence - its image is the question, its text the answer. A
@@ -144,7 +145,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
       }
 
       this.flipSound = this.loadSound('assets/sound/flip.mp3');
-      this.buzzSound = this.loadSound('assets/sound/buzz.mp3');
+      this.buzzSound = this.loadSound('assets/sound/try-again.wav');
       this.collectSound = this.loadSound('assets/sound/collect.mp3');
       this.rewardSound = this.loadSound('assets/sound/reward-reveal.mp3');
       void this.findCheckProvider();
@@ -272,7 +273,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
 
   openParagraphBoard(index: number) {
     if (this.paragraphState(index) === 'locked') {
-      this.playSound(this.buzzSound, 0.3);
+      this.playSound(this.buzzSound);
       return;
     }
     this.timers.clear();
@@ -298,9 +299,9 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
     if (this.openParagraph === this.doneParagraphs) {
       this.doneParagraphs++;
       if (this.doneParagraphs >= this.paragraphs.length) {
-        this.playSound(this.rewardSound, 0.75);
+        this.playSound(this.rewardSound);
       } else {
-        this.playSound(this.collectSound, 0.5);
+        this.playSound(this.collectSound);
       }
     }
     this.backToMap();
@@ -344,13 +345,13 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
   onCardClick(sentence: WorkshopSentence) {
     const state = this.cardState(sentence);
     if (state === 'locked') {
-      this.playSound(this.buzzSound, 0.3);
+      this.playSound(this.buzzSound);
       return;
     }
     if (state === 'active' && !sentence.flipped) {
       sentence.flipped = true;
       this.keyboardSelectedIndex = 0;
-      this.playSound(this.flipSound, 0.4);
+      this.playSound(this.flipSound);
       this.cdr.detectChanges();
     }
   }
@@ -367,7 +368,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
     // Exact order, like Unjumble: equal words (or gaps) are interchangeable.
     const expected = sentence.tokens[sentence.placed];
     if (!expected || tile.key !== tokenKey(expected)) {
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       this.animatingTiles.set(tile.id, 'shake');
       this.cdr.detectChanges();
       this.timers.set(() => {
@@ -378,7 +379,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
     }
 
     this.animatingTiles.set(tile.id, 'fade');
-    this.playSound(this.flipSound, 0.3);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
     this.timers.set(() => {
       this.animatingTiles.delete(tile.id);
@@ -421,14 +422,14 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
     if (!sentence?.flipped) return;
     sentence.bank = shuffled(sentence.bank);
     this.normalizeKeyboardSelection();
-    this.playSound(this.flipSound, 0.2);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
   }
 
   returnLastPlaced() {
     const sentence = this.activeSentence;
     if (!sentence?.flipped || sentence.placed === 0) {
-      this.playSound(this.buzzSound, 0.25);
+      this.playSound(this.buzzSound);
       return;
     }
     sentence.placed--;
@@ -436,7 +437,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
     if (token.kind === 'gap') sentence.answers[sentence.gapIndexes[sentence.placed]] = '';
     sentence.bank.push(this.createTile(token));
     this.keyboardSelectedIndex = sentence.bank.length - 1;
-    this.playSound(this.flipSound, 0.25);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
   }
 
@@ -448,7 +449,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
     }
     sentence.solved = true;
     this.keyboardSelectedIndex = 0;
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.cdr.detectChanges();
   }
 
@@ -518,10 +519,10 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
   private afterCheck() {
     if (this.allGapsCorrect) {
       // Every gap is right - first time or after fixing the corrections.
-      this.playSound(this.rewardSound, 0.75);
+      this.playSound(this.rewardSound);
       void this.celebrate();
     } else {
-      this.playSound(this.collectSound, 0.6);
+      this.playSound(this.collectSound);
     }
     this.cdr.detectChanges();
   }
@@ -647,7 +648,7 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
   private placeKeyboardTile(index: number) {
     const bank = this.bank;
     if (index < 0 || index >= bank.length) {
-      this.playSound(this.buzzSound, 0.25);
+      this.playSound(this.buzzSound);
       return;
     }
     this.selectTile(bank[index], index);
@@ -712,14 +713,13 @@ export class WritingWorkshopComponent implements OnInit, OnDestroy {
   }
 
   private loadSound(src: string): HTMLAudioElement {
-    const sound = new Audio(src);
+    const sound = gameSound(src);
     sound.load();
     return sound;
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(e => console.debug('Sound error:', e));
   }

@@ -303,41 +303,6 @@
   letter-spacing: 0.1rem;
   color: #facc15;
 }
-
-.winner-scoreboard {
-  display: flex;
-  gap: 1rem;
-  margin: 1rem 0;
-}
-.score-chip {
-  flex: 1;
-  background: rgba(255, 255, 255, 0.08);
-  padding: 0.8rem 1rem;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  text-transform: uppercase;
-}
-.score-chip span {
-  font-size: 0.7rem;
-  letter-spacing: 0.2rem;
-  color: rgba(255, 255, 255, 0.6);
-}
-.score-chip strong {
-  font-size: 1.8rem;
-  font-weight: 700;
-}
-.score-chip small {
-  display: block;
-  margin-top: 0.3rem;
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.7);
-}
-.score-chip.left-chip {
-  background: linear-gradient(135deg, rgba(63, 128, 224, 0.9), rgba(79, 70, 229, 0.8));
-}
-.score-chip.right-chip {
-  background: linear-gradient(135deg, rgba(234, 88, 12, 0.9), rgba(236, 72, 153, 0.8));
-}
 .winner-clicks {
   font-size: 0.95rem;
   margin-bottom: 0.75rem;

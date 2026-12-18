@@ -15,9 +15,11 @@ import { GameKeyboardShortcut, GameKeyboardHelpComponent } from '../../shared/ga
 import { getTeamIndexForKey, getTeamKeyboardKeys, teamKeyboardShortcutLabel } from './team-keyboard-layout';
 import { isTypingTarget, TimerBag } from './game-utils';
 import { CommonModule } from '@angular/common';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { scoreRankings, winnerTitle } from './team-results';
 
 interface Team {
   id: number;
@@ -35,9 +37,8 @@ interface Team {
 export class RevealGameComponent implements OnInit, OnDestroy {
   @ViewChild('host', { static: true }) hostElement!: ElementRef<HTMLElement>;
 
-  rankedTeams: Team[] = [];
-  maxScore = 1;
-  rankedTeamsWithPosition: { team: Team; position: number; medal: string }[] = [];
+  finishRankings: GameFinishRanking[] = [];
+  finishTitle = '';
   
 
   topicId!: number;
@@ -137,12 +138,12 @@ teamColors = ['#ff4d4d', '#ff8a00', '#00c2ff', '#7dff3b', '#ff4fd8', '#9b5cff', 
         return;
       }
 
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       // The correct-answer sound of every other game (there has never been a correct.mp3).
-      this.correctSound = new Audio('assets/sound/collect.mp3');
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
-      this.captureSound = new Audio('assets/sound/capture.mp3');
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.correctSound = gameSound('assets/sound/collect.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
 
       this.collectSound.load();
       this.correctSound.load();
@@ -182,7 +183,7 @@ teamColors = ['#ff4d4d', '#ff8a00', '#00c2ff', '#7dff3b', '#ff4fd8', '#9b5cff', 
     for (let i = 0; i < count; i++) {
       this.teams.push({
         id: i,
-        name: `${this.langService.translate('team')} ${i + 1}`,
+        name: this.langService.translate('gameTeamNumber', { number: i + 1 }),
         score: 0,
         color: this.teamColors[i % this.teamColors.length]
       });
@@ -703,10 +704,6 @@ private updateTeamButtonHintVisibility() {
     return item.id ?? item.text ?? index;
   }
 
-  trackByRankedTeam(_: number, entry: { team: Team; position: number; medal: string }): number {
-    return entry.team.id;
-  }
-
   /** The picture is done; the Next (skip) button glows until the teacher presses it. */
   waitingForNext = false;
 
@@ -990,26 +987,8 @@ if (this.currentIndex >= this.items.length) {
 private showWinnerNotification() {
   if (!this.teamMode || this.teams.length === 0) return;
 
-  // Sort by score descending
-  const sorted = [...this.teams].sort((a, b) => b.score - a.score);
-  const ranked: { team: Team; position: number; medal: string }[] = [];
-
-  let currentRank = 1;
-  for (let i = 0; i < sorted.length; i++) {
-    if (i > 0 && sorted[i].score !== sorted[i-1].score) {
-      currentRank++;               // only increment when score changes
-    }
-    let medal = '';
-    if (currentRank === 1) medal = '🥇';
-    else if (currentRank === 2) medal = '🥈';
-    else if (currentRank === 3) medal = '🥉';
-    else medal = `${currentRank}.`;
-
-    ranked.push({ team: sorted[i], position: currentRank, medal });
-  }
-
-  this.rankedTeamsWithPosition = ranked;
-  this.maxScore = Math.max(1, this.rankedTeamsWithPosition[0].team.score);
+  this.finishRankings = scoreRankings(this.teams.map(team => ({ name: team.name, color: team.color, value: team.score })));
+  this.finishTitle = winnerTitle(this.langService, this.finishRankings);
   this.gameFinished = true;
   this.gameActive = false;
   this.isPaused = false;

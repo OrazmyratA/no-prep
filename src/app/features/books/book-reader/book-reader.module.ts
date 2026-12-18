@@ -8,6 +8,7 @@ import { BooksSharedModule } from '../books-shared.module';
 import { canDeactivateBookReader } from '../book-unsaved.guard';
 import { BookReaderComponent } from './book-reader';
 import { BookReaderGuideAudioControlsComponent } from './book-reader-guide-audio-controls';
+import { BookReaderIconChoiceComponent } from './book-reader-icon-choice';
 import { BookReaderPageDrawerComponent } from './book-reader-page-drawer';
 import { BookReaderPageFrameComponent } from './book-reader-page-frame';
 import { BookReaderProgressMapComponent } from './book-reader-progress-map';
@@ -33,6 +34,7 @@ import { BookReaderToolbarComponent } from './book-reader-toolbar';
     SharedModule,
     TranslatePipe,
     BooksSharedModule,
+    BookReaderIconChoiceComponent,
     RouterModule.forChild([{ path: '', component: BookReaderComponent, canDeactivate: [canDeactivateBookReader] }])
   ]
 })

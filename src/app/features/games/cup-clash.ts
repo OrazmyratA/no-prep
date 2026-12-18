@@ -9,9 +9,11 @@ import { AitType } from '../../shared/ait-selector';
 import { aitContentKey, itemHasAitContent, parseAitOrder } from '../../shared/ait-content';
 import { TrackedAudio, TimerBag } from './game-utils';
 import { CommonModule } from '@angular/common';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { winnerTitle } from './team-results';
 
 interface Cup {
   id: string;
@@ -202,17 +204,17 @@ async ngOnInit() {
       if (!this.buildQuizPools()) return;
 
       // Preload sounds
-      this.diceSound = new Audio('assets/sound/dice.mp3');
+      this.diceSound = gameSound('assets/sound/dice.mp3');
       this.diceSound.load();
-      this.captureSound = new Audio('assets/sound/capture.mp3');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
       this.captureSound.load();
-      this.winSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.winSound = gameSound('assets/sound/reward-reveal.mp3');
       this.winSound.load();
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();                     // ✅ fixed (was winSound.load)
-      this.cashSound = new Audio('assets/sound/cash.mp3');
+      this.cashSound = gameSound('assets/sound/cash.mp3');
       this.cashSound.load();
-      this.errorSound = new Audio('assets/sound/error.mp3');
+      this.errorSound = gameSound('assets/sound/try-again.wav');
       this.errorSound.load();
 
       this.startGame();
@@ -817,6 +819,17 @@ private recalculateLayout() {
       const j = Math.floor(Math.random() * (i + 1));
       [this.items[i], this.items[j]] = [this.items[j], this.items[i]];
     }
+  }
+
+  get finishRankings(): GameFinishRanking[] {
+    const red = { name: this.langService.translate('cupClashRedTeam'), color: '#dc2626', score: this.redCups.length };
+    const blue = { name: this.langService.translate('cupClashBlueTeam'), color: '#2563eb', score: this.blueCups.length };
+    const [first, second] = this.winner === 'blue' ? [blue, red] : [red, blue];
+    return [{ position: 1, ...first }, { position: this.winner ? 2 : 1, ...second }];
+  }
+
+  get finishTitle(): string {
+    return winnerTitle(this.langService, this.finishRankings);
   }
 
 resetGame() {

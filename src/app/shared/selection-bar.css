@@ -1,0 +1,160 @@
+/* The bar for ticked library cards (Topics, Books, PowerPoint): used in those components' styleUrls. */
+.selection-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.45rem 0.55rem 0.45rem 0.45rem;
+  border-radius: 9999px;
+  background: rgb(15 23 42 / 0.94);
+  color: #f8fafc;
+  box-shadow: 0 18px 40px -12px rgb(15 23 42 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.06);
+  backdrop-filter: blur(10px);
+  transform: translateX(-50%);
+  animation: sel-bar-in 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes sel-bar-in {
+  from { opacity: 0; transform: translate(-50%, 18px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.selection-bar svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.sel-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sel-icon-btn:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.sel-count {
+  padding: 0 0.35rem 0 0.1rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.sel-link {
+  border: 0;
+  background: transparent;
+  color: #93c5fd;
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  padding: 0.35rem 0.4rem;
+  border-radius: 0.5rem;
+}
+
+.sel-link:hover {
+  color: #bfdbfe;
+  text-decoration: underline;
+}
+
+.sel-divider {
+  width: 1px;
+  height: 1.4rem;
+  margin: 0 0.25rem;
+  background: rgb(255 255 255 / 0.18);
+}
+
+.sel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.08);
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.sel-btn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.18);
+}
+
+.sel-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sel-danger {
+  color: #fca5a5;
+}
+
+.sel-danger:hover:not(:disabled) {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* The one thing to do next: keeps its words on a phone too. */
+.sel-main {
+  background: #2563eb;
+}
+
+.sel-main:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.sel-hint {
+  padding-inline-end: 0.6rem;
+  font-size: 0.9rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+  .selection-bar {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    transform: none;
+    animation: none;
+    justify-content: space-between;
+  }
+
+  .sel-btn span,
+  .sel-link {
+    display: none;
+  }
+
+  .sel-main span {
+    display: inline;
+  }
+
+  .sel-btn {
+    padding: 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-bar {
+    animation: none;
+  }
+}

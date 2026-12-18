@@ -8,9 +8,12 @@ import { aitContentKey, itemHasAitContent, parseAitOrder } from '../../shared/ai
 import { shuffled, TrackedAudio, isTypingTarget, GameCountdown } from './game-utils';
 import { CommonModule } from '@angular/common';
 import { GameCountdownComponent } from '../../shared/game-countdown';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { LanguageService } from '../../core/language';
+import { gameSound } from '../../core/game-sound';
+import { scoreRankings, winnerTitle } from './team-results';
 
 interface QuizOption {
   id: number;
@@ -95,7 +98,6 @@ export class SquidGameComponent implements OnInit, OnDestroy {
   private redLightSound: HTMLAudioElement | null = null;
   private collectSound: HTMLAudioElement | null = null;
   private buzzSound: HTMLAudioElement | null = null;
-  private revealRewardSound: HTMLAudioElement | null = null;
   private trackedAudio = new TrackedAudio();
 
   // Result
@@ -112,7 +114,8 @@ export class SquidGameComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private langService: LanguageService
   ) {}
 
   get aitQuestionType(): AitType {
@@ -175,25 +178,21 @@ export class SquidGameComponent implements OnInit, OnDestroy {
         (!backType || itemHasAitContent(item, backType))
       );
 
-      this.bgMusic = new Audio('assets/sound/squid-game.mp3');
+      this.bgMusic = gameSound('assets/sound/squid-game.mp3');
       this.bgMusic.loop = true;
-      this.bgMusic.volume = 0.2;
       this.bgMusic.load();
 
-      this.greenLightSound = new Audio('assets/sound/doll-green-light.mp3');
+      this.greenLightSound = gameSound('assets/sound/doll-green-light.mp3');
       this.greenLightSound.load();
 
-      this.redLightSound = new Audio('assets/sound/doll-red-light.mp3');
+      this.redLightSound = gameSound('assets/sound/doll-red-light.mp3');
       this.redLightSound.load();
 
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
 
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-
-      this.revealRewardSound = new Audio('assets/sound/reward-reveal.mp3');
-      this.revealRewardSound.load();
 
       this.loadImageDimensions();
       this.setupGame();
@@ -213,7 +212,7 @@ export class SquidGameComponent implements OnInit, OnDestroy {
 
     this.teams = Array.from({ length: this.teamCount }, (_, i) => ({
       id: i + 1,
-      name: `Team ${i + 1}`,
+      name: this.langService.translate('gameTeamNumber', { number: i + 1 }),
       step: 0,
       caught: false,
       showCorrect: false
@@ -714,11 +713,11 @@ export class SquidGameComponent implements OnInit, OnDestroy {
     this.quizOverlayVisible = false;
     this.cdr.detectChanges();
 
-    this.playSound(this.revealRewardSound);
+    // The podium brings its own drumroll and win sound.
     this.setTrackedTimeout(() => {
       this.resultVisible = true;
       this.cdr.detectChanges();
-    }, 3000);
+    }, 1200);
   }
 
   resetGame() {
@@ -773,7 +772,7 @@ export class SquidGameComponent implements OnInit, OnDestroy {
   }
 
   private stopAllAudio() {
-    [this.bgMusic, this.greenLightSound, this.redLightSound, this.collectSound, this.buzzSound, this.revealRewardSound]
+    [this.bgMusic, this.greenLightSound, this.redLightSound, this.collectSound, this.buzzSound]
       .forEach(sound => this.stopSound(sound));
   }
 
@@ -816,20 +815,17 @@ export class SquidGameComponent implements OnInit, OnDestroy {
     return `hsl(${teamId * 55}, 70%, 50%)`;
   }
 
-  get rankedTeamsForResult(): { team: Team; position: number; medal: string }[] {
-    const sorted = [...this.teams].sort((a, b) => b.step - a.step);
-    const ranked: { team: Team; position: number; medal: string }[] = [];
-    let currentRank = 1;
-    for (let i = 0; i < sorted.length; i++) {
-      if (i > 0 && sorted[i].step !== sorted[i - 1].step) currentRank++;
-      const medal = currentRank === 1 ? '🥇' : currentRank === 2 ? '🥈' : currentRank === 3 ? '🥉' : `${currentRank}.`;
-      ranked.push({ team: sorted[i], position: currentRank, medal });
-    }
-    return ranked;
+  get finishTitle(): string {
+    return winnerTitle(this.langService, this.finishRankings);
   }
 
-  get maxTeamStep(): number {
-    return Math.max(1, ...this.teams.map(t => t.step));
+  get finishRankings(): GameFinishRanking[] {
+    return scoreRankings(this.teams.map(team => ({
+      name: team.name,
+      color: this.getTeamColor(team.id),
+      value: team.step,
+      score: `${team.step} / ${this.totalSteps}`
+    })));
   }
 
   trackByTeamId(_: number, team: Team): number {

@@ -40,16 +40,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gamePopBalloonDesc': {
-  en: 'Pop all balloons to reveal a surprise gift.',
-  tk: 'Ähli şarlardaky özleşdirmeleri tana we sowgadyňy gazan.',
-  ru: 'Лопните все шарики, чтобы открыть сюрприз.',
-  cn: '戳破所有气球，揭晓惊喜礼物。',
-  cde: 'Platzen Sie alle Ballons, um eine Überraschung zu enthüllen.',
-  es: 'Revienta todos los globos para descubrir un regalo sorpresa.',
-  fr: 'Éclatez tous les ballons pour révéler un cadeau surprise.',
-  kr: '모든 풍선을 터뜨려 깜짝 선물을 확인하세요.',
-  sa: 'افقع جميع البالونات للكشف عن هدية مفاجئة.',
-  vi: 'Làm nổ hết bóng bay để nhận một món quà bất ngờ.',
+  en: 'Pop the balloons and win a surprise gift.',
+  tk: 'Şarlary ýaryň we garaşylmadyk sowgat alyň.',
+  ru: 'Лопайте шарики и получите подарок-сюрприз.',
+  cn: '戳破气球，赢取惊喜礼物。',
+  cde: 'Lass die Ballons platzen und gewinne ein Überraschungsgeschenk.',
+  es: 'Explota los globos y gana un regalo sorpresa.',
+  fr: 'Éclate les ballons et gagne un cadeau surprise.',
+  kr: '풍선을 터뜨려 깜짝 선물을 받아요.',
+  sa: 'فرقع البالونات واربح هدية مفاجئة.',
+  vi: 'Làm nổ bóng bay và nhận quà bất ngờ.',
 },
 
 
@@ -160,16 +160,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameSpotlightDesc': {
-  en: 'Move the torch to find hidden items.',
-  tk: 'Gizlin özleşdirmeleri tapmak üçin çyrajygy ekereanda hereketlendiriň.',
-  ru: 'Подвигайте фонарик, чтобы найти спрятанные предметы.',
-  cn: '移动手电筒寻找隐藏物品。',
-  cde: 'Bewegen Sie den Scheinwerfer, um versteckte Gegenstände zu finden und zu sammeln.',
-  es: 'Mueve el reflector para encontrar y recoger objetos ocultos.',
-  fr: 'Déplacez le projecteur pour trouver et collecter des objets cachés.',
-  kr: '스포트라이트를 움직여 숨겨진 항목을 찾고 수집하세요.',
-  sa: 'حرك الكشاف للعثور على العناصر المخفية وجمعها.',
-  vi: 'Di chuyển đèn pin để tìm các mục bị ẩn.',
+  en: 'Shine a torch in the dark. What is hiding there?',
+  tk: 'Garaňkyda çyra tutuň. Ol ýerde näme gizlenýär?',
+  ru: 'Посветите фонариком в темноте. Что там прячется?',
+  cn: '用手电筒照亮黑暗，那里藏着什么？',
+  cde: 'Leuchte mit der Taschenlampe ins Dunkle. Was versteckt sich da?',
+  es: 'Ilumina la oscuridad con la linterna. ¿Qué se esconde?',
+  fr: 'Éclaire le noir avec la lampe. Qu’est-ce qui s’y cache ?',
+  kr: '어둠 속을 손전등으로 비춰요. 무엇이 숨어 있을까요?',
+  sa: 'أضئ الظلام بالمصباح. ماذا يختبئ هناك؟',
+  vi: 'Soi đèn pin vào bóng tối. Có gì đang trốn ở đó?',
 },
 
 
@@ -245,16 +245,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameTeamTugDesc': {
-  en: 'Two teams compete to identify the correct item. Click the right name to pull the rope!',
-  tk: 'Iki topar dogry özleşdirmäni bilmek üçin bäsleşýär. Ýüpi çekmek üçin dogry jogaby saýlaň!',
-  ru: 'Две команды соревнуются в поиске правильного элемента. Нажмите на правильное название, чтобы перетянуть канат!',
-  cn: '两支队伍竞争找出正确项目。点击正确名称来拉绳子！',
-  cde: 'Zwei Teams treten gegeneinander an, um das richtige Element zu finden. Klicken Sie auf den richtigen Namen, um am Seil zu ziehen!',
-  es: 'Dos equipos compiten para identificar el elemento correcto. ¡Haz clic en el nombre correcto para tirar de la cuerda!',
-  fr: 'Deux équipes s’affrontent pour identifier le bon élément. Cliquez sur le bon nom pour tirer la corde !',
-  kr: '두 팀이 올바른 항목을 찾기 위해 경쟁합니다. 올바른 이름을 클릭해 줄을 당기세요!',
-  sa: 'يتنافس فريقان لتحديد العنصر الصحيح. انقر على الاسم الصحيح لسحب الحبل!',
-  vi: 'Hai đội thi nhau nhận ra mục đúng. Nhấn vào tên đúng để kéo dây!',
+  en: 'Two teams, one rope. Every right answer pulls it your way!',
+  tk: 'Iki topar, bir ýüp. Her dogry jogap ýüpi size tarap çekýär!',
+  ru: 'Две команды, один канат. Каждый верный ответ тянет его к вам!',
+  cn: '两队一绳，每答对一题就把绳子拉向自己！',
+  cde: 'Zwei Teams, ein Seil. Jede richtige Antwort zieht es zu euch!',
+  es: 'Dos equipos, una cuerda. ¡Cada acierto la acerca a vosotros!',
+  fr: 'Deux équipes, une corde. Chaque bonne réponse la tire vers vous !',
+  kr: '두 팀, 하나의 줄. 정답을 맞힐 때마다 줄을 당겨요!',
+  sa: 'فريقان وحبل واحد. كل إجابة صحيحة تسحبه نحوكم!',
+  vi: 'Hai đội, một sợi dây. Mỗi câu đúng kéo dây về phía bạn!',
 },
 
 
@@ -313,41 +313,6 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 
-'teamTugWins': {
-  en: 'wins',
-  tk: 'ýeňdi',
-  ru: 'побеждает',
-  cn: '获胜',
-  cde: 'gewinnt',
-  es: 'gana',
-  fr: 'gagne',
-  kr: '승리',
-  sa: 'يفوز',
-  vi: 'thắng',
-},
-
-
-
-
-
-'teamTugDraw': {
-  en: 'It\'s a Draw!',
-  tk: 'Deňme-deň!',
-  ru: 'Ничья!',
-  cn: '平局！',
-  cde: 'Unentschieden!',
-  es: '¡Empate!',
-  fr: 'Match nul !',
-  kr: '무승부!',
-  sa: 'تعادل!',
-  vi: 'Hòa!',
-},
-
-
-
-
-
-
 'teamTugNeedImagesError': {
   en: 'Team Tug requires items with images. Please add images to your topic items.',
   tk: 'Tanap çekdi oýny surat talap edýär. Tema öwleşdirmelerine surat goşuň.',
@@ -400,16 +365,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameCupClashDesc': {
-  en: 'Roll the dice and capture opponent cups to win the clash.',
-  tk: 'Sül we garşydaş çöplerini ele geçirip, ýeňiş gazan.',
-  ru: 'Бросайте кубик и захватывайте кубки соперника, чтобы победить в битве.',
-  cn: '掷骰子并夺取对手杯子以赢得胜利。',
-  cde: 'Würfeln Sie und erobern Sie die Becher des Gegners, um den Kampf zu gewinnen.',
-  es: 'Lanza el dado y captura las copas del oponente para ganar el combate.',
-  fr: 'Lancez les dés et capturez les tasses adverses pour gagner le combat.',
-  kr: '주사위를 굴려 상대방의 컵을 빼앗아 승리하세요.',
-  sa: 'ارمِ النرد واستحوذ على أكواب الخصم للفوز في الصراع.',
-  vi: 'Tung xúc xắc và chiếm cốc của đối thủ để giành chiến thắng.',
+  en: 'Answer, roll the dice and capture the other team\'s cups.',
+  tk: 'Jogap beriň, kubigi oklaň we garşydaş toparyň käselerini alyň.',
+  ru: 'Отвечайте, бросайте кубик и забирайте стаканчики соперников.',
+  cn: '答题、掷骰子，夺走对方的杯子。',
+  cde: 'Antworten, würfeln und die Becher des anderen Teams erobern.',
+  es: 'Responde, tira el dado y captura los vasos del otro equipo.',
+  fr: 'Réponds, lance le dé et capture les gobelets de l’autre équipe.',
+  kr: '답하고 주사위를 굴려 상대 팀의 컵을 가져와요.',
+  sa: 'أجب وارمِ النرد واستولِ على أكواب الفريق الآخر.',
+  vi: 'Trả lời, tung xúc xắc và chiếm cốc của đội kia.',
 },
 
 
@@ -512,74 +477,6 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
   kr: '탭하여 표시',
   sa: 'اضغط للكشف',
   vi: 'Chạm để mở',
-},
-
-
-
-
-
-'cupClashRedWins': {
-  en: 'Red Team Wins!',
-  tk: 'Gyzyl topar ýeňdi!',
-  ru: 'Красная команда победила!',
-  cn: '红队获胜！',
-  cde: 'Rotes Team gewinnt!',
-  es: '¡El equipo rojo gana!',
-  fr: 'L’équipe rouge gagne !',
-  kr: '레드 팀 승리!',
-  sa: 'الفريق الأحمر يفوز!',
-  vi: 'Đội Đỏ thắng!',
-},
-
-
-
-
-
-'cupClashBlueWins': {
-  en: 'Blue Team Wins!',
-  tk: 'Gök topar ýeňdi!',
-  ru: 'Синяя команда победила!',
-  cn: '蓝队获胜！',
-  cde: 'Blaues Team gewinnt!',
-  es: '¡El equipo azul gana!',
-  fr: 'L’équipe bleue gagne !',
-  kr: '블루 팀 승리!',
-  sa: 'الفريق الأزرق يفوز!',
-  vi: 'Đội Xanh thắng!',
-},
-
-
-
-
-
-'cupClashDraw': {
-  en: 'It\'s a Draw!',
-  tk: 'Deňme-deň!',
-  ru: 'Ничья!',
-  cn: '平局！',
-  cde: 'Unentschieden!',
-  es: '¡Empate!',
-  fr: 'Match nul !',
-  kr: '무승부!',
-  sa: 'تعادل!',
-  vi: 'Hòa!',
-},
-
-
-
-
-
-'cupClashFinalScore': {
-  en: 'Final score',
-  tk: 'Jemi hasap',
-  ru: 'Финальный счёт',
-  cn: '最终比分',
-  cde: 'Endstand',
-  es: 'Puntuación final',
-  fr: 'Score final',
-  kr: '최종 점수',
-  sa: 'النتيجة النهائية',
-  vi: 'Điểm chung cuộc',
 },
 
 
@@ -702,16 +599,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameOddOneOutDesc': {
-  en: 'Find the item that is different from the rest.',
-  tk: 'Täk özleşdirmäni tapyň.',
-  ru: 'Найдите элемент, который отличается от остальных.',
-  cn: '找出与其他项目不同的那个。',
-  cde: 'Finden Sie das Element, das sich von den anderen unterscheidet.',
-  es: 'Encuentra el elemento que es diferente al resto.',
-  fr: 'Trouvez l’élément qui est différent des autres.',
-  kr: '나머지와 다른 항목을 찾으세요.',
-  sa: 'ابحث عن العنصر المختلف عن البقية.',
-  vi: 'Tìm mục khác với những mục còn lại.',
+  en: 'One of these does not belong. Which one?',
+  tk: 'Bularyň biri artykmaç. Haýsysy?',
+  ru: 'Один здесь лишний. Какой?',
+  cn: '其中一个不一样，是哪个？',
+  cde: 'Eins passt nicht dazu. Welches?',
+  es: 'Uno de estos no encaja. ¿Cuál?',
+  fr: 'Un intrus s’est glissé ici. Lequel ?',
+  kr: '하나만 어울리지 않아요. 어느 것일까요?',
+  sa: 'واحد من هؤلاء لا ينتمي. أيها؟',
+  vi: 'Có một thứ không thuộc nhóm. Là thứ nào?',
 },
 
 
@@ -753,16 +650,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'oddOneOutVictory': {
-  en: 'Victory!',
-  tk: 'Ýeňiş!',
-  ru: 'Победа!',
-  cn: '胜利！',
-  cde: 'Sieg!',
-  es: '¡Victoria!',
-  fr: 'Victoire !',
-  kr: '승리!',
-  sa: 'انتصار!',
-  vi: 'Chiến thắng!',
+  en: 'You spotted them all!',
+  tk: 'Ählisini tapdyňyz!',
+  ru: 'Вы нашли все лишние!',
+  cn: '你全都找出来了！',
+  cde: 'Alle gefunden!',
+  es: '¡Los encontraste todos!',
+  fr: 'Tu les as tous trouvés !',
+  kr: '모두 찾았어요!',
+  sa: 'لقد وجدتها كلها!',
+  vi: 'Bạn đã tìm ra hết!',
 },
 
 
@@ -838,16 +735,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameTestAbcDesc': {
-  en: 'Match words with images in a quiz format.',
-  tk: 'Sorag-jogap görnüşinde sözleri suratlar bilen deňeşdiriň.',
-  ru: 'Сопоставьте слова с изображениями в формате викторины.',
-  cn: '以测验形式将单词与图片匹配。',
-  cde: 'Ordnen Sie Wörter Bildern in einem Quizformat zu.',
-  es: 'Empareja palabras con imágenes en formato de cuestionario.',
-  fr: 'Associez les mots aux images dans un format de quiz.',
-  kr: '퀴즈 형식으로 단어와 이미지를 매치하세요.',
-  sa: 'طابق الكلمات مع الصور في شكل اختبار.',
-  vi: 'Ghép từ với hình ảnh dưới dạng câu đố trắc nghiệm.',
+  en: 'A quick quiz: choose the right answer.',
+  tk: 'Çalt test: dogry jogaby saýlaň.',
+  ru: 'Быстрый тест: выберите правильный ответ.',
+  cn: '快速测验：选出正确答案。',
+  cde: 'Ein schnelles Quiz: Wähle die richtige Antwort.',
+  es: 'Un cuestionario rápido: elige la respuesta correcta.',
+  fr: 'Un quiz rapide : choisis la bonne réponse.',
+  kr: '빠른 퀴즈: 맞는 답을 골라요.',
+  sa: 'اختبار سريع: اختر الإجابة الصحيحة.',
+  vi: 'Câu đố nhanh: chọn đáp án đúng.',
 },
 
 
@@ -874,16 +771,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'testAbcQuizComplete': {
-  en: 'Quiz Complete!',
-  tk: 'Test tamamlandy!',
-  ru: 'Тест завершён!',
-  cn: '测验完成！',
-  cde: 'Quiz abgeschlossen!',
-  es: '¡Cuestionario completado!',
-  fr: 'Quiz terminé !',
-  kr: '퀴즈 완료!',
-  sa: 'اكتمل الاختبار!',
-  vi: 'Hoàn thành câu đố!',
+  en: 'Great work, quiz finished!',
+  tk: 'Berekella, test gutardy!',
+  ru: 'Отлично, тест пройден!',
+  cn: '真棒，测验完成！',
+  cde: 'Super, Quiz geschafft!',
+  es: '¡Buen trabajo, cuestionario terminado!',
+  fr: 'Bravo, quiz terminé !',
+  kr: '잘했어요, 퀴즈 끝!',
+  sa: 'أحسنت، انتهى الاختبار!',
+  vi: 'Giỏi lắm, xong câu đố rồi!',
 },
 
 
@@ -968,16 +865,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameTeamSentenceDesc': {
-  en: 'Teams race to form correct sentences while avoiding mines.',
-  tk: 'Toparlar dogry sözlemleri basym düzmek üçin ýaryşýar.',
-  ru: 'Команды соревнуются в составлении правильных предложений, избегая мин.',
-  cn: '团队竞相组成正确的句子，同时避开地雷。',
-  cde: 'Teams wetteifern darum, korrekte Sätze zu bilden, während sie Minen ausweichen.',
-  es: 'Los equipos compiten por formar oraciones correctas mientras evitan minas.',
-  fr: 'Les équipes s’affrontent pour former des phrases correctes tout en évitant les mines.',
-  kr: '팀이 지뢰를 피하면서 올바른 문장을 만드는 경주를 합니다.',
-  sa: 'تتنافس الفرق لتكوين جمل صحيحة مع تجنب الألغام.',
-  vi: 'Các đội thi nhau ghép câu đúng và tránh mìn.',
+  en: 'Catch the words, build the sentence and watch out for the mines!',
+  tk: 'Sözleri tutuň, sözlem düzüň we minalardan seresap boluň!',
+  ru: 'Ловите слова, составляйте предложение и берегитесь мин!',
+  cn: '抓住单词、拼出句子，小心地雷！',
+  cde: 'Fang die Wörter, baue den Satz und pass auf die Minen auf!',
+  es: 'Atrapa las palabras, forma la frase y ¡cuidado con las minas!',
+  fr: 'Attrape les mots, construis la phrase et gare aux mines !',
+  kr: '단어를 잡아 문장을 만들고 지뢰를 조심해요!',
+  sa: 'التقط الكلمات وكوّن الجملة واحذر الألغام!',
+  vi: 'Bắt các từ, ghép thành câu và coi chừng mìn!',
 },
 
 
@@ -998,38 +895,6 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 
-
-
-
-'teamSentenceWins': {
-  en: 'wins',
-  tk: 'ýeňdi',
-  ru: 'побеждает',
-  cn: '获胜',
-  cde: 'gewinnt',
-  es: 'gana',
-  fr: 'gagne',
-  kr: '승리',
-  sa: 'يفوز',
-  vi: 'thắng',
-},
-
-
-
-
-
-'teamSentenceDraw': {
-  en: "It's a tie",
-  tk: 'De\u0148lik',
-  ru: '\u041d\u0438\u0447\u044c\u044f',
-  cn: '\u5e73\u5c40',
-  cde: 'Unentschieden',
-  es: 'Empate',
-  fr: 'Match nul',
-  kr: '\ubb34\uc2b9\ubd80',
-  sa: '\u062a\u0639\u0627\u062f\u0644',
-  vi: 'Hòa',
-},
 
 
 
@@ -1119,16 +984,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameSquidGameDesc': {
-  en: 'Teams race to the finish line. Move on green light, freeze on red — or get caught and face a quiz!',
-  tk: 'Toparlar finiş çyzygyna ýaryşýar. Ýaşyl yşykda herekete geç, gyzyl yşykda durma — ýa-da tutulsaň söhbetdeşlige taýyn bol!',
-  ru: 'Команды гонятся к финишу. Двигайтесь на зелёный — замирайте на красный, иначе попадёте на викторину!',
-  cn: '各队竞相冲向终点。绿灯前进，红灯停——否则被抓住要答题！',
-  cde: 'Teams rennen zur Ziellinie. Bei Grün bewegen, bei Rot einfrieren — sonst gibt es ein Quiz!',
-  es: '¡Los equipos corren hacia la meta. Muévete en verde, frena en rojo, o serás atrapado y tendrás que responder!',
-  fr: 'Les équipes foncent vers la ligne d\'arrivée. Avancez au vert, gelez au rouge — ou répondez à un quiz!',
-  kr: '팀들이 결승선을 향해 달립니다. 초록 불에 전진, 빨간 불에 멈춰요—잡히면 퀴즈를 풀어야 해요!',
-  sa: 'تتسابق الفرق نحو خط النهاية. تحرك عند الضوء الأخضر، وتجمد عند الأحمر — وإلا ستواجه اختباراً!',
-  vi: 'Các đội đua về đích. Đèn xanh thì đi, đèn đỏ thì đứng im — nếu bị bắt phải trả lời câu đố!',
+  en: 'Run on green, freeze on red. Caught? Answer a question!',
+  tk: 'Ýaşylda ylgaň, gyzylda duruň. Tutuldyňyzmy? Soraga jogap beriň!',
+  ru: 'На зелёный беги, на красный замри. Попались? Отвечайте на вопрос!',
+  cn: '绿灯跑，红灯停。被抓到？回答问题！',
+  cde: 'Bei Grün laufen, bei Rot stehen. Erwischt? Beantworte eine Frage!',
+  es: 'Corre en verde, quieto en rojo. ¿Te pillaron? ¡Responde una pregunta!',
+  fr: 'Cours au vert, stop au rouge. Pris ? Réponds à une question !',
+  kr: '초록불에 달리고 빨간불에 멈춰요. 걸렸다면 문제를 풀어요!',
+  sa: 'اركض مع الأخضر وتجمّد مع الأحمر. أُمسك بك؟ أجب عن سؤال!',
+  vi: 'Đèn xanh thì chạy, đèn đỏ đứng yên. Bị bắt? Trả lời câu hỏi!',
 },
 
 
@@ -1202,23 +1067,6 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 
-'squidGameTeamLabel': {
-  en: 'Team',
-  tk: 'Topar',
-  ru: 'Команда',
-  cn: '队',
-  cde: 'Team',
-  es: 'Equipo',
-  fr: 'Équipe',
-  kr: '팀',
-  sa: 'الفريق',
-  vi: 'Đội',
-},
-
-
-
-
-
 'gameRockPaperScissorsName': {
   en: 'Castle Clash: Rock Paper Scissors',
   tk: 'Gala Çaknyşygy: Daş Kagyz Gaýçy',
@@ -1237,16 +1085,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 'gameRockPaperScissorsDesc': {
-  en: 'Two teams duel with Rock Paper Scissors to advance a knight toward their castle!',
-  tk: 'Iki topar şöwaleni öz galasyna golaýlatmak üçin Daş Kagyz Gaýçy oýnaýar!',
-  ru: 'Две команды сражаются в Камень Ножницы Бумага, чтобы продвинуть рыцаря к своему замку!',
-  cn: '两支队伍通过石头剪刀布让骑士向己方城堡前进！',
-  cde: 'Zwei Teams duellieren sich mit Stein Schere Papier, um einen Ritter auf ihr Schloss zuzubewegen!',
-  es: '¡Dos equipos se enfrentan con Piedra Papel Tijeras para acercar un caballero a su castillo!',
-  fr: 'Deux équipes s\'affrontent à Pierre Feuille Ciseaux pour faire avancer un chevalier vers leur château !',
-  kr: '두 팀이 가위 바위 보로 기사를 자신의 성으로 전진시킵니다!',
-  sa: 'فريقان يتنافسان بحجر ورقة ومقص لتقدّم فارس نحو قلعتهم!',
-  vi: 'Hai đội đấu oẳn tù tì để đưa hiệp sĩ tiến về lâu đài của mình!',
+  en: 'Win at rock, paper, scissors to bring the gift to your castle.',
+  tk: 'Sowgady galaňyza getirmek üçin daş, kagyz, gaýçyda ýeňiň.',
+  ru: 'Побеждайте в «камень, ножницы, бумага» и везите подарок в свой замок.',
+  cn: '赢得石头剪刀布，把礼物带回你的城堡。',
+  cde: 'Gewinne Schere, Stein, Papier und hol das Geschenk in deine Burg.',
+  es: 'Gana a piedra, papel o tijera y lleva el regalo a tu castillo.',
+  fr: 'Gagne à pierre-feuille-ciseaux et amène le cadeau à ton château.',
+  kr: '가위바위보에서 이겨 선물을 성으로 가져와요.',
+  sa: 'اربح في حجر ورقة مقص لتجلب الهدية إلى قلعتك.',
+  vi: 'Thắng oẳn tù tì để đưa món quà về lâu đài của bạn.',
 },
 
 
@@ -1381,16 +1229,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameFlashcardHuntDesc': {
-  en: 'Shoot sticky balls at the flashcards on the board, avoid the bombs, then answer what you caught.',
-  tk: 'Tagtadaky kartlara ýelmeşýän şarlary atyň, bombalardan gaça duruň, soň tutanyňyza jogap beriň.',
-  ru: 'Стреляйте липкими шариками по карточкам на доске, обходите бомбы, а потом ответьте на то, что поймали.',
-  cn: '向黑板上的闪卡发射黏黏球，避开炸弹，然后回答你抓到的卡片。',
-  cde: 'Schieße klebrige Bälle auf die Karteikarten an der Tafel, weiche den Bomben aus und beantworte dann, was du gefangen hast.',
-  es: 'Lanza bolas pegajosas a las tarjetas de la pizarra, evita las bombas y responde lo que hayas atrapado.',
-  fr: 'Lancez des balles collantes sur les cartes du tableau, évitez les bombes, puis répondez pour les cartes attrapées.',
-  kr: '칠판의 카드에 끈끈이 공을 쏘고, 폭탄은 피한 다음, 잡은 카드에 답하세요.',
-  sa: 'أطلق كرات لاصقة على البطاقات في اللوح وتجنّب القنابل، ثم أجب عمّا اصطدته.',
-  vi: 'Bắn bóng dính vào các thẻ trên bảng, tránh bom, rồi trả lời những thẻ bạn bắt được.',
+  en: 'Shoot the flashcards, dodge the bombs, then answer what you caught.',
+  tk: 'Kartlara atyň, bombalardan gaça duruň, soň tutanlaryňyza jogap beriň.',
+  ru: 'Стреляйте по карточкам, избегайте бомб и отвечайте по пойманным.',
+  cn: '射中卡片、避开炸弹，再回答你抓到的题目。',
+  cde: 'Triff die Karten, meide die Bomben und beantworte, was du gefangen hast.',
+  es: 'Dispara a las tarjetas, esquiva las bombas y responde lo que atrapaste.',
+  fr: 'Vise les cartes, évite les bombes, puis réponds sur tes prises.',
+  kr: '카드를 맞히고 폭탄을 피한 뒤, 잡은 카드의 문제를 풀어요.',
+  sa: 'أصب البطاقات وتجنّب القنابل ثم أجب عمّا اصطدته.',
+  vi: 'Bắn trúng thẻ, tránh bom rồi trả lời những thẻ đã bắt.',
 },
 
 'flashcardHuntTitle': {
@@ -1501,32 +1349,6 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 
 
 
-'flashcardHuntTie': {
-  en: "It's a tie!",
-  tk: "It's a tie!",
-  ru: "It's a tie!",
-  cn: "It's a tie!",
-  cde: "It's a tie!",
-  es: "It's a tie!",
-  fr: "It's a tie!",
-  kr: "It's a tie!",
-  sa: "It's a tie!",
-  vi: 'Hòa!',
-},
-
-'flashcardHuntTeamWins': {
-  en: '{team} wins!',
-  tk: '{team} ýeňdi!',
-  ru: '{team} победила!',
-  cn: '{team}获胜！',
-  cde: '{team} gewinnt!',
-  es: '¡{team} gana!',
-  fr: '{team} gagne !',
-  kr: '{team} 승리!',
-  sa: 'فاز {team}!',
-  vi: '{team} thắng!',
-},
-
 'flashcardHuntSoloResult': {
   en: '{score} / {total} correct',
   tk: '{total} sanyň {score}-si dogry',
@@ -1607,16 +1429,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameShuffleCupsDesc': {
-  en: 'See what is under each cup, follow the shuffle, then find the right one.',
-  tk: 'Her käsäniň aşagynda näme bardygyny görüň, garyşdyrylyşyny yzarlaň we dogrusyny tapyň.',
-  ru: 'Посмотрите, что лежит под каждым стаканчиком, следите за перемешиванием и найдите нужный.',
-  cn: '看清每个杯子下面的内容，跟住杯子的移动，然后找出正确的那个。',
-  cde: 'Sieh dir an, was unter jedem Becher liegt, verfolge das Mischen und finde den richtigen.',
-  es: 'Mira qué hay debajo de cada vaso, sigue la mezcla y encuentra el correcto.',
-  fr: 'Regardez ce qui se cache sous chaque gobelet, suivez le mélange et trouvez le bon.',
-  kr: '컵 아래에 무엇이 있는지 보고, 섞이는 컵을 따라간 뒤 알맞은 컵을 찾으세요.',
-  sa: 'شاهد ما تحت كل كوب، وتابع الخلط، ثم اعثر على الكوب الصحيح.',
-  vi: 'Xem dưới mỗi chiếc cốc có gì, theo dõi khi trộn rồi tìm đúng chiếc cốc.',
+  en: 'Keep your eyes on the cup! Where did it go?',
+  tk: 'Gözüňizi käseden aýyrmaň! Ol nirä gitdi?',
+  ru: 'Не теряйте стаканчик из виду! Куда он делся?',
+  cn: '盯紧杯子！它去哪儿了？',
+  cde: 'Lass den Becher nicht aus den Augen! Wo ist er?',
+  es: '¡No pierdas de vista el vaso! ¿Adónde fue?',
+  fr: 'Ne quitte pas le gobelet des yeux ! Où est-il passé ?',
+  kr: '컵에서 눈을 떼지 마세요! 어디로 갔을까요?',
+  sa: 'لا ترفع عينيك عن الكوب! أين ذهب؟',
+  vi: 'Đừng rời mắt khỏi chiếc cốc! Nó đi đâu rồi?',
 },
 
 'shuffleCupsNeedItems': {
@@ -1789,16 +1611,16 @@ export const GAME_TEAM_ACTIVITY_TRANSLATIONS: TranslationDictionary = {
 },
 
 'gameWordTrailDesc': {
-  en: 'Link the scattered words in the right order to build the sentence.',
-  tk: 'Sözlemi düzmek üçin dargan sözleri dogry tertipde birikdiriň.',
-  ru: 'Соедините разбросанные слова в правильном порядке, чтобы составить предложение.',
-  cn: '按正确顺序连接散落的单词，组成句子。',
-  cde: 'Verbinde die verstreuten Wörter in der richtigen Reihenfolge zu einem Satz.',
-  es: 'Une las palabras dispersas en el orden correcto para formar la oración.',
-  fr: 'Reliez les mots dispersés dans le bon ordre pour former la phrase.',
-  kr: '흩어진 단어를 올바른 순서로 이어 문장을 만드세요.',
-  sa: 'صل الكلمات المتفرقة بالترتيب الصحيح لتكوين الجملة.',
-  vi: 'Nối các từ rải rác theo đúng thứ tự để tạo thành câu.',
+  en: 'Link the scattered words in order to build the sentence.',
+  tk: 'Sözlem düzmek üçin dagynyk sözleri tertip boýunça birikdiriň.',
+  ru: 'Соедините разбросанные слова по порядку и получите предложение.',
+  cn: '按顺序连接散落的单词，组成句子。',
+  cde: 'Verbinde die verstreuten Wörter der Reihe nach zu einem Satz.',
+  es: 'Une en orden las palabras dispersas y forma la frase.',
+  fr: 'Relie dans l’ordre les mots éparpillés pour former la phrase.',
+  kr: '흩어진 단어를 순서대로 이어 문장을 만들어요.',
+  sa: 'اربط الكلمات المبعثرة بالترتيب لتكوّن الجملة.',
+  vi: 'Nối các từ rải rác theo thứ tự để thành câu.',
 },
 
 'wordTrailNeedSentences': {

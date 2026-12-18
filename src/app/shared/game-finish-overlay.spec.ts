@@ -1,8 +1,20 @@
+import { Component } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import confetti from 'canvas-confetti';
 
-import { GameFinishConfettiService, GameFinishOverlayComponent } from './game-finish-overlay';
+import { GameFinishConfettiService, GameFinishOverlayComponent, GameFinishRanking } from './game-finish-overlay';
+
+// Like a game: the teams are there from the moment the overlay opens.
+@Component({
+  imports: [GameFinishOverlayComponent],
+  template: `<app-game-finish-overlay title="Team 2 wins!" [rankings]="rankings"></app-game-finish-overlay>`
+})
+class PodiumHostComponent {
+  static teams: GameFinishRanking[] = [];
+  rankings = PodiumHostComponent.teams;
+}
 
 describe('GameFinishOverlayComponent', () => {
   let fixture: ComponentFixture<GameFinishOverlayComponent>;
@@ -168,5 +180,72 @@ describe('GameFinishOverlayComponent', () => {
 
     expect(confettiLauncher.reset).toHaveBeenCalled();
     expect(playAgainSpy).toHaveBeenCalled();
+  });
+
+  describe('podium', () => {
+    let host: ComponentFixture<PodiumHostComponent>;
+    const text = (selector: string) =>
+      [...host.nativeElement.querySelectorAll(selector)].map((el: any) => el.textContent.trim());
+
+    const openPodium = (rankings: GameFinishRanking[]) => {
+      fixture.destroy();
+      confettiLauncher.mockClear();
+      vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
+      vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+      PodiumHostComponent.teams = rankings;
+      host = TestBed.createComponent(PodiumHostComponent);
+      host.detectChanges();
+      component = host.debugElement.query(By.directive(GameFinishOverlayComponent)).componentInstance;
+    };
+
+    afterEach(() => host.destroy());
+
+    it('shows third, then second, then the winner with the title and confetti', async () => {
+      openPodium([{ name: 'Team 2', position: 1 }, { name: 'Team 1', position: 2 }, { name: 'Team 3', position: 3 }]);
+      const shown = () => text('.game-podium-shown .game-podium-name');
+
+      expect(text('.game-podium-name')).toEqual(['Team 1', 'Team 2', 'Team 3']);
+      expect(shown()).toEqual([]);
+      expect(text('.game-finish-title')[0]).not.toContain('Team 2');
+
+      vi.advanceTimersByTime(700);
+      expect(shown()).toEqual(['Team 3']);
+      vi.advanceTimersByTime(900);
+      expect(shown()).toEqual(['Team 1', 'Team 3']);
+      expect(confettiLauncher).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1000);
+      await Promise.resolve();
+      expect(shown()).toEqual(['Team 1', 'Team 2', 'Team 3']);
+      expect(text('.game-finish-title')[0]).toBe('Team 2 wins!');
+      await Promise.resolve();
+      expect(confettiLauncher).toHaveBeenCalled();
+    });
+
+    it('a key press during the build-up shows the winner instead of starting again', () => {
+      openPodium([{ name: 'Team 2', position: 1 }, { name: 'Team 1', position: 2 }]);
+      const playAgain = vi.fn();
+      component.playAgain.subscribe(playAgain);
+
+      component.onWindowKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(component.resultShown).toBe(true);
+      expect(playAgain).not.toHaveBeenCalled();
+
+      component.onWindowKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(playAgain).toHaveBeenCalledTimes(1);
+    });
+
+    it('lists everyone after third place under the podium', () => {
+      openPodium([1, 2, 3, 4, 5].map(position => ({ name: `Team ${position}`, position })));
+      expect(text('.game-podium-name').length).toBe(3);
+      expect(text('.game-finish-name')).toEqual(['Team 4', 'Team 5']);
+    });
+
+    it('puts a draw on the top step together', () => {
+      openPodium([{ name: 'Red', position: 1 }, { name: 'Blue', position: 1 }]);
+      expect(host.nativeElement.querySelectorAll('[data-place="1"]').length).toBe(2);
+      vi.advanceTimersByTime(2000);
+      expect(text('.game-podium-shown')).toEqual([]);
+    });
   });
 });

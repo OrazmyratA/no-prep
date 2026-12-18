@@ -2,6 +2,7 @@ import { Component, EventEmitter, HostListener, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslatePipe } from './translate-pipe';
+import { gameSound, gameSoundSettings, playGameSound, setGameSound } from '../core/game-sound';
 import { BookReturn, bookReturnFromQuery, goBackToBook } from '../core/book-return';
 
 @Component({
@@ -14,6 +15,8 @@ export class SandwichMenuComponent {
   @Output() action = new EventEmitter<string>();
   @Output() menuOpenChange = new EventEmitter<boolean>();
   isOpen = false;
+  sound = gameSoundSettings();
+  private sample: HTMLAudioElement | null = null;
 
   constructor(private router: Router) {}
 
@@ -52,8 +55,30 @@ export class SandwichMenuComponent {
       this.resumeGame();
       return;
     }
+    this.sound = gameSoundSettings();
     this.isOpen = true;
     this.menuOpenChange.emit(true);
+  }
+
+  toggleMute() {
+    this.updateSound({ muted: !this.sound.muted });
+  }
+
+  /** Moving the slider also switches the sound back on. */
+  onVolumeInput(event: Event) {
+    this.updateSound({ volume: Number((event.target as HTMLInputElement).value) / 100, muted: false });
+  }
+
+  /** Lets the teacher hear the new loudness, and gives the keyboard back to the game. */
+  onVolumeChosen(event: Event) {
+    (event.target as HTMLInputElement).blur();
+    this.sample ??= gameSound('assets/sound/pop.mp3');
+    playGameSound(this.sample);
+  }
+
+  private updateSound(change: Partial<typeof this.sound>) {
+    setGameSound(change);
+    this.sound = gameSoundSettings();
   }
 
   onAction(action: string) {

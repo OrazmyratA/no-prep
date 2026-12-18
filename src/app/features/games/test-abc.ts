@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface Question {
   correctItem: Item;
@@ -118,13 +119,13 @@ export class TestAbcComponent implements OnInit, OnDestroy {
       }
       this.items = eligibleItems;
 
-      this.correctSound = new Audio('assets/sound/collect.mp3');
+      this.correctSound = gameSound('assets/sound/collect.mp3');
       this.correctSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.winSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.winSound = gameSound('assets/sound/reward-reveal.mp3');
       this.winSound.load();
-      this.captureSound = new Audio('assets/sound/capture.mp3');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
       this.captureSound.load();
 
       this.buildQuestions();

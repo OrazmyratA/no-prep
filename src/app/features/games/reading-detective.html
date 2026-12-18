@@ -418,6 +418,15 @@
         </li>
       </ol>
 
+      <div class="rd-player">
+        <button type="button" class="rd-player-btn rd-player-main" [class.rd-player-resume]="paused" [disabled]="!isReadingLive" (click)="togglePause()">
+          {{ (paused ? 'readingDetectiveResume' : 'readingDetectivePause') | translate }}
+        </button>
+        <button type="button" class="rd-player-btn" [disabled]="phase !== 'reading'" (click)="revealAll()">
+          {{ 'readingDetectiveShowAll' | translate }} <span aria-hidden="true">&#9193;&#xFE0E;</span>
+        </button>
+      </div>
+
       <div class="rd-speed">
         <span class="rd-speed-label">{{ 'readingDetectiveSpeed' | translate }}</span>
         <div class="rd-speed-row">
@@ -425,19 +434,7 @@
           <span class="rd-speed-value">{{ wpm }}<small>{{ 'readingDetectiveWpmShort' | translate }}</small></span>
           <button type="button" class="rd-round" (click)="changeSpeed(1)" aria-label="Faster">+</button>
         </div>
-        <div class="rd-speed-row">
-          <button type="button" class="rd-btn rd-btn-soft rd-btn-small" [disabled]="!isReadingLive" (click)="togglePause()">
-            {{ (paused ? 'readingDetectiveResume' : 'readingDetectivePause') | translate }}
-          </button>
-          <button *ngIf="phase === 'reading'" type="button" class="rd-btn rd-btn-soft rd-btn-small" (click)="revealAll()">
-            {{ 'readingDetectiveShowAll' | translate }} ⏩
-          </button>
-        </div>
       </div>
-
-      <button *ngIf="pendingNext" type="button" class="rd-next-btn np-next-ready" (click)="goNext()" title="Next (N / Enter)">
-        {{ 'next' | translate }} <span aria-hidden="true">&#9654;&#xFE0E;</span>
-      </button>
 
       <div class="rd-skip">
         <button type="button" class="rd-link" (click)="skipQuestion()">{{ 'readingDetectiveSkipQuestion' | translate }} ⏭</button>
@@ -467,6 +464,10 @@
               <span *ngSwitchCase="'missed'" class="rd-missed-text">⏰ {{ 'readingDetectiveTimeUp' | translate }}</span>
               <span *ngSwitchDefault>{{ 'readingDetectiveChooseHeading' | translate }}</span>
             </p>
+            <!-- Next lives here, beside the result, well away from Pause and the speed buttons -->
+            <button *ngIf="pendingNext" type="button" class="rd-next-btn rd-next-inline np-next-ready" (click)="goNext()" title="Next (N / Enter)">
+              {{ 'readingDetectiveNext' | translate }} <span aria-hidden="true">&#9654;&#xFE0E;</span>
+            </button>
           </div>
           <div class="rd-heading-grid">
             <button *ngFor="let heading of headingOptions; let i = index; trackBy: trackById"
@@ -489,7 +490,7 @@
         <ng-container *ngIf="phase === 'done'">
           <div class="rd-headings-done">
             <p>✓ {{ 'readingDetectiveParagraphRead' | translate }}</p>
-            <button type="button" class="rd-btn rd-btn-primary" (click)="nextParagraph()">{{ 'readingDetectiveNext' | translate }} ⏎</button>
+            <button type="button" class="rd-next-btn rd-next-inline np-next-ready" (click)="nextParagraph()">{{ 'readingDetectiveNext' | translate }} <span aria-hidden="true">&#9654;&#xFE0E;</span></button>
           </div>
         </ng-container>
       </section>

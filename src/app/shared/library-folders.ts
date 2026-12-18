@@ -20,6 +20,8 @@ interface MoveRow {
   folder: LibraryFolder | null;
   depth: number;
   allowed: boolean;
+  /** A new folder can be made in it (not inside a folder that is itself being moved). */
+  canHold: boolean;
   /** How many of the ones being moved are in this folder now. */
   here: number;
   /** All of them are: moving here would change nothing. */
@@ -64,8 +66,11 @@ export class LibraryFoldersComponent implements OnInit, OnChanges, OnDestroy {
   editing: { folder: LibraryFolder | null; name: string; color: string; emoji: string } | null = null;
   /** Move dialog. */
   moving: { kind: FolderKind | 'folder'; ids: (string | number)[]; rows: MoveRow[] } | null = null;
+  /** "New folder" inside the Move dialog: typed under the folder it will be in (null = the top). */
+  newInMove: { parentId: string | null; name: string } | null = null;
 
   @ViewChild('nameInput') private nameInput?: ElementRef<HTMLInputElement>;
+  @ViewChild('moveNameInput') private moveNameInput?: ElementRef<HTMLInputElement>;
   private subscriptions: Subscription[] = [];
 
   constructor(
@@ -207,7 +212,7 @@ export class LibraryFoldersComponent implements OnInit, OnChanges, OnDestroy {
     const row = (folder: LibraryFolder | null, depth: number, canGo: boolean): MoveRow => {
       const here = inside.get(folder?.id ?? '') ?? 0;
       const allHere = here === ids.length;
-      return { folder, depth, here, allHere, allowed: canGo && !allHere };
+      return { folder, depth, here, allHere, allowed: canGo && !allHere, canHold: canGo };
     };
     const rows: MoveRow[] = [row(null, 0, true)];
     const walk = (parentId: string | null, depth: number) => {
@@ -218,6 +223,7 @@ export class LibraryFoldersComponent implements OnInit, OnChanges, OnDestroy {
     };
     walk(null, 1);
     this.moving = { kind, ids, rows };
+    this.newInMove = null;
     this.cdr.detectChanges();
     // Long lists open on where they are now.
     this.host.nativeElement.querySelector('.lf-move-row.is-here')?.scrollIntoView({ block: 'nearest' });
@@ -231,16 +237,63 @@ export class LibraryFoldersComponent implements OnInit, OnChanges, OnDestroy {
   async moveTo(row: MoveRow): Promise<void> {
     const move = this.moving;
     if (!move || !row.allowed) return;
-    this.moving = null;
+    this.cancelMove();
+    await this.finishMove(move, row.folder);
+  }
+
+  private async finishMove(move: { kind: FolderKind | 'folder'; ids: (string | number)[] }, folder: LibraryFolder | null): Promise<void> {
     this.cdr.markForCheck();
-    await this.folders.move(move.kind, move.ids, row.folder?.id ?? null);
-    const name = row.folder ? row.folder.name : this.lang.translate('folderMyLibrary');
-    showAppNotification(this.lang.translate('folderMoved').replace('{name}', name), 'success');
+    await this.folders.move(move.kind, move.ids, folder?.id ?? null);
+    const name = folder ? folder.name : this.lang.translate('folderMyLibrary');
+    showAppNotification(this.lang.translate('folderMoved').replace('{name}', () => name), 'success');
     this.moved.emit();
+  }
+
+  /** Types a new folder's name in the list, under the folder it will be in. */
+  startNewInMove(parentId: string | null): void {
+    if (!this.moving) return;
+    this.newInMove = { parentId, name: this.newInMove?.name ?? '' };
+    this.cdr.detectChanges();
+    const input = this.moveNameInput?.nativeElement;
+    input?.focus({ preventScroll: true });
+    input?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** The main button: in the folder being looked at (search results come from everywhere: the top). */
+  startNewHere(): void {
+    const id = this.searching ? null : this.folders.currentId;
+    const row = this.moving?.rows.find((each) => (each.folder?.id ?? null) === id);
+    this.startNewInMove(row?.canHold ? id : null);
+  }
+
+  isNewUnder(row: MoveRow): boolean {
+    return !!this.newInMove && this.newInMove.parentId === (row.folder?.id ?? null);
+  }
+
+  newInsideLabel(row: MoveRow): string {
+    const name = row.folder ? row.folder.name : this.lang.translate('folderMyLibrary');
+    return this.lang.translate('folderNewInside').replace('{name}', () => name);
+  }
+
+  cancelNewInMove(event?: Event): void {
+    event?.stopPropagation();
+    this.newInMove = null;
+  }
+
+  /** Makes the folder and moves everything into it in one go. */
+  async createAndMove(): Promise<void> {
+    const move = this.moving;
+    const made = this.newInMove;
+    if (!move || !made?.name.trim()) return;
+    // Closed first, so a second Enter can't make a second folder.
+    this.cancelMove();
+    const folder = await this.folders.create(made.name, made.parentId);
+    await this.finishMove(move, folder);
   }
 
   cancelMove(): void {
     this.moving = null;
+    this.newInMove = null;
   }
 
   trackFolder(_index: number, card: FolderCard): string {

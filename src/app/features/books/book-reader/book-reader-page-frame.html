@@ -211,6 +211,7 @@
       <span *ngIf="element.type === 'focus' && !reader.expandedFocusElement" class="focus-label"></span>
       <img *ngIf="element.type === 'game'" class="book-marker-icon" src="assets/images/book/game.png" [alt]="'bookMarkerGame' | translate">
       <img *ngIf="element.type === 'presentation'" class="book-marker-icon" src="assets/images/book/ppt.png" [alt]="'presentationMarker' | translate">
+      <span *ngIf="reader.iconLinkCount(element) > 1" class="guide-dot-number icon-link-count" aria-hidden="true">{{ reader.iconLinkCount(element) }}</span>
       <img *ngIf="element.type === 'guideDot'" class="book-marker-icon teacher-marker-icon" src="assets/images/book/teacher.png" [alt]="'bookMarkerTeacherGuide' | translate">
       <span *ngIf="element.type === 'guideDot' && reader.getGuideDotNumber(element, page) as dotNumber" class="guide-dot-number" aria-hidden="true">{{ dotNumber }}</span>
       <img *ngIf="element.type === 'tracingTask'" class="book-marker-icon tracing-marker-icon" src="assets/images/book/pencil.png" alt="Tracing task">

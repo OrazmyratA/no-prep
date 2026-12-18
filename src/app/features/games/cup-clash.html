@@ -271,8 +271,8 @@
 
   <app-game-finish-overlay
     *ngIf="gameStatus === 'finished'"
-    [title]="winner === 'red' ? ('cupClashRedWins' | translate) : (winner === 'blue' ? ('cupClashBlueWins' | translate) : ('cupClashDraw' | translate))"
-    [message]="('cupClashFinalScore' | translate) + ': ' + ('cupClashRed' | translate) + ' ' + redCups.length + ' - ' + blueCups.length + ' ' + ('cupClashBlue' | translate)"
+    [title]="finishTitle"
+    [rankings]="finishRankings"
     (playAgain)="resetGame()"
     (activities)="goToActivities()">
   </app-game-finish-overlay>

@@ -7,9 +7,11 @@ import { GameKeyboardShortcut, GameKeyboardHelpComponent } from '../../shared/ga
 import { getTeamIndexForKey, teamKeyboardShortcutLabel } from './team-keyboard-layout';
 import { isTypingTarget } from './game-utils';
 import { CommonModule } from '@angular/common';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { scoreRankings, winnerTitle } from './team-results';
 
 interface Ball {
   id: number;
@@ -69,14 +71,6 @@ interface BallSortTeam {
   keyboardSelectedOptionIndex: number;
   completedGroupIds: Set<number>;
   finished: boolean;
-}
-
-interface BallSortResultEntry {
-  team: BallSortTeam;
-  position: number;
-  medal: string;
-  score: number;
-  percent: number;
 }
 
 interface FlyingBall {
@@ -200,12 +194,12 @@ export class BallSortComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private prepareSounds() {
-    this.upSound = new Audio('assets/sound/up.mp3');
-    this.downSound = new Audio('assets/sound/down.mp3');
-    this.achieveSound = new Audio('assets/sound/achieve.mp3');
-    this.winSound = new Audio('assets/sound/reward-reveal.mp3');
-    this.correctSound = new Audio('assets/sound/collect.mp3');
-    this.errorSound = new Audio('assets/sound/error.mp3');
+    this.upSound = gameSound('assets/sound/up.mp3');
+    this.downSound = gameSound('assets/sound/down.mp3');
+    this.achieveSound = gameSound('assets/sound/achieve.mp3');
+    this.winSound = gameSound('assets/sound/reward-reveal.mp3');
+    this.correctSound = gameSound('assets/sound/collect.mp3');
+    this.errorSound = gameSound('assets/sound/try-again.wav');
     [this.upSound, this.downSound, this.achieveSound, this.winSound, this.correctSound, this.errorSound].forEach(sound => sound?.load());
   }
 
@@ -311,7 +305,7 @@ export class BallSortComponent implements OnInit, AfterViewInit, OnDestroy {
     }));
     const team: BallSortTeam = {
       id: teamId,
-      name: `${this.langService.translate('team')} ${teamId}`,
+      name: this.langService.translate('gameTeamNumber', { number: teamId }),
       tubes,
       layout: this.createDefaultTubeLayout(tubes.length),
       addedTubeCount: 0,
@@ -887,21 +881,18 @@ export class BallSortComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get finishTitle(): string {
-    return this.langService.translate(this.teamCount === 1 ? 'ballSortVictory' : 'gameResults');
+    return this.teamCount > 1 ? winnerTitle(this.langService, this.finishRankings) : this.langService.translate('ballSortVictory');
   }
 
-  get finishResultTeams(): BallSortResultEntry[] {
-    const maxScore = Math.max(1, this.colorGroups.length);
-    return this.rankedTeams.map((team, index) => {
-      const score = team.completedGroupIds.size;
-      return {
-        team,
-        position: index + 1,
-        medal: this.medalForPosition(index + 1),
-        score,
-        percent: Math.max(0, Math.min(100, (score / maxScore) * 100))
-      };
-    });
+  /** The first team to finish wins; the others follow by how many colours they completed. */
+  get finishRankings(): GameFinishRanking[] {
+    if (this.teamCount <= 1) return [];
+    return this.rankedTeams.map((team, index) => ({
+      position: index + 1,
+      name: team.name,
+      color: this.teamColor(team),
+      score: `${team.completedGroupIds.size} / ${this.colorGroups.length}`
+    }));
   }
 
   get rankedTeams(): BallSortTeam[] {
@@ -926,10 +917,6 @@ export class BallSortComponent implements OnInit, AfterViewInit, OnDestroy {
 
   trackByQuizOptionId(_: number, ball: Ball): number {
     return ball.id;
-  }
-
-  trackByResultTeam(_: number, entry: BallSortResultEntry): number {
-    return entry.team.id;
   }
 
   quizOptionDomId(teamId: number, ballId: number): string {
@@ -1221,13 +1208,6 @@ export class BallSortComponent implements OnInit, AfterViewInit, OnDestroy {
       current.rows !== next.rows ||
       current.ballSize !== next.ballSize ||
       current.gap !== next.gap;
-  }
-
-  private medalForPosition(position: number): string {
-    if (position === 1) return '🥇';
-    if (position === 2) return '🥈';
-    if (position === 3) return '🥉';
-    return `${position}.`;
   }
 
   private getTubeElement(teamId: number, tubeIndex: number): HTMLButtonElement | null {

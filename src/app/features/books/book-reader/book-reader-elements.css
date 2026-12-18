@@ -831,3 +831,8 @@
 .reader-element.plan-draft {
   display: none !important;
 }
+
+/* How many topics / presentations one game or PPT icon holds (shown from 2). */
+.guide-dot-number.icon-link-count {
+  background: #2563eb;
+}

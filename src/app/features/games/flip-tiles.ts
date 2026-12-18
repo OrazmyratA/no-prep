@@ -11,6 +11,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface FlipTileCard {
   item: Item;
@@ -112,13 +113,10 @@ export class FlipTilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.rebuildCards(this.items);
     this.cdr.detectChanges();
 
-    this.flipSound = new Audio('assets/sound/flip.mp3');
-    this.collectSound = new Audio('assets/sound/collect.mp3');
-    this.buzzSound = new Audio('assets/sound/buzz.mp3');
-    this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
-    this.flipSound.volume = 0.4;
-    this.collectSound.volume = 0.4;
-    this.buzzSound.volume = 0.4;
+    this.flipSound = gameSound('assets/sound/flip.mp3');
+    this.collectSound = gameSound('assets/sound/collect.mp3');
+    this.buzzSound = gameSound('assets/sound/try-again.wav');
+    this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
     this.flipSound.load();
     this.collectSound.load();
     this.buzzSound.load();
@@ -214,10 +212,28 @@ export class FlipTilesComponent implements OnInit, AfterViewInit, OnDestroy {
     this.gridColumns = best.columns;
     this.gridRows = best.rows;
     this.cardSize = best.size;
-    this.cardTextSize = Math.max(9, Math.min(16, Math.floor(this.cardSize / 8)));
+    this.cardTextSize = Math.max(12, Math.min(30, Math.floor(this.cardSize / 10)));
     this.boardHeight = best.rows * this.cardSize + (best.rows - 1) * this.gap;
     this.rebuildCardRows();
     this.cdr.detectChanges();
+  }
+
+  /**
+   * As big as the card allows: a caption under a picture gets up to 2 lines, a text-only card
+   * fills the card. Estimated from the text length (≈0.6em a letter), so long texts shrink.
+   */
+  cardFontSize(card: FlipTileCard): number {
+    const text = (card.item.text ?? '').trim();
+    const length = Math.max(4, text.length);
+    const width = this.cardSize * 0.86;
+    if (card.imageSrc) {
+      const twoLines = (2 * width) / (0.6 * length);
+      return Math.round(Math.max(12, Math.min(this.cardSize * 0.115, twoLines)));
+    }
+    const area = width * this.cardSize * 0.62;
+    const fit = Math.sqrt(area / (0.6 * 1.2 * length));
+    const longestWord = Math.max(...text.split(/\s+/).map((word) => word.length), 1);
+    return Math.round(Math.max(14, Math.min(this.cardSize * 0.24, fit, width / (0.62 * longestWord))));
   }
 
 private rebuildCardRows() {

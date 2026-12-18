@@ -1,26 +1,38 @@
 import { BookElement } from '../../../core/book.model';
+import { iconLinks, upsertIconLink } from '../../../core/book-icon-links';
 import { PresentationLink } from '../../../core/db.model';
 import { PresentationItem } from '../../../core/presentations';
 
-/** Puts a PowerPoint file on a PPT icon (the reader plays it in No-Prep's player). */
-export function applyPresentationFile(element: BookElement, item: PresentationItem): void {
-  element.data['presentationKind'] = 'file';
-  element.data['presentationId'] = item.id;
-  // The title lets the reader find the same lesson on another computer (added there by hand).
-  element.data['presentationTitle'] = item.title;
-  element.data['presentationUrl'] = '';
-  element.data['label'] = item.title;
-  element.data['startSlide'] = 1;
+/** The start slide a presentation already has on this icon (picking it again keeps it). */
+function knownStartSlide(element: BookElement, id: string): number {
+  const known = iconLinks(element).find(entry => String(entry['presentationId']) === id);
+  return Math.max(1, Number(known?.['startSlide']) || 1);
 }
 
-/** Puts a Canva / Google Slides link on a PPT icon; the book carries the link itself. */
-export function applyPresentationLink(element: BookElement, link: PresentationLink): void {
-  element.data['presentationKind'] = 'link';
-  element.data['presentationId'] = link.id;
-  element.data['presentationTitle'] = link.title;
-  element.data['presentationUrl'] = link.url;
-  element.data['label'] = link.title;
-  element.data['startSlide'] = 1;
+/**
+ * Adds a PowerPoint file to a PPT icon (the reader plays it in No-Prep's player). Returns its
+ * place in the icon's list, or -1 when the icon is full.
+ */
+export function applyPresentationFile(element: BookElement, item: PresentationItem): number {
+  return upsertIconLink(element, {
+    presentationKind: 'file',
+    presentationId: item.id,
+    // The title lets the reader find the same lesson on another computer (added there by hand).
+    presentationTitle: item.title,
+    presentationUrl: '',
+    startSlide: knownStartSlide(element, item.id)
+  });
+}
+
+/** Adds a Canva / Google Slides link to a PPT icon; the book carries the link itself. */
+export function applyPresentationLink(element: BookElement, link: PresentationLink): number {
+  return upsertIconLink(element, {
+    presentationKind: 'link',
+    presentationId: link.id,
+    presentationTitle: link.title,
+    presentationUrl: link.url,
+    startSlide: 1
+  });
 }
 
 /**
@@ -29,6 +41,14 @@ export function applyPresentationLink(element: BookElement, link: PresentationLi
  */
 export class BookCreatorPresentationController {
   constructor(private creator: any) {}
+
+  private added: { elementId: string; index: number } | null = null;
+
+  takeAddedIndex(elementId: string): number | null {
+    const added = this.added?.elementId === elementId ? this.added.index : null;
+    this.added = null;
+    return added;
+  }
 
   async choosePresentationFromList(element: BookElement): Promise<boolean> {
     const creator = this.creator;
@@ -70,19 +90,23 @@ export class BookCreatorPresentationController {
   }
 
   private async apply(element: BookElement, kind: 'file' | 'link', id: string): Promise<boolean> {
+    const index = await this.applyPicked(element, kind, id);
+    if (index >= 0) this.added = { elementId: element.id, index };
+    return index >= 0;
+  }
+
+  private async applyPicked(element: BookElement, kind: 'file' | 'link', id: string): Promise<number> {
     const creator = this.creator;
     if (kind === 'link') {
       const link = await creator.presentationLinks.get(id);
-      if (!link) return false;
+      if (!link) return -1;
       creator.captureHistory();
-      applyPresentationLink(element, link);
-      return true;
+      return applyPresentationLink(element, link);
     }
     await creator.presentations.refresh();
     const item = (creator.presentations.items$.value as PresentationItem[]).find((entry) => entry.id === id);
-    if (!item) return false;
+    if (!item) return -1;
     creator.captureHistory();
-    applyPresentationFile(element, item);
-    return true;
+    return applyPresentationFile(element, item);
   }
 }

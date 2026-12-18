@@ -582,23 +582,42 @@
     </div>
     <app-book-presentation-link *ngIf="element.type === 'presentation'" [creator]="creator" [element]="element"></app-book-presentation-link>
     <div class="game-link-panel" *ngIf="element.type === 'game'">
-      <div class="linked-topic-card" *ngIf="element.data['topicId']; else noLinkedTopic">
-        <span>{{ 'creatorLinkedTopic' | translate }}</span>
-        <strong>{{ element.data['topicName'] || element.data['label'] || ('creatorTopicNumber' | translate: {id: element.data['topicId']}) }}</strong>
-      </div>
+      <!-- One icon, several topics: the reader shows a short menu when there is more than one. -->
+      <ng-container *ngIf="creator.gameTopics(element) as topics">
+        <div class="linked-topic-card" *ngIf="topics.length; else noLinkedTopic">
+          <span>{{ (topics.length > 1 ? 'creatorLinkedTopics' : 'creatorLinkedTopic') | translate }}</span>
+          <ol class="icon-link-list">
+            <li class="icon-link-row" *ngFor="let topic of topics; let i = index; let first = first; let last = last">
+              <span class="icon-link-number" *ngIf="topics.length > 1" aria-hidden="true">{{ i + 1 }}</span>
+              <strong class="icon-link-name" [attr.title]="topic.topicName">{{ topic.topicName || ('creatorTopicNumber' | translate: {id: topic.topicId}) }}</strong>
+              <span class="icon-link-tools">
+                <button type="button" class="icon-link-btn" (click)="creator.editGameTopic(element, topic.topicId)"
+                        [attr.title]="'creatorEditTopic' | translate" [attr.aria-label]="'creatorEditTopic' | translate">✏️</button>
+                <ng-container *ngIf="topics.length > 1">
+                  <button type="button" class="icon-link-btn" [disabled]="first" (click)="creator.moveGameTopic(element, i, -1)"
+                          [attr.title]="'creatorMoveLinkUp' | translate" [attr.aria-label]="'creatorMoveLinkUp' | translate">↑</button>
+                  <button type="button" class="icon-link-btn" [disabled]="last" (click)="creator.moveGameTopic(element, i, 1)"
+                          [attr.title]="'creatorMoveLinkDown' | translate" [attr.aria-label]="'creatorMoveLinkDown' | translate">↓</button>
+                </ng-container>
+                <button type="button" class="icon-link-btn is-remove" (click)="creator.removeGameTopicAt(element, i)"
+                        [attr.title]="'creatorRemoveFromIcon' | translate" [attr.aria-label]="'creatorRemoveFromIcon' | translate">✕</button>
+              </span>
+            </li>
+          </ol>
+          <button type="button" class="mini-btn game-change-btn icon-link-add" *ngIf="topics.length < maxLinks"
+                  [class.is-open]="isChoosingTopic(element)"
+                  (click)="toggleTopicChange(element)" [attr.aria-expanded]="isChoosingTopic(element)">
+            {{ isChoosingTopic(element) ? ('creatorChoiceDone' | translate) : ('＋ ' + ('creatorAddAnotherTopic' | translate)) }}
+          </button>
+          <small class="icon-link-full" *ngIf="topics.length >= maxLinks">{{ 'creatorIconFull' | translate: { max: maxLinks } }}</small>
+        </div>
+      </ng-container>
       <ng-template #noLinkedTopic>
         <div class="linked-topic-card empty">
           <span>{{ 'creatorNoTopicLinked' | translate }}</span>
           <strong>{{ 'creatorCreateOrChooseTopic' | translate }}</strong>
         </div>
       </ng-template>
-      <div class="game-topic-actions" *ngIf="element.data['topicId']">
-        <button type="button" class="mini-btn" (click)="creator.editGameTopic(element)">{{ 'creatorEditTopic' | translate }}</button>
-        <button type="button" class="mini-btn game-change-btn" [class.is-open]="isChoosingTopic(element)"
-                (click)="toggleTopicChange(element)" [attr.aria-expanded]="isChoosingTopic(element)">
-          {{ isChoosingTopic(element) ? ('creatorChoiceDone' | translate) : ('🔄 ' + ('creatorChangeChoice' | translate)) }}
-        </button>
-      </div>
       <ng-container *ngIf="isChoosingTopic(element)">
       <div class="game-topic-actions">
         <button type="button" class="mini-btn" (click)="creator.createTopicForGame(element)">{{ 'createTopic' | translate }}</button>

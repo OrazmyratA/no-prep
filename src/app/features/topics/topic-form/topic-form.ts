@@ -7,10 +7,10 @@ import { DbService } from '../../../core/db';
 import { db, Item, CEFR_LEVELS, CefrLevel, normalizeCefrLevel, normalizeSpeakingExam, SpeakingExam, StoryBubble } from '../../../core/db.model'; // import db and Item
 import { SPEAKING_EXAM_LIST, SPEAKING_EXAMS } from '../../../core/speaking-exams';
 import { pointAreasToScene } from '../point-areas';
-import { storyBubblesToPicture } from '../story-bubbles';
+import { storyBubblesToPicture, storyNeedsPlacing } from '../story-bubbles';
+import { BookTopicLinkService } from '../../../core/book-topic-copy';
 import { hasSpeakingParts, itemArea, parseSpeakingHeading, setItemArea, SpArea } from '../../games/speaking-model';
 import { LicenseService } from '../../../core/license';
-import { BookLibraryService } from '../../../core/book-library';
 import { LeaderboardStateService } from '../../../core/leaderboard-state';
 import { LanguageService } from '../../../core/language';
 import { ConfirmationService } from '../../../shared/confirmation';
@@ -80,6 +80,8 @@ export class TopicFormComponent implements OnInit, AfterViewInit {
   topicId?: number;
   returnToBookId = '';
   returnToBookElementId = '';
+  /** Each item's picture as it was loaded, to notice a changed one on save. */
+  private loadedImages = new Map<AbstractControl, Blob | null>();
   saving = false;
   // Red border on the name field, only after a save was refused for a missing name (not merely
   // because the field lost focus, which happens as soon as the page opens).
@@ -144,7 +146,7 @@ export class TopicFormComponent implements OnInit, AfterViewInit {
     private router: Router,
     private dbService: DbService,
     public licenseService: LicenseService,
-    private bookLibrary: BookLibraryService,
+    private bookTopicLink: BookTopicLinkService,
     private leaderboardState: LeaderboardStateService,
     private langService: LanguageService,
     private driveBackup: DriveBackupService,
@@ -355,14 +357,16 @@ async loadTopic(id: number) {
     this.topicForm.patchValue({ name: topic.name, level: topic.level ?? '', exam: topic.exam ?? '' });
     const items = await db.items.where('topicId').equals(id).sortBy('order');
     items.forEach((item: Item) => {
-    this.items.push(this.createItemFormGroup(item.id ?? null, item.text, item.image, item.audio, {
+    const group = this.createItemFormGroup(item.id ?? null, item.text, item.image, item.audio, {
       audioSource: item.audioSource,
       audioPitch: item.audioPitch,
       audioSpeed: item.audioSpeed,
       audioText: item.audioText,
       imageText: item.imageText,
       bubble: item.bubble
-    }));
+    });
+    this.loadedImages.set(group, item.image ?? null);
+    this.items.push(group);
     });
   }
 }
@@ -1203,6 +1207,7 @@ isAudioPanelOpen(item: AbstractControl): boolean {
         imageText: item.image ? item.imageText || undefined : undefined,
         bubble: item.bubble ?? undefined
       })));
+      this.recheckBubblesOnChangedPictures(items);
 
       let savedTopicId = this.topicId || 0;
       if (this.isEdit && this.topicId) {
@@ -1225,20 +1230,25 @@ isAudioPanelOpen(item: AbstractControl): boolean {
         return;
       }
 
+      // Story Talk: straight to the board, or the teacher forgets to put the bubbles in place.
+      const placeBubbles = storyNeedsPlacing(items);
       if (this.returnToBookId && this.returnToBookElementId) {
-        const snapshotResult = await this.saveTopicInsideBook(savedTopicId);
-        this.router.navigate(['/books', this.returnToBookId, 'edit'], {
-          queryParams: {
-            linkedElementId: this.returnToBookElementId,
-            linkedTopicId: savedTopicId,
-            linkedTopicTitle: name,
-            bookTopicPath: snapshotResult?.relativePath || null
-          }
-        });
+        if (placeBubbles) {
+          // The board gives the topic to the book once the bubbles are placed.
+          this.zone.run(() => this.router.navigate(['/topics', savedTopicId, 'play', 'story-talk'], {
+            queryParams: { linkBookId: this.returnToBookId, linkElementId: this.returnToBookElementId }
+          }));
+          return;
+        }
+        await this.bookTopicLink.linkAndReturn(savedTopicId, this.returnToBookId, this.returnToBookElementId);
         return;
       }
 
       clearBookReturn();
+      if (placeBubbles) {
+        this.zone.run(() => this.router.navigate(['/topics', savedTopicId, 'play', 'story-talk']));
+        return;
+      }
       this.router.navigate(['/topics', savedTopicId, 'activities']);
     } catch (error) {
       console.error('Topic save failed', error);
@@ -1246,6 +1256,19 @@ isAudioPanelOpen(item: AbstractControl): boolean {
     } finally {
       this.saving = false;
     }
+  }
+
+  /** A new or re-cropped story picture: the bubbles on it no longer sit where they were put. */
+  private recheckBubblesOnChangedPictures(items: { image?: Blob | null; bubble?: StoryBubble }[]) {
+    let changed = false;
+    items.forEach((item, index) => {
+      const control = this.items.at(index);
+      if (item.image) {
+        changed = this.loadedImages.has(control) && this.loadedImages.get(control) !== item.image;
+      } else if (changed && item.bubble) {
+        item.bubble = { ...item.bubble, check: true };
+      }
+    });
   }
 
   goBack() {
@@ -1264,46 +1287,4 @@ isAudioPanelOpen(item: AbstractControl): boolean {
     }
     this.router.navigate(['/topics']);
   }
-
-  private async saveTopicInsideBook(topicId: number) {
-    if (!this.returnToBookId || !this.returnToBookElementId || !this.bookLibrary.isAvailable) {
-      return null;
-    }
-
-    const topic = await db.topics.get(topicId);
-    const items = await db.items.where('topicId').equals(topicId).sortBy('order');
-    if (!topic) {
-      return null;
-    }
-
-    const snapshot = {
-      version: '1.0',
-      topic: {
-        id: topic.id,
-        name: topic.name,
-        ...(topic.level ? { level: topic.level } : {}),
-        ...(topic.exam ? { exam: topic.exam } : {}),
-        createdAt: topic.createdAt,
-        updatedAt: topic.updatedAt
-      },
-      items: await Promise.all(items.map(async (item) => ({
-        text: item.text || '',
-        image: item.image ? await this.blobToDataUrl(item.image) : null,
-        audio: item.audio ? await this.blobToDataUrl(item.audio) : null,
-        order: item.order
-      })))
-    };
-
-    return this.bookLibrary.saveTopicSnapshot(this.returnToBookId, this.returnToBookElementId, snapshot, topic.name);
-  }
-
-  private blobToDataUrl(blob: Blob): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(reader.error || new Error('Could not read media.'));
-      reader.onload = () => resolve(String(reader.result || ''));
-      reader.readAsDataURL(blob);
-    });
-  }
-
 }

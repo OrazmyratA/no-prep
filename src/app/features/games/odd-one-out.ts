@@ -10,6 +10,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface RoundItem {
   item: Item;
@@ -106,11 +107,11 @@ export class OddOneOutComponent implements OnInit, OnDestroy {
       }
 
       // Preload sounds
-      this.correctSound = new Audio('assets/sound/collect.mp3');
+      this.correctSound = gameSound('assets/sound/collect.mp3');
       this.correctSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.winSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.winSound = gameSound('assets/sound/reward-reveal.mp3');
       this.winSound.load();
 
       this.startGame();

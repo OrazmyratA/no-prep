@@ -16,5 +16,16 @@
     <button type="button" (click)="onAction('activity')" class="menu-action">{{ 'menuActivityPage' | translate }}</button>
     <button type="button" (click)="onAction('startover')" class="menu-action">{{ 'menuStartOver' | translate }}</button>
     <button type="button" (click)="onAction('resume')" class="menu-action">{{ 'menuResume' | translate }}</button>
+    <div class="menu-sound">
+      <button type="button" (click)="toggleMute()" class="menu-sound-btn" [attr.aria-pressed]="sound.muted"
+              [attr.title]="(sound.muted ? 'gameSoundOn' : 'gameSoundOff') | translate"
+              [attr.aria-label]="(sound.muted ? 'gameSoundOn' : 'gameSoundOff') | translate">
+        {{ sound.muted || sound.volume === 0 ? '🔇' : '🔊' }}
+      </button>
+      <input type="range" min="0" max="100" step="5" class="menu-sound-range"
+             [value]="sound.muted ? 0 : sound.volume * 100"
+             [attr.aria-label]="'gameSoundVolume' | translate"
+             (input)="onVolumeInput($event)" (change)="onVolumeChosen($event)">
+    </div>
   </div>
 </div>

@@ -480,3 +480,7 @@
       inset 0 2px 0 rgba(255,255,255,0.75);
   }
 }
+
+/* The floating team buttons would cover the podium. They are made in code, so they are hidden from their
+   parent, which also works when styles are scoped to the template. */
+:host:has(app-game-finish-overlay) ::ng-deep .team-buttons-container { display: none; }

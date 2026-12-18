@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 @Component({
   selector: 'app-spin-wheel',
@@ -147,13 +148,13 @@ async ngOnInit() {
     });
     this.loadAudioIcon();
     // Preload sounds
-    this.spinSound = new Audio('assets/sound/wheel.mp3');
+    this.spinSound = gameSound('assets/sound/wheel.mp3');
     this.spinSound.load();
-    this.collectSound = new Audio('assets/sound/collect.mp3');
+    this.collectSound = gameSound('assets/sound/collect.mp3');
     this.collectSound.load();
-    this.buzzSound = new Audio('assets/sound/buzz.mp3');
+    this.buzzSound = gameSound('assets/sound/try-again.wav');
     this.buzzSound.load();
-    this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+    this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
     this.rewardSound.load();
   } catch (error) {
     console.error('Failed to load items', error);
@@ -447,9 +448,8 @@ drawWheel(): boolean {
     this.cdr.detectChanges();
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (sound) {
-      sound.volume = volume;
       sound.currentTime = 0;
       sound.play().catch(e => console.debug('Sound error:', e));
     }
@@ -624,7 +624,7 @@ onQuizAnswer(selected: Item) {
     }, 1500);
   } else {
     // wrong answer handling – unchanged
-    this.playSound(this.buzzSound, 0.5);
+    this.playSound(this.buzzSound);
     const el = document.querySelector(`[data-opt-id="${selected.id}"]`);
     el?.classList.add('shake');
     this.setGameTimeout(() => el?.classList.remove('shake'), 500);
@@ -757,7 +757,7 @@ onQuizAnswer(selected: Item) {
 
   onConfirmOops() {
     if (!this.simpleConfirmMode) return;
-    this.playSound(this.buzzSound, 0.5);
+    this.playSound(this.buzzSound);
     this.showQuiz = false;
     this.quizOverlayVisible = false;
     this.simpleConfirmMode = false;

@@ -103,32 +103,12 @@
 
   <app-game-finish-overlay
     *ngIf="!loading && gameFinished && teamMode"
-    [title]="'gameResults' | translate"
+    [title]="finishTitle"
+    [rankings]="finishRankings"
     (playAgain)="resetGame()"
     (activities)="onMenuAction('activity')">
-    <div class="space-y-4 mt-6">
-      <div *ngFor="let entry of rankedTeamsWithPosition; trackBy: trackByRankedTeam" class="flex items-center gap-3">
-        <div class="w-12 text-center font-bold text-xl">{{ entry.medal }}</div>
-        <div class="w-28 font-semibold text-left" [style.color]="entry.team.color">{{ entry.team.name }}</div>
-        <div class="flex-1 h-10 bg-ink/10 rounded-full overflow-hidden">
-          <div *ngIf="entry.team.score > 0"
-               class="h-full rounded-full flex items-center justify-end pr-3 text-white font-bold"
-               [style.width.%]="(entry.team.score / maxScore) * 100"
-               [style.backgroundColor]="entry.team.color"
-               [style.transition]="'width 0.5s ease-out'">
-            {{ entry.team.score }}
-          </div>
-          <div *ngIf="entry.team.score < 0"
-               class="h-full flex items-center pl-3 text-ink-faint font-bold">
-            {{ entry.team.score }}
-          </div>
-        </div>
-      </div>
-    </div>
   </app-game-finish-overlay>
 
-
-  <!-- Team mode victory popup with rankings – background click does NOT close -->
 
   <!-- Sandwich Menu -->
   <app-sandwich-menu (action)="onMenuAction($event)" (menuOpenChange)="onMenuOpenChange($event)"></app-sandwich-menu>

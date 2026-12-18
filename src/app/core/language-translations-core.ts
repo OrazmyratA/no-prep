@@ -4932,6 +4932,32 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   vi: 'Chuyển vào thư mục',
 },
 
+'folderCreateMove': {
+  en: 'Create and move',
+  tk: 'Döret we göçür',
+  ru: 'Создать и переместить',
+  cn: '创建并移动',
+  cde: 'Erstellen und verschieben',
+  es: 'Crear y mover',
+  fr: 'Créer et déplacer',
+  kr: '만들고 이동',
+  sa: 'إنشاء ونقل',
+  vi: 'Tạo và chuyển',
+},
+
+'folderNewInside': {
+  en: 'New folder in “{name}”',
+  tk: '“{name}” içinde täze bukja',
+  ru: 'Новая папка в «{name}»',
+  cn: '在“{name}”中新建文件夹',
+  cde: 'Neuer Ordner in „{name}“',
+  es: 'Carpeta nueva en «{name}»',
+  fr: 'Nouveau dossier dans « {name} »',
+  kr: '“{name}” 안에 새 폴더',
+  sa: 'مجلد جديد في «{name}»',
+  vi: 'Thư mục mới trong “{name}”',
+},
+
 'folderMoved': {
   en: 'Moved to {name}',
   tk: '{name} bukjasyna göçürildi',
@@ -5179,6 +5205,19 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   vi: 'Xóa',
 },
 
+'libraryCombineAndUse': {
+  en: 'Combine and use',
+  tk: 'Birleşdir we ulan',
+  ru: 'Объединить и использовать',
+  cn: '合并并使用',
+  cde: 'Kombinieren und verwenden',
+  es: 'Combinar y usar',
+  fr: 'Combiner et utiliser',
+  kr: '합쳐서 사용',
+  sa: 'دمج واستخدام',
+  vi: 'Gộp và dùng',
+},
+
 'librarySelectTwoToCombine': {
   en: 'Tick at least two to combine',
   tk: 'Birleşdirmek üçin azyndan ikisini belläň',
@@ -5374,6 +5413,19 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   vi: 'Giọng ChatGPT không đọc đúng văn bản nên chưa lưu âm thanh. Hãy thử lại hoặc chọn giọng khác.',
 },
 
+'whatsNew_1_29_0': {
+  en: '• 🌳 Make teams with the apple tree: students hang as apples, pull the "Shake!" sign and they fall into the team baskets. Or split the class with one click.\n• 🏆 Bigger leaderboard, and the wheel mixes the students on every reset.\n• 🎉 New game sounds and a winner podium.\n• 📚 A game or PPT icon in a book can open up to 8 topics or presentations.\n• 💬 Story Talk opens right after saving, so you can place the speech bubbles.',
+  tk: '• 🌳 Toparlary alma agajy bilen düzüň: okuwçylar alma bolup asylýar, "Silkele!" ýazgysyny çekiň, olar topar sebetlerine gaçýar. Ýa-da synpy bir basyşda bölüň.\n• 🏆 Liderler tagtasy ulaldy, tigir her täzelenende okuwçylary garyşdyrýar.\n• 🎉 Oýunlarda täze sesler we ýeňijiler münberi.\n• 📚 Kitapdaky oýun ýa-da PPT nyşany 8-e çenli tema ýa-da prezentasiýa açyp bilýär.\n• 💬 Story Talk ýatda saklanandan soň derrew açylýar, gepleşik düwmelerini ýerleşdirip bilersiňiz.',
+  ru: '• 🌳 Делите класс на команды с яблоней: ученики висят как яблоки, потяните табличку «Тряхни!» — и они падают в корзины команд. Или разделите класс одним нажатием.\n• 🏆 Таблица лидеров стала больше, а колесо перемешивает учеников при каждом сбросе.\n• 🎉 Новые звуки в играх и пьедестал победителей.\n• 📚 Значок игры или PPT в книге может открывать до 8 тем или презентаций.\n• 💬 Story Talk открывается сразу после сохранения, чтобы вы расставили реплики.',
+  cn: '• 🌳 用苹果树分组：学生变成树上的苹果，拉一下“摇一摇”木牌，他们就掉进各组的篮子。也可以一键分组。\n• 🏆 排行榜更大了，转盘每次重置都会打乱学生顺序。\n• 🎉 游戏新增音效和冠军领奖台。\n• 📚 书中的游戏或 PPT 图标最多可打开 8 个主题或演示文稿。\n• 💬 Story Talk 保存后会立即打开，方便你摆放对话气泡。',
+  cde: '• 🌳 Teams mit dem Apfelbaum bilden: Die Schüler hängen als Äpfel am Baum; am Schild „Schütteln!“ ziehen, und sie fallen in die Teamkörbe. Oder die Klasse mit einem Klick aufteilen.\n• 🏆 Größere Rangliste, und das Rad mischt die Schüler bei jedem Zurücksetzen.\n• 🎉 Neue Spielklänge und ein Siegerpodest.\n• 📚 Ein Spiel- oder PPT-Symbol im Buch kann bis zu 8 Themen oder Präsentationen öffnen.\n• 💬 Story Talk öffnet sich direkt nach dem Speichern, damit Sie die Sprechblasen platzieren können.',
+  es: '• 🌳 Forma equipos con el manzano: los alumnos cuelgan como manzanas, tira del cartel «¡Sacude!» y caen en las cestas de los equipos. O divide la clase con un clic.\n• 🏆 Clasificación más grande, y la ruleta mezcla a los alumnos en cada reinicio.\n• 🎉 Nuevos sonidos en los juegos y un podio de ganadores.\n• 📚 Un icono de juego o PPT en un libro puede abrir hasta 8 temas o presentaciones.\n• 💬 Story Talk se abre justo después de guardar para que coloques los bocadillos.',
+  fr: '• 🌳 Formez les équipes avec le pommier : les élèves sont des pommes, tirez le panneau « Secouez ! » et ils tombent dans les paniers des équipes. Ou répartissez la classe en un clic.\n• 🏆 Classement plus grand, et la roue mélange les élèves à chaque réinitialisation.\n• 🎉 Nouveaux sons de jeu et podium des gagnants.\n• 📚 Une icône de jeu ou de PPT dans un livre peut ouvrir jusqu’à 8 thèmes ou présentations.\n• 💬 Story Talk s’ouvre juste après l’enregistrement pour placer les bulles.',
+  kr: '• 🌳 사과나무로 팀 나누기: 학생들이 사과가 되어 매달려 있고, "흔들기!" 팻말을 당기면 팀 바구니로 떨어져요. 한 번의 클릭으로 나눌 수도 있어요.\n• 🏆 리더보드가 더 커졌고, 돌림판은 초기화할 때마다 학생 순서를 섞어요.\n• 🎉 새로운 게임 효과음과 우승 시상대.\n• 📚 책 속 게임·PPT 아이콘 하나로 주제나 프레젠테이션을 최대 8개까지 열 수 있어요.\n• 💬 Story Talk은 저장하면 바로 열려서 말풍선을 배치할 수 있어요.',
+  sa: '• 🌳 كوِّن الفرق بشجرة التفاح: الطلاب تفاحات على الشجرة، اسحب لافتة «هُزّ!» فيسقطون في سلال الفرق. أو قسِّم الصف بنقرة واحدة.\n• 🏆 لوحة صدارة أكبر، والعجلة تخلط الطلاب عند كل إعادة ضبط.\n• 🎉 أصوات جديدة للألعاب ومنصة للفائزين.\n• 📚 يمكن لأيقونة لعبة أو PPT في الكتاب فتح ما يصل إلى 8 موضوعات أو عروض.\n• 💬 تُفتح Story Talk مباشرة بعد الحفظ لتضع فقاعات الكلام.',
+  vi: '• 🌳 Chia đội bằng cây táo: học sinh là những quả táo, kéo tấm biển "Rung cây!" và các em rơi vào giỏ của từng đội. Hoặc chia lớp chỉ bằng một cú nhấp.\n• 🏆 Bảng xếp hạng lớn hơn, và vòng quay xáo trộn học sinh mỗi lần đặt lại.\n• 🎉 Âm thanh trò chơi mới và bục vinh danh đội thắng.\n• 📚 Một biểu tượng trò chơi hoặc PPT trong sách có thể mở tối đa 8 chủ đề hoặc bài trình chiếu.\n• 💬 Story Talk mở ngay sau khi lưu để bạn đặt các bong bóng thoại.',
+},
+
 'whatsNew_1_28_0': {
   en: '• 📄 Topic files: an exported topic is now a ".noprep" file. Double-click it (or open it from WhatsApp, Telegram or Files on Android) and No-Prep opens and asks "Add this topic to your library?". Older .json files still import.\n• 🔊 The ChatGPT voice moved to OpenAI\'s new voice model, before the old one shuts down in January.',
   tk: '• 📄 Tema faýllary: eksport edilen tema indi ".noprep" faýly. Oňa iki gezek basyň (ýa-da Android-de WhatsApp, Telegram ýa-da Faýllardan açyň), No-Prep açylyp "Bu tema kitaphanaňyza goşulsynmy?" diýip soraýar. Köne .json faýllary hem import edilýär.\n• 🔊 ChatGPT sesi köne model ýanwarda ýapylmazdan öň OpenAI-iň täze ses modeline geçirildi.',
@@ -5385,5 +5437,70 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   kr: '• 📄 주제 파일: 내보낸 주제는 이제 ".noprep" 파일이에요. 두 번 클릭하면(안드로이드에서는 WhatsApp, Telegram, 파일 앱에서 열면) No-Prep이 열리고 "이 주제를 라이브러리에 추가할까요?"라고 물어요. 예전 .json 파일도 계속 가져올 수 있어요.\n• 🔊 ChatGPT 음성이 1월에 예전 모델이 종료되기 전에 OpenAI의 새 음성 모델로 바뀌었어요.',
   sa: '• 📄 ملفات الموضوعات: الموضوع المُصدَّر أصبح ملف «.noprep». انقر عليه نقرًا مزدوجًا (أو افتحه من WhatsApp أو Telegram أو الملفات على Android) فيفتح No-Prep ويسأل «إضافة هذا الموضوع إلى مكتبتك؟». ما زالت ملفات .json القديمة تُستورد.\n• 🔊 انتقل صوت ChatGPT إلى نموذج الصوت الجديد من OpenAI قبل إيقاف النموذج القديم في يناير.',
   vi: '• 📄 Tệp chủ đề: chủ đề xuất ra giờ là tệp ".noprep". Nhấp đúp vào tệp (hoặc mở từ WhatsApp, Telegram hay Tệp trên Android), No-Prep sẽ mở và hỏi "Thêm chủ đề này vào thư viện?". Tệp .json cũ vẫn nhập được.\n• 🔊 Giọng ChatGPT đã chuyển sang mô hình giọng nói mới của OpenAI, trước khi mô hình cũ ngừng hoạt động vào tháng Một.',
+},
+
+'welcomeVideoTitle': {
+  en: 'Welcome to No-Prep',
+  tk: 'No-Prep-e hoş geldiňiz',
+  ru: 'Добро пожаловать в No-Prep',
+  cn: '欢迎使用 No-Prep',
+  cde: 'Willkommen bei No-Prep',
+  es: 'Bienvenido a No-Prep',
+  fr: 'Bienvenue dans No-Prep',
+  kr: 'No-Prep에 오신 것을 환영해요',
+  sa: 'مرحبًا بك في No-Prep',
+  vi: 'Chào mừng đến với No-Prep',
+},
+
+'welcomeVideoSkip': {
+  en: 'Skip',
+  tk: 'Geç',
+  ru: 'Пропустить',
+  cn: '跳过',
+  cde: 'Überspringen',
+  es: 'Saltar',
+  fr: 'Passer',
+  kr: '건너뛰기',
+  sa: 'تخطٍّ',
+  vi: 'Bỏ qua',
+},
+
+'welcomeVideoSoundOn': {
+  en: 'Sound on',
+  tk: 'Sesi aç',
+  ru: 'Включить звук',
+  cn: '打开声音',
+  cde: 'Ton an',
+  es: 'Activar sonido',
+  fr: 'Activer le son',
+  kr: '소리 켜기',
+  sa: 'تشغيل الصوت',
+  vi: 'Bật âm thanh',
+},
+
+'welcomeVideoSoundOff': {
+  en: 'Sound off',
+  tk: 'Sesi öçür',
+  ru: 'Выключить звук',
+  cn: '关闭声音',
+  cde: 'Ton aus',
+  es: 'Silenciar',
+  fr: 'Couper le son',
+  kr: '소리 끄기',
+  sa: 'كتم الصوت',
+  vi: 'Tắt âm thanh',
+},
+
+'welcomeVideoHint': {
+  en: 'Press any key or click anywhere to start',
+  tk: 'Başlamak üçin islendik düwmä basyň ýa-da islendik ýere basyň',
+  ru: 'Нажмите любую клавишу или щёлкните в любом месте, чтобы начать',
+  cn: '按任意键或点击任意位置开始',
+  cde: 'Zum Starten eine beliebige Taste drücken oder irgendwo klicken',
+  es: 'Pulsa cualquier tecla o haz clic en cualquier parte para empezar',
+  fr: 'Appuyez sur une touche ou cliquez n\'importe où pour commencer',
+  kr: '아무 키나 누르거나 아무 곳이나 클릭하면 시작해요',
+  sa: 'اضغط أي مفتاح أو انقر في أي مكان للبدء',
+  vi: 'Nhấn phím bất kỳ hoặc bấm vào bất cứ đâu để bắt đầu',
 },
 };

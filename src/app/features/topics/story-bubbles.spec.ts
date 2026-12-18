@@ -1,5 +1,5 @@
 import { AiItemDraft, paddedCropBox } from '../../core/ai-topic/ai-topic-draft';
-import { storyBubblesToPicture } from './story-bubbles';
+import { storyBubblesToPicture, storyNeedsPlacing } from './story-bubbles';
 
 function draft(text: string, extra: Partial<AiItemDraft> = {}): AiItemDraft {
   return {
@@ -75,5 +75,22 @@ describe('storyBubblesToPicture', () => {
     ]);
     expect(items[2].text).toBe('Point to the ball. {@100,600,200,700}');
     expect(items[2].bubble).toBeUndefined();
+  });
+});
+
+describe('storyNeedsPlacing', () => {
+  const image = new Blob(['p']);
+  const box = { x: 0.1, y: 0.1, width: 0.3, height: 0.1, shape: 'rect' as const };
+
+  it('is true until every bubble of a story was checked', () => {
+    expect(storyNeedsPlacing([{ image }, { text: 'Hi!', bubble: { ...box, check: true } }])).toBe(true);
+    expect(storyNeedsPlacing([{ image }, { text: 'Hi!', bubble: box }])).toBe(false);
+    // A sentence added later has no place yet.
+    expect(storyNeedsPlacing([{ image }, { text: 'Hi!', bubble: box }, { text: 'Bye!' }])).toBe(true);
+  });
+
+  it('leaves other topics alone', () => {
+    expect(storyNeedsPlacing([{ image, text: 'apple' }, { text: 'pear' }])).toBe(false);
+    expect(storyNeedsPlacing([{ text: 'pear' }])).toBe(false);
   });
 });

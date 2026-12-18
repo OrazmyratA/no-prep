@@ -12,6 +12,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
 
 interface WordTile {
   id: string;
@@ -102,15 +103,15 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
       }
 
       // Load sounds
-      this.flipSound = new Audio('assets/sound/flip.mp3');
+      this.flipSound = gameSound('assets/sound/flip.mp3');
       this.flipSound.load();
-      this.captureSound = new Audio('assets/sound/capture.mp3');
+      this.captureSound = gameSound('assets/sound/capture.mp3');
       this.captureSound.load();
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.collectSound = new Audio('assets/sound/collect.mp3');
+      this.collectSound = gameSound('assets/sound/collect.mp3');
       this.collectSound.load();
-      this.rewardSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.rewardSound = gameSound('assets/sound/reward-reveal.mp3');
       this.rewardSound.load();
 
       this.loadItem(0);
@@ -190,7 +191,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
       event.previousIndex,
       event.currentIndex
     );
-    this.playSound(this.flipSound, 0.3);
+    this.playSound(this.flipSound);
     this.checkWinCondition();
     this.normalizeKeyboardSourceSelection();
     this.cdr.detectChanges();
@@ -223,7 +224,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
     }
     this.normalizeKeyboardSourceSelection();
     this.cdr.detectChanges();
-    this.playSound(this.flipSound, 0.2);
+    this.playSound(this.flipSound);
   }
 
   // The last sentence was just solved and the 2s "well done" pause is still running. Navigating
@@ -233,7 +234,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
     this.clearAdvanceTimer();
     this.stopCurrentItemAudio();
     this.gameFinished = true;
-    this.playSound(this.rewardSound, 0.75);
+    this.playSound(this.rewardSound);
     this.cdr.detectChanges();
     return true;
   }
@@ -268,9 +269,8 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
     }
   }
 
-  private playSound(sound: HTMLAudioElement | null, volume: number = 1.0) {
+  private playSound(sound: HTMLAudioElement | null) {
     if (sound) {
-      sound.volume = volume;
       sound.currentTime = 0;
       sound.play().catch(e => console.debug('Sound error:', e));
     }
@@ -314,7 +314,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
 
   toggleMediaFlip() {
     this.isMediaFlipped = !this.isMediaFlipped;
-    this.playSound(this.captureSound, 0.65);
+    this.playSound(this.captureSound);
   }
 
   resetGame() {
@@ -350,14 +350,14 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
     // Check if clicked word matches the expected word
     if (word.word !== expectedWord) {
       this.missedIndexes.add(this.currentIndex);
-      this.playSound(this.buzzSound, 0.4);
+      this.playSound(this.buzzSound);
       this.triggerShake(word.id);
       return;
     }
 
     // Correct word! Trigger animation
     this.triggerFadeAnimation(word.id);
-    this.playSound(this.flipSound, 0.3);
+    this.playSound(this.flipSound);
 
     // After animation, remove from source and add to target
     this.setFeedbackTimeout(() => {
@@ -475,7 +475,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
 
   private placeKeyboardSourceWord(index: number) {
     if (index < 0 || index >= this.sourceWords.length) {
-      this.playSound(this.buzzSound, 0.25);
+      this.playSound(this.buzzSound);
       return;
     }
     this.selectWordByClick(this.sourceWords[index], index);
@@ -484,7 +484,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
   private returnLastPlacedWord() {
     const word = this.targetWords.pop();
     if (!word) {
-      this.playSound(this.buzzSound, 0.25);
+      this.playSound(this.buzzSound);
       return;
     }
 
@@ -493,7 +493,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
     this.solvedState.delete(this.currentIndex);
     this.sourceWords.push(word);
     this.keyboardSelectedSourceIndex = this.sourceWords.length - 1;
-    this.playSound(this.flipSound, 0.25);
+    this.playSound(this.flipSound);
     this.cdr.detectChanges();
   }
 
@@ -526,7 +526,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
       source: this.sourceWords.map(w => ({ ...w })),
       target: this.targetWords.map(w => ({ ...w }))
     });
-    this.playSound(this.collectSound, 0.5);
+    this.playSound(this.collectSound);
     this.clearAdvanceTimer();
 
     // No moving on by itself: the teacher presses Next (it glows). Only the last solve leads on
@@ -541,7 +541,7 @@ export class UnjumbleComponent implements OnInit, OnDestroy {
       if (this.solvedIndexes.size >= this.items.length) {
         this.stopCurrentItemAudio();
         this.gameFinished = true;
-        this.playSound(this.rewardSound, 0.75);
+        this.playSound(this.rewardSound);
         this.cdr.detectChanges();
         return;
       }

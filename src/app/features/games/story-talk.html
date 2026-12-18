@@ -110,7 +110,13 @@
     </div>
 
     @if (adjusting) {
-      <p class="st-adjust-hint">{{ 'storyTalkAdjustHint' | translate }}</p>
+      <div class="st-adjust-bar" [class.st-first]="firstPlacing" (click)="$event.stopPropagation()">
+        <p class="st-adjust-hint">
+          @if (firstPlacing) { <strong>{{ 'storyTalkPlaceFirst' | translate }}</strong> }
+          {{ 'storyTalkAdjustHint' | translate }}
+        </p>
+        <button type="button" class="st-adjust-done" (click)="finishAdjust()">✓ {{ 'storyTalkAdjustDone' | translate }}</button>
+      </div>
     }
 
     @if (active) {
@@ -136,5 +142,8 @@
     </app-game-finish-overlay>
   }
 
-  <app-sandwich-menu (action)="onMenuAction($event)"></app-sandwich-menu>
+  <!-- Not while placing bubbles for a book's icon: leaving this way would not link the topic to it. -->
+  @if (!linkBook) {
+    <app-sandwich-menu (action)="onMenuAction($event)"></app-sandwich-menu>
+  }
 </div>

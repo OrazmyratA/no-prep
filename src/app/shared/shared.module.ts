@@ -21,6 +21,7 @@ import { LeaderboardHammerComponent } from './leaderboard-hammer';
 import { LeaderboardRankingListComponent } from './leaderboard-ranking-list';
 import { LeaderboardWheelComponent } from './leaderboard-wheel';
 import { LeaderboardTeamSetupComponent } from './leaderboard-team-setup';
+import { LeaderboardTeamTreeComponent } from './leaderboard-team-tree';
 import { LeaderboardTimerComponent } from './leaderboard-timer';
 import { AitSelectorComponent } from './ait-selector';
 import { LogoNotificationBellComponent } from './logo-notification-bell';
@@ -51,6 +52,7 @@ import { AiProblemComponent } from './ai-problem';
     LeaderboardRankingListComponent,
     LeaderboardWheelComponent,
     LeaderboardTeamSetupComponent,
+    LeaderboardTeamTreeComponent,
     LeaderboardTimerComponent,
     AitSelectorComponent,
     LogoNotificationBellComponent,

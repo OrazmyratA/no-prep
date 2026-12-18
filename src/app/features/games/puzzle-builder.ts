@@ -15,6 +15,7 @@ import {
   ALL_BATCH_SIZE, DEFAULT_PIECE_COUNT, PIECE_COUNTS, PieceTilt, PuzzleKind, TAB_REACH, TrayGrid, TrayPlace,
   cellAt, cellPlace, gridFor, makeEdges, pieceEdges, piecePath, puzzleCards, randomTilt, trayGrid
 } from './puzzle-builder-model';
+import { gameSound } from '../../core/game-sound';
 
 /** One piece: a part of the picture or one syllable card. Sizes are in the puzzle's own units. */
 interface Piece {
@@ -166,7 +167,7 @@ export class PuzzleBuilderComponent implements OnInit, OnDestroy {
       if (this.kind === 'image') await this.measurePictures();
       this.sounds = {
         collect: this.loadSound('assets/sound/collect.mp3'),
-        buzz: this.loadSound('assets/sound/buzz.mp3'),
+        buzz: this.loadSound('assets/sound/try-again.wav'),
         reward: this.loadSound('assets/sound/reward-reveal.mp3'),
         flip: this.loadSound('assets/sound/flip.mp3')
       };
@@ -193,7 +194,7 @@ export class PuzzleBuilderComponent implements OnInit, OnDestroy {
   // ---- Building the puzzles ----
 
   private loadSound(src: string): HTMLAudioElement {
-    const audio = new Audio(src);
+    const audio = gameSound(src);
     audio.load();
     return audio;
   }
@@ -528,7 +529,7 @@ export class PuzzleBuilderComponent implements OnInit, OnDestroy {
   private tryPlace(piece: Piece, slot: string) {
     this.selectedPieceId = null;
     if (slot !== this.slotKey(piece)) {
-      this.play('buzz', 0.35);
+      this.play('buzz');
       this.wrongPieceId = piece.id;
       this.timers.set(() => { this.wrongPieceId = null; this.cdr.detectChanges(); }, 500);
       return;
@@ -537,14 +538,14 @@ export class PuzzleBuilderComponent implements OnInit, OnDestroy {
     this.pack();
     this.stars++;
     if (this.hintPieceId === piece.id) this.hintPieceId = null;
-    this.play('collect', 0.5);
+    this.play('collect');
     const puzzle = this.puzzleOf(piece);
     if (puzzle.pieces.every(part => part.placed)) this.finishPuzzle(puzzle);
   }
 
   private finishPuzzle(puzzle: Puzzle) {
     puzzle.done = true;
-    this.play('reward', 0.45);
+    this.play('reward');
     const screenDone = this.visiblePuzzles.every(shown => shown.done);
     if (!screenDone) return;
     // Only the last puzzle leads on to the win screen; otherwise Next glows for the teacher.
@@ -611,7 +612,7 @@ export class PuzzleBuilderComponent implements OnInit, OnDestroy {
     this.stars--;
     const piece = shuffled(candidates)[0];
     this.hintPieceId = piece.id;
-    this.play('flip', 0.4);
+    this.play('flip');
     this.hintTimers.clear();
     this.hintTimers.set(() => { this.hintPieceId = null; this.cdr.detectChanges(); }, HINT_GLOW_MS);
     this.cdr.detectChanges();
@@ -626,10 +627,9 @@ export class PuzzleBuilderComponent implements OnInit, OnDestroy {
     this.trackedAudio.play(puzzle.item.audio);
   }
 
-  private play(name: keyof PuzzleBuilderComponent['sounds'], volume: number) {
+  private play(name: keyof PuzzleBuilderComponent['sounds']) {
     const sound = this.sounds[name];
     if (!sound) return;
-    sound.volume = volume;
     sound.currentTime = 0;
     sound.play().catch(() => undefined);
   }

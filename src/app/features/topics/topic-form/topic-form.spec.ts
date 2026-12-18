@@ -46,7 +46,7 @@ describe('TopicForm', () => {
       declarations: [TopicFormComponent],
       providers: [
         { provide: DbService, useValue: fakeDb },
-        { provide: Router, useValue: { navigate: (commands: unknown[]) => navigations.push(commands) } },
+        { provide: Router, useValue: { navigate: (commands: unknown[], extras?: { queryParams?: unknown }) => navigations.push(extras?.queryParams ? [...commands, extras.queryParams] : commands) } },
         { provide: LicenseService, useValue: { fullAccess: true, requestReopen: () => {} } },
         {
           provide: ActivatedRoute,
@@ -81,6 +81,37 @@ describe('TopicForm', () => {
     const saved = fakeDb.called('addItems')[0].args[1] as { text: string }[];
     expect(saved.map(item => item.text)).toEqual(['apple', 'pear']);
     expect(navigations).toEqual([['/topics', 7, 'activities']]);
+  });
+
+  describe('a Story Talk topic', () => {
+    const box = { x: 0.1, y: 0.1, width: 0.3, height: 0.1, shape: 'rect' as const };
+
+    function addStory(check?: true) {
+      component.topicForm.patchValue({ name: 'At the party' });
+      component.items.clear();
+      component.items.push(component.createItemFormGroup(null, '', new Blob(['page'])));
+      component.items.push(component.createItemFormGroup(null, 'Hello!', null, null, { bubble: { ...box, ...(check ? { check } : {}) } }));
+    }
+
+    it('opens the board after saving, to put the bubbles in place', async () => {
+      addStory(true);
+      await component.onSubmit();
+      expect(navigations).toEqual([['/topics', 7, 'play', 'story-talk']]);
+    });
+
+    it('takes the book icon along, so the board can give the topic to it', async () => {
+      component.returnToBookId = 'b1';
+      component.returnToBookElementId = 'e1';
+      addStory(true);
+      await component.onSubmit();
+      expect(navigations).toEqual([['/topics', 7, 'play', 'story-talk', { linkBookId: 'b1', linkElementId: 'e1' }]]);
+    });
+
+    it('does not open the board again once the bubbles were checked', async () => {
+      addStory();
+      await component.onSubmit();
+      expect(navigations).toEqual([['/topics', 7, 'activities']]);
+    });
   });
 
   it('does not save without a name and marks the name field', async () => {

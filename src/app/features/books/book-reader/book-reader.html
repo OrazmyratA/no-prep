@@ -215,5 +215,9 @@
   </div>
 </div>
 
+<!-- A game / PPT icon that holds several topics or presentations: pick one. -->
+<app-book-reader-icon-choice *ngIf="iconChoice" [choice]="iconChoice"
+  (picked)="pickIconChoice($event)" (closed)="closeIconChoice()"></app-book-reader-icon-choice>
+
 <app-book-reader-guide-audio-controls [reader]="readerContext"></app-book-reader-guide-audio-controls>
 <app-book-reader-speaking-panel [reader]="readerContext"></app-book-reader-speaking-panel>

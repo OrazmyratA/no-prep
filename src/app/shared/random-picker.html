@@ -27,7 +27,7 @@
 </button>
 
 <div class="rp-backdrop" *ngIf="overlayOpen" (click)="closeOverlay($event)">
-  <div class="rp-panel" role="dialog" aria-modal="true" (click)="onPanelClick($event)">
+  <div class="rp-panel" [class.rp-panel-scene]="showTeamSetup && selectedTopicId != null" role="dialog" aria-modal="true" (click)="onPanelClick($event)">
     <button
       type="button"
       class="rp-close"
@@ -214,6 +214,7 @@
         <app-leaderboard-team-setup
           [roster]="roster"
           [teams]="teams"
+          [absentItemIds]="absentItemIds"
           (done)="onTeamsSetupDone($event)"
           (cancelled)="onTeamsSetupCancelled()">
         </app-leaderboard-team-setup>

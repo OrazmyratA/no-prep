@@ -7,9 +7,11 @@ import { GameKeyboardShortcut, GameKeyboardHelpComponent } from '../../shared/ga
 import { isTypingTarget, TimerBag, GameCountdown } from './game-utils';
 import { CommonModule } from '@angular/common';
 import { GameCountdownComponent } from '../../shared/game-countdown';
-import { GameFinishOverlayComponent } from '../../shared/game-finish-overlay';
+import { GameFinishOverlayComponent, GameFinishRanking } from '../../shared/game-finish-overlay';
 import { SandwichMenuComponent } from '../../shared/sandwich-menu';
 import { TranslatePipe } from '../../shared/translate-pipe';
+import { gameSound } from '../../core/game-sound';
+import { winnerTitle } from './team-results';
 
 interface Team {
   name: string;
@@ -128,15 +130,12 @@ export class TeamTugComponent implements OnInit, OnDestroy {
       }
 
       // Preload sounds
-      this.correctSound = new Audio('assets/sound/collect.mp3');
+      this.correctSound = gameSound('assets/sound/collect.mp3');
       this.correctSound.load();
-      this.correctSound.volume = 0.35;
-      this.buzzSound = new Audio('assets/sound/buzz.mp3');
+      this.buzzSound = gameSound('assets/sound/try-again.wav');
       this.buzzSound.load();
-      this.buzzSound.volume = 0.35;
-      this.winSound = new Audio('assets/sound/reward-reveal.mp3');
+      this.winSound = gameSound('assets/sound/reward-reveal.mp3');
       this.winSound.load();
-      this.winSound.volume = 0.35;
 
       this.startGame();
     } catch (error) {
@@ -332,6 +331,20 @@ export class TeamTugComponent implements OnInit, OnDestroy {
         return;
       }
     }
+  }
+
+  /** The rope decides who wins, not the score: a team can win with fewer points. */
+  get finishRankings(): GameFinishRanking[] {
+    const draw = this.gameStatus === 'draw';
+    const rightWon = this.gameStatus === 'rightWin';
+    const left = { name: this.langService.translate('teamSentenceLeftTeam'), color: '#4f7be0', score: this.leftTeam.score };
+    const right = { name: this.langService.translate('teamSentenceRightTeam'), color: '#ea580c', score: this.rightTeam.score };
+    const [first, second] = rightWon ? [right, left] : [left, right];
+    return [{ position: 1, ...first }, { position: draw ? 1 : 2, ...second }];
+  }
+
+  get finishTitle(): string {
+    return winnerTitle(this.langService, this.finishRankings);
   }
 
   private finishGame(status: 'leftWin' | 'rightWin' | 'draw') {

@@ -113,6 +113,7 @@
       <h2>{{ 'folderMoveTitle' | translate }}</h2>
       <div class="lf-move-list">
         @for (row of move.rows; track row.folder?.id ?? 'top') {
+          <div class="lf-move-line">
           <button type="button" class="lf-move-row" [disabled]="!row.allowed"
                   [class.is-here]="row.here" [class.is-all-here]="row.allHere"
                   [style.padding-left.rem]="0.6 + row.depth * 1.1" (click)="moveTo(row)">
@@ -127,9 +128,28 @@
               <span class="lf-here-badge"><span aria-hidden="true">📍</span> {{ hereLabel(row, move.ids.length) }}</span>
             }
           </button>
+          @if (canEdit && row.canHold) {
+            <button type="button" class="lf-move-add" (click)="startNewInMove(row.folder?.id ?? null)"
+                    [attr.title]="newInsideLabel(row)" [attr.aria-label]="newInsideLabel(row)">＋</button>
+          }
+          </div>
+          @if (isNewUnder(row) && newInMove; as made) {
+            <form class="lf-move-new" [style.margin-left.rem]="0.6 + (row.depth + 1) * 1.1" (ngSubmit)="createAndMove()">
+              <span class="lf-move-icon" aria-hidden="true">📁</span>
+              <input #moveNameInput type="text" name="moveFolderName" maxlength="60" autocomplete="off" [(ngModel)]="made.name"
+                     [placeholder]="'folderName' | translate" [attr.aria-label]="newInsideLabel(row)"
+                     (keydown.escape)="cancelNewInMove($event)">
+              <button type="submit" class="np-dialog-primary lf-btn lf-move-create" [disabled]="!made.name.trim()">
+                {{ 'folderCreateMove' | translate }}
+              </button>
+            </form>
+          }
         }
       </div>
       <div class="lf-dialog-actions">
+        @if (canEdit) {
+          <button type="button" class="lf-btn lf-move-newbtn" (click)="startNewHere()">＋ {{ 'folderNew' | translate }}</button>
+        }
         <button type="button" class="np-dialog-secondary lf-btn" (click)="cancelMove()">{{ 'cancel' | translate }}</button>
       </div>
     </div>

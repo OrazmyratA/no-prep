@@ -8,6 +8,7 @@ import { SharedModule } from './shared/shared.module';
 import { LicenseComponent } from './features/license';
 import { LanguageService } from './core/language';
 import { TranslatePipe } from "./shared/translate-pipe";    // shared.module
+import { WelcomeVideoComponent } from './shared/welcome-video';
 
 
 
@@ -21,7 +22,8 @@ import { TranslatePipe } from "./shared/translate-pipe";    // shared.module
     AppRoutingModule,
     CoreModule,
     SharedModule,
-    TranslatePipe
+    TranslatePipe,
+    WelcomeVideoComponent
 ],
   providers: [
     provideBrowserGlobalErrorListeners(),

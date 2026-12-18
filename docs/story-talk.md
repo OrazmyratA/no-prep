@@ -27,10 +27,15 @@ It is a normal topic, made in the topic form.
 - The teacher can edit any text, delete items, or add a sentence item under the right picture.
 - Items with no saved place start stacked down the picture's left side.
 
-The place is stored on the item as a hidden `bubble` field: `{ x, y, width, height, shape }`.
+**After saving**, a story whose bubbles were not checked yet opens on the game board in placing mode
+(`storyNeedsPlacing`), with a hint and a **Done** button. Made for a book's icon: Done links the topic to
+the icon and goes back to the book creator (`core/book-topic-copy.ts`). `bubble.check` marks a place the
+teacher hasn't checked; Done removes it. Left without Done, or made by the lesson planner: the game
+opens in placing mode the next time. Changing a story picture marks its bubbles for checking again.
+
+The place is stored on the item as a hidden `bubble` field: `{ x, y, width, height, shape, check? }`.
 The numbers are fractions of the picture, so the bubble stays in place at any screen size.
 The field goes through save, duplicate, merge, export/import and the Drive backup.
-If the teacher crops a picture later, its bubbles must be adjusted again on the board.
 
 ## The game board
 
