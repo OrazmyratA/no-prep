@@ -8,9 +8,7 @@ function registerBookDataIpc({
   getFfmpegPath,
   firstExistingPath,
   execFileText,
-  readRegistry,
-  writeRegistry,
-  repairBookRegistryItems,
+  loadLibrary,
   findBook,
   validateBookFolder,
   readBookJson,
@@ -38,15 +36,39 @@ function registerBookDataIpc({
 }) {
   ipcMain.handle('books:get-registry', async () => {
     try {
-      const registry = await readRegistry();
-      const repaired = await repairBookRegistryItems(registry);
-      if (repaired.changed) {
-        await writeRegistry(repaired.items);
-      }
-      return operationResult(repaired.items);
+      return operationResult(await loadLibrary());
     } catch (error) {
       console.error('books:get-registry error:', error);
-      return operationError('REGISTRY_ERROR', 'Could not load books.');
+      return operationError(error?.code === 'STORAGE_UNAVAILABLE' ? 'STORAGE_UNAVAILABLE' : 'REGISTRY_ERROR', 'Could not load books.');
+    }
+  });
+
+  // The cover the Books page drew from the first PDF page (core/book-covers.ts). Windows only makes
+  // one by itself on PCs with a PDF program that offers thumbnails.
+  ipcMain.handle('books:save-cover', async (_event, input) => {
+    try {
+      const registryItem = await findBook(String(input?.bookId ?? ''));
+      if (!registryItem) {
+        return operationError('BOOK_NOT_FOUND', 'Book not found.');
+      }
+      const decoded = decodeBase64DataUrl(input?.dataUrl, {
+        allowedMime: (mimeType) => mimeType === 'image/jpeg',
+        maxBytes: constants.MAX_INLINE_IMAGE_BYTES,
+        invalidCode: 'INVALID_IMAGE',
+        invalidMessage: 'Cover is not valid.',
+        tooLargeMessage: 'Cover is too large.'
+      });
+      if (!decoded.ok) {
+        return decoded.error;
+      }
+      await fsp.writeFile(path.join(registryItem.folderPath, 'cover.jpg'), decoded.buffer);
+      const book = await readBookJson(registryItem.folderPath);
+      book.cover = 'cover.jpg';
+      await writeBookJson(registryItem.folderPath, book);
+      return operationResult(await upsertRegistryItem({ ...registryItem, coverPath: book.cover }));
+    } catch (error) {
+      console.error('books:save-cover error:', error);
+      return operationError('COVER_FAILED', 'Could not save the cover.');
     }
   });
 

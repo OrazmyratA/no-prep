@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
   saveHtmlAsPdf: (input) => ipcRenderer.invoke('app:save-html-as-pdf', input ?? {}),
   confirmBookUnsavedChanges: (input) => ipcRenderer.invoke('books:confirm-unsaved-changes', input ?? {}),
   getBookRegistry: () => ipcRenderer.invoke('books:get-registry'),
+  saveBookCover: (input) => ipcRenderer.invoke('books:save-cover', input ?? {}),
   getBookStorageLocation: () => ipcRenderer.invoke('books:get-storage-location'),
   chooseBookStorageLocation: () => ipcRenderer.invoke('books:choose-storage-location'),
   useDefaultBookStorageLocation: () => ipcRenderer.invoke('books:use-default-storage-location'),

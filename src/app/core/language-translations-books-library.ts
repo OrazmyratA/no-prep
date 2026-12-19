@@ -665,6 +665,19 @@ export const BOOK_LIBRARY_TRANSLATIONS: TranslationDictionary = {
     vi: 'Mở thư mục',
   },
 
+  'booksRefresh': {
+    en: 'Look for books again',
+    tk: 'Kitaplary täzeden gözle',
+    ru: 'Найти книги заново',
+    cn: '重新查找图书',
+    cde: 'Bücher neu suchen',
+    es: 'Volver a buscar libros',
+    fr: 'Rechercher à nouveau les livres',
+    kr: '책 다시 찾기',
+    sa: 'البحث عن الكتب مجددًا',
+    vi: 'Tìm lại sách',
+  },
+
   'bookStorageDefaultBadge': {
     en: 'Default AppData library',
     tk: 'Adaty AppData kitaphanasy',

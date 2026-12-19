@@ -16,6 +16,7 @@ import { LanguageService, SupportedLanguage } from '../../../core/language';
 import { PlatformService } from '../../../core/platform';
 import { ResizeService } from '../../../core/resize';
 import { BookLibraryService } from '../../../core/book-library';
+import { BookCoversService } from '../../../core/book-covers';
 import { BookOperationProgress, BookRegistryItem, BookStorageLocation } from '../../../core/book.model';
 import { LeaderboardStateService } from '../../../core/leaderboard-state';
 import { PresentationPickService } from '../../../core/presentation-pick';
@@ -90,6 +91,7 @@ export class TopicsListComponent implements OnInit, AfterViewInit, OnDestroy {
   fullAccess$: Observable<boolean>;
   private layoutSubscription?: Subscription;
   private topicCoverSubscription?: Subscription;
+  private left = false;
   private booksSubscription?: Subscription;
   private topicCountSubscription?: Subscription;
   private topicFolderSubscription?: Subscription;
@@ -159,7 +161,8 @@ onClickOutside(event: MouseEvent) {
     public presentationPick: PresentationPickService,
     /** Library folders shared by the Topics, Books and PowerPoint tabs (core/folders.ts). */
     public folders: FolderService,
-    private openedFiles: OpenedFilesService
+    private openedFiles: OpenedFilesService,
+    private bookCovers: BookCoversService
   ) {
     this.fullAccess$ = this.licenseService.fullAccess$;
     this.bookProgress$ = this.bookLibrary.progress$;
@@ -192,6 +195,35 @@ onClickOutside(event: MouseEvent) {
     this.activeLibraryCategory = category;
     this.activeTopicId = null;
     this.activeBookId = null;
+    if (category === 'books') void this.refreshBooks();
+  }
+
+  booksRefreshing = false;
+  /** Covers whose picture could not be shown. */
+  private readonly brokenCovers = new Set<string>();
+
+  /** Looks in the storage folder again (opening the Books tab, coming back to the app, the ↻ button). */
+  async refreshBooks(): Promise<void> {
+    if (!this.bookLibrary.isAvailable || this.booksRefreshing) return;
+    this.booksRefreshing = true;
+    this.scheduleViewRefresh();
+    try {
+      await this.bookLibrary.refresh();
+    } finally {
+      this.booksRefreshing = false;
+      this.scheduleViewRefresh();
+    }
+    this.drawMissingCovers();
+  }
+
+  private drawMissingCovers(): void {
+    void this.bookCovers.fill(() => this.bookLibrary.books, () => !this.left && this.isBooksCategory);
+  }
+
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    // Book folders copied in with Windows Explorer show up as soon as the teacher is back.
+    if (this.isBooksCategory && this.bookLibrary.isDesktopAvailable && !this.bookLibrary.isBusy) void this.refreshBooks();
   }
 
   ngOnInit() {
@@ -224,6 +256,7 @@ onClickOutside(event: MouseEvent) {
     );
     this.booksSubscription = this.filteredBooks$.subscribe((books) => {
       this.visibleBooks = books;
+      if (this.isBooksCategory) this.drawMissingCovers();
       this.refreshIndex();
       this.scheduleViewRefresh();
     });
@@ -275,6 +308,7 @@ onClickOutside(event: MouseEvent) {
       this.scheduleViewRefresh();
     });
     void this.driveBackup.load();
+    if (this.isBooksCategory) void this.refreshBooks();
   }
 
   // ---- Folders (core/folders.ts) ----
@@ -572,6 +606,7 @@ onClickOutside(event: MouseEvent) {
       this.viewRefreshHandle = undefined;
     }
     this.layoutSubscription?.unsubscribe();
+    this.left = true;
     this.topicCoverSubscription?.unsubscribe();
     this.booksSubscription?.unsubscribe();
     this.topicCountSubscription?.unsubscribe();
@@ -861,7 +896,8 @@ async deleteTopic(id: number) {
       return;
     }
     if (action === 'import') {
-      await this.bookLibrary.importBookFolder();
+      const imported = await this.bookLibrary.importBookFolder();
+      if (imported) await this.folders.placeNew('book', [imported.id]);
     }
   }
 
@@ -1205,7 +1241,17 @@ async combineSelectedTopics(): Promise<number | null> {
   }
 
   getBookCoverUrl(book: BookRegistryItem): string {
-    return book.coverPath ? this.bookLibrary.getAssetUrl(book.id, book.coverPath) : '';
+    if (!book.coverPath || this.brokenCovers.has(this.coverKey(book))) return '';
+    return this.bookLibrary.getAssetUrl(book.id, book.coverPath);
+  }
+
+  onBookCoverError(book: BookRegistryItem): void {
+    this.brokenCovers.add(this.coverKey(book));
+    this.scheduleViewRefresh();
+  }
+
+  private coverKey(book: BookRegistryItem): string {
+    return `${book.id}|${book.folderPath}|${book.coverPath}`;
   }
 
   formatBookSize(bytes?: number): string {

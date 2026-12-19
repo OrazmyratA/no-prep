@@ -646,6 +646,23 @@ button.library-new-card {
   transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
+.book-refresh-action {
+  color: rgb(var(--np-ink-soft));
+}
+
+.book-refresh-action svg {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.book-refresh-action.is-refreshing svg {
+  animation: book-refresh-turn 0.8s linear infinite;
+}
+
+@keyframes book-refresh-turn {
+  to { transform: rotate(360deg); }
+}
+
 .book-storage-action img {
   width: 1.45rem;
   height: 1.45rem;

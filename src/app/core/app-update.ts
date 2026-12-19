@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, NgZone, OnDestroy } from '@angular/core';
 import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { AppUpdater } from './app-update-android-bridge';
 import { PlatformService } from './platform';
@@ -43,7 +43,7 @@ export class AppUpdateService implements OnDestroy {
   private intervalHandle?: ReturnType<typeof setInterval>;
   private removeAndroidProgressListener?: () => void;
 
-  constructor(private http: HttpClient, private platform: PlatformService) {
+  constructor(private http: HttpClient, private platform: PlatformService, private zone: NgZone) {
     void this.init();
   }
 
@@ -120,17 +120,23 @@ export class AppUpdateService implements OnDestroy {
     if (!api?.onUpdateStatus) {
       return;
     }
-    api.onUpdateStatus((status: { status: AppUpdatePhase; version?: string; progress?: number }) => {
-      if (status.status === 'idle' || status.status === 'error') {
-        this.stateSubject.next({ phase: 'idle' });
-        return;
-      }
-      this.stateSubject.next({
-        phase: status.status,
-        version: status.version,
-        progress: status.progress
-      });
-    });
+    // Messages from the desktop part arrive outside Angular's zone: without run() the percentage
+    // changes in memory but the screen only repaints on the teacher's next click.
+    api.onUpdateStatus((status: { status: AppUpdatePhase; version?: string; progress?: number }) =>
+      this.zone.run(() => {
+        if (status.status === 'idle' || status.status === 'error') {
+          this.stateSubject.next({ phase: 'idle' });
+          return;
+        }
+        this.stateSubject.next({
+          phase: status.status,
+          // Progress messages carry no version; keep the one from the first message, so the
+          // notification stays the same one (its id holds the version) while it downloads.
+          version: status.version ?? this.stateSubject.value.version,
+          progress: status.progress
+        });
+      })
+    );
 
     setTimeout(() => void this.checkNow(), FIRST_CHECK_DELAY_MS);
     this.intervalHandle = setInterval(() => void this.checkNow(), CHECK_INTERVAL_MS);
@@ -177,7 +183,10 @@ export class AppUpdateService implements OnDestroy {
     this.stateSubject.next({ phase: 'downloading', version: current.version, progress: 0 });
     try {
       const listener = await AppUpdater.addListener('downloadProgress', (data) => {
-        this.stateSubject.next({ phase: 'downloading', version: current.version, progress: data?.percent ?? 0 });
+        // Native events arrive outside Angular's zone too (see initElectron).
+        this.zone.run(() =>
+          this.stateSubject.next({ phase: 'downloading', version: current.version, progress: data?.percent ?? 0 })
+        );
       });
       this.removeAndroidProgressListener = () => listener.remove();
 

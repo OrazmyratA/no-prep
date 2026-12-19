@@ -74,6 +74,7 @@ const {
 const { createPathHelpers } = require('./main/paths');
 const {
   pathExists,
+  writeFileAtomic,
   getDirectorySize,
   getAvailableBytes,
   firstExistingPath,
@@ -85,6 +86,7 @@ const { createArchiveUtils } = require('./main/archive-utils');
 const { createBookAssetProtocol } = require('./main/book-asset-protocol');
 const { createHtmlPresentationHost } = require('./main/html-presentation-host');
 const { createBookRegistryService } = require('./main/book-registry-service');
+const { createBookLibrarySync } = require('./main/book-library-sync');
 const { createBookService } = require('./main/book-service');
 const { createBookStorageService } = require('./main/book-storage-service');
 const { createGroqService } = require('./main/ai-groq-service');
@@ -107,6 +109,7 @@ const { createUpdateService } = require('./main/update-service');
 const { registerUpdateIpc } = require('./main/update-ipc');
 
 let mainWindow;
+let lastBookProgressAt = 0;
 const updateService = createUpdateService({ getMainWindow: () => mainWindow });
 const bookStorage = createBookStorageService({
   app,
@@ -116,6 +119,7 @@ const bookStorage = createBookStorageService({
   dialog,
   shell,
   pathExists,
+  writeFileAtomic,
   getAvailableBytes,
   operationResult,
   operationError,
@@ -136,13 +140,13 @@ const {
 } = createArchiveUtils({ sendProgress: sendBookProgress });
 const {
   readRegistry,
-  writeRegistry,
+  updateRegistry,
   upsertRegistryItem,
   removeRegistryItem
 } = createBookRegistryService({
   fsp,
   path,
-  pathExists,
+  writeFileAtomic,
   getBooksRoot,
   getRegistryPath
 });
@@ -193,6 +197,22 @@ const {
   getRegistryPath,
   normalizeBookRelativePath,
   protocol
+});
+const { loadLibrary } = createBookLibrarySync({
+  fsp,
+  path,
+  pathExists,
+  getBooksRoot,
+  isDefaultRoot: bookStorage.isDefaultRoot,
+  // A minute without news from an operation means it is waiting for the teacher, or stopped.
+  isOperationRunning: () => Date.now() - lastBookProgressAt < 60000,
+  readRegistry,
+  updateRegistry,
+  readBookJson,
+  makeRegistryItem,
+  getDirectorySize,
+  repairBookRegistryItems,
+  bookJsonFile: BOOK_JSON_FILE
 });
 function getUserAiConfigPath() {
   return path.join(app.getPath('userData'), 'ai-config.json');
@@ -304,6 +324,7 @@ async function findBook(bookId) {
 }
 
 function sendBookProgress(progress) {
+  lastBookProgressAt = progress ? Date.now() : 0;
   if (!mainWindow || mainWindow.isDestroyed()) return;
   mainWindow.webContents.send('books:progress', progress);
 }
@@ -633,9 +654,7 @@ registerBookDataIpc({
   getFfmpegPath,
   firstExistingPath,
   execFileText,
-  readRegistry,
-  writeRegistry,
-  repairBookRegistryItems,
+  loadLibrary,
   findBook,
   validateBookFolder,
   readBookJson,

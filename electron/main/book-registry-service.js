@@ -1,59 +1,75 @@
+// The list of books the app shows (book-registry.json in the book storage folder).
+// Every change is read → change → write in one queue: two changes at the same moment (a book being
+// imported while the list is being checked) used to overwrite each other, and the new book vanished.
 function createBookRegistryService({
   fsp,
   path,
-  pathExists,
+  writeFileAtomic,
   getBooksRoot,
   getRegistryPath
 }) {
-  async function ensureBooksRoot() {
-    await fsp.mkdir(getBooksRoot(), { recursive: true });
-  }
+  let queue = Promise.resolve();
 
   async function readRegistry() {
-    await ensureBooksRoot();
     const registryPath = getRegistryPath();
-    if (!(await pathExists(registryPath))) {
-      return [];
+    let content = '';
+    for (let attempt = 0; ; attempt++) {
+      try {
+        content = await fsp.readFile(registryPath, 'utf8');
+        break;
+      } catch (error) {
+        if (error?.code === 'ENOENT') return [];
+        // Held by an antivirus or OneDrive for a moment. Never treated as "no books": the next
+        // change would then save a list without them.
+        if (attempt >= 4) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));
+      }
     }
-
     try {
-      const content = await fsp.readFile(registryPath, 'utf8');
-      const parsed = JSON.parse(content);
-      return Array.isArray(parsed) ? parsed : [];
+      const parsed = JSON.parse(content.replace(/^\uFEFF/, ''));
+      return Array.isArray(parsed) ? parsed.filter((entry) => entry && typeof entry === 'object') : [];
     } catch {
+      // A damaged list (the PC lost power while saving): book-library-sync.js finds the books again.
       return [];
     }
   }
 
-  async function writeRegistry(items) {
-    await ensureBooksRoot();
-    const registryPath = getRegistryPath();
-    await fsp.mkdir(path.dirname(registryPath), { recursive: true });
-    await fsp.writeFile(registryPath, JSON.stringify(Array.isArray(items) ? items : [], null, 2), 'utf8');
+  /** Changes the list: `change` gets the current items and returns the new ones (or null for no change). */
+  function updateRegistry(change) {
+    const run = queue.then(async () => {
+      const items = await readRegistry();
+      const next = change(items);
+      if (!next) return items;
+      await fsp.mkdir(getBooksRoot(), { recursive: true });
+      await writeFileAtomic(getRegistryPath(), JSON.stringify(next, null, 2));
+      return next;
+    });
+    queue = run.catch(() => undefined);
+    return run;
   }
 
   async function upsertRegistryItem(item) {
-    const registry = await readRegistry();
-    const index = registry.findIndex((entry) => entry?.id === item?.id);
-    if (index >= 0) {
-      registry[index] = item;
-    } else {
-      registry.push(item);
-    }
-    await writeRegistry(registry);
+    await updateRegistry((items) => {
+      const index = items.findIndex((entry) => entry.id === item?.id);
+      // One folder is one book, whatever id it had while it was being copied in.
+      const others = items.filter((entry, i) => i === index || !samePath(entry.folderPath, item?.folderPath));
+      if (index < 0) return [...others, item];
+      return others.map((entry) => (entry.id === item.id ? item : entry));
+    });
     return item;
   }
 
-  async function removeRegistryItem(bookId) {
-    const registry = await readRegistry();
-    const next = registry.filter((entry) => entry?.id !== bookId);
-    await writeRegistry(next);
-    return next;
+  function samePath(a, b) {
+    return !!a && !!b && path.resolve(String(a)).toLowerCase() === path.resolve(String(b)).toLowerCase();
+  }
+
+  function removeRegistryItem(bookId) {
+    return updateRegistry((items) => items.filter((entry) => entry.id !== bookId));
   }
 
   return {
     readRegistry,
-    writeRegistry,
+    updateRegistry,
     upsertRegistryItem,
     removeRegistryItem
   };

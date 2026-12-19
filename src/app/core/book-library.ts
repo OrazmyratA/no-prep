@@ -63,6 +63,9 @@ export class BookLibraryService {
   readonly progress$ = this.progressSubject.asObservable();
   private androidAssetUrlCache = new Map<string, string>();
   private pendingRefresh: Promise<void> | null = null;
+  private queuedRefresh: Promise<void> | null = null;
+  /** The chosen storage folder can't be reached (a USB drive that is not plugged in, a moved folder). */
+  storageMissing = false;
   private pendingBookSaves = new Map<string, Promise<BookRegistryItem | null>>();
   private readonly androidBooksRoot = 'NoPrep/Books';
 
@@ -78,6 +81,16 @@ export class BookLibraryService {
 
   private t(key: string): string {
     return this.languageService.translate(key);
+  }
+
+  /** The list as it is now. */
+  get books(): BookRegistryItem[] {
+    return this.booksSubject.value;
+  }
+
+  /** A book is being imported, copied, exported… */
+  get isBusy(): boolean {
+    return !!this.progressSubject.value;
   }
 
   get isDesktopAvailable(): boolean {
@@ -102,6 +115,7 @@ export class BookLibraryService {
     if (!this.isDesktopAvailable) return null;
     const response = await this.invoke<BookStorageLocation>('chooseBookStorageLocation');
     if (response.ok) {
+      await this.refresh(); // the new folder may already have books in it
       return response.result ?? null;
     }
     if (response.error !== 'CANCELLED') {
@@ -114,6 +128,7 @@ export class BookLibraryService {
     if (!this.isDesktopAvailable) return null;
     const response = await this.invoke<BookStorageLocation>('useDefaultBookStorageLocation');
     if (response.ok) {
+      await this.refresh();
       return response.result ?? null;
     }
     this.showError(response, this.t('bookLibCouldNotSetStorageLocation'));
@@ -130,8 +145,18 @@ export class BookLibraryService {
     return false;
   }
 
+  /**
+   * Reads the book list again. A refresh asked for while another is running gets a run of its own
+   * afterwards: the running one may have read the list before the new book was in it.
+   */
   async refresh(): Promise<void> {
-    if (this.pendingRefresh) return this.pendingRefresh;
+    if (this.pendingRefresh) {
+      this.queuedRefresh ??= this.pendingRefresh.catch(() => undefined).then(() => {
+        this.queuedRefresh = null;
+        return this.refresh();
+      });
+      return this.queuedRefresh;
+    }
     const run = this.performRefresh().finally(() => {
       if (this.pendingRefresh === run) this.pendingRefresh = null;
     });
@@ -139,11 +164,35 @@ export class BookLibraryService {
     return run;
   }
 
+  get canSaveCovers(): boolean {
+    return this.isDesktopAvailable && !!window?.electronAPI?.saveBookCover;
+  }
+
+  /** The PDF page a book starts with, for its cover. */
+  async firstPdfUrl(bookId: string): Promise<{ url: string; page: number } | null> {
+    const response = await this.invoke<InteractiveBook>('readBook', { bookId });
+    const book = response.ok ? response.result : null;
+    const page = book?.pages.find((item) => item.type === 'pdf');
+    const source = page?.sourcePdf || book?.sourcePdf;
+    const url = source ? this.getAssetUrl(bookId, source) : '';
+    return url ? { url, page: page?.pdfPage || 1 } : null;
+  }
+
+  async saveCover(bookId: string, dataUrl: string): Promise<void> {
+    const response = await this.invoke<BookRegistryItem>('saveBookCover', { bookId, dataUrl });
+    const coverPath = response.ok ? response.result?.coverPath : '';
+    if (!coverPath) return;
+    this.booksSubject.next(this.booksSubject.value.map((book) => (book.id === bookId ? { ...book, coverPath } : book)));
+  }
+
   private async performRefresh(): Promise<void> {
     if (this.isDesktopAvailable) {
       const response = await this.invoke<BookRegistryItem[]>('getBookRegistry');
+      this.storageMissing = response.error === 'STORAGE_UNAVAILABLE';
       if (response.ok) {
         this.booksSubject.next(response.result ?? []);
+      } else if (this.storageMissing) {
+        this.booksSubject.next([]);
       }
       return;
     }

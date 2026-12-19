@@ -109,6 +109,19 @@
       <span class="action-label">{{ 'import' | translate }}</span>
     </button>
 
+    <button *ngIf="isBooksCategory && bookLibrary.isAvailable"
+            type="button"
+            (click)="refreshBooks()"
+            class="book-storage-action book-refresh-action"
+            [class.is-refreshing]="booksRefreshing"
+            [disabled]="booksRefreshing"
+            [attr.aria-label]="'booksRefresh' | translate"
+            [attr.title]="'booksRefresh' | translate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 11a8 8 0 1 0-.6 4"></path><path d="M20 4v7h-7"></path>
+      </svg>
+    </button>
+
     <button *ngIf="isBooksCategory && bookLibrary.isDesktopAvailable"
             type="button"
             (click)="fullAccess ? openBookStorageDialog() : licenseService.requestReopen()"
@@ -421,9 +434,9 @@
             </button>
           </div>
 
-          <div class="book-cover" [class.has-cover]="!!book.coverPath">
-            <img *ngIf="book.coverPath" [src]="getBookCoverUrl(book)" [alt]="book.title + ' cover'" loading="lazy">
-            <span *ngIf="!book.coverPath">Book</span>
+          <div *ngIf="{ url: getBookCoverUrl(book) } as cover" class="book-cover" [class.has-cover]="!!cover.url">
+            <img *ngIf="cover.url" [src]="cover.url" [alt]="book.title + ' cover'" loading="lazy" (error)="onBookCoverError(book)">
+            <span *ngIf="!cover.url">Book</span>
           </div>
 
           <div class="library-card-body cursor-pointer">
@@ -446,7 +459,10 @@
                 (click)="fullAccess ? createBook() : licenseService.requestReopen()">+ {{ 'createBook' | translate }}</button>
       </ng-template>
       <ng-template #noBooks>
-        <div class="empty-books text-center py-20">
+        <div *ngIf="bookLibrary.storageMissing" class="book-storage-warning" role="alert">
+          <span>{{ 'bookStorageMissingWarning' | translate }}</span>
+        </div>
+        <div *ngIf="!bookLibrary.storageMissing" class="empty-books text-center py-20">
           <div class="empty-books-icon" aria-hidden="true">
             <span class="book-stack book-stack-back"></span>
             <span class="book-stack book-stack-middle"></span>
