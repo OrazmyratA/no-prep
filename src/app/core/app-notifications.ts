@@ -45,7 +45,8 @@ const BUILT_IN_WHATS_NEW: Record<string, string> = {
   '1.26.0': 'whatsNew_1_26_0',
   '1.27.0': 'whatsNew_1_27_0',
   '1.28.0': 'whatsNew_1_28_0',
-  '1.29.0': 'whatsNew_1_29_0'
+  '1.29.0': 'whatsNew_1_29_0',
+  '1.29.1': 'whatsNew_1_29_1'
 };
 
 const SEEN_IDS_KEY = 'notificationSeenIds';

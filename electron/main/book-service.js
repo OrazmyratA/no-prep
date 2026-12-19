@@ -407,22 +407,13 @@ function createBookService({
 
         const book = await readBookJson(item.folderPath);
         const bookChanged = await repairBookData(book, item.folderPath);
-        let coverChanged = false;
         let cover = normalizeBookRelativePath(book.cover);
-        const hasCover = cover && (await pathExists(path.join(item.folderPath, cover)));
-
-        if (!hasCover) {
-          const firstPdfPage = Array.isArray(book.pages)
-            ? book.pages.find((page) => page?.type === 'pdf')
-            : null;
-          const sourcePdf = normalizeBookRelativePath(firstPdfPage?.sourcePdf || book.sourcePdf);
-          if (sourcePdf && (await pathExists(path.join(item.folderPath, sourcePdf)))) {
-            cover = await generateFirstPageCover(path.join(item.folderPath, sourcePdf), item.folderPath);
-            if (cover) {
-              book.cover = cover;
-              coverChanged = true;
-            }
-          }
+        // A book whose picture is gone must still open. The Books page draws a new one
+        // (core/book-covers.ts), so the list itself never waits for pictures.
+        const coverChanged = !!cover && !(await pathExists(path.join(item.folderPath, cover)));
+        if (coverChanged) {
+          cover = '';
+          book.cover = '';
         }
 
         if (bookChanged || coverChanged) {

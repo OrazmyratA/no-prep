@@ -10,6 +10,7 @@ function createBookStorageService({
   dialog,
   shell,
   pathExists,
+  writeFileAtomic,
   getAvailableBytes,
   operationResult,
   operationError,
@@ -46,7 +47,7 @@ function createBookStorageService({
   async function writeSettings(nextSettings) {
     settings = normalizeSettings(nextSettings);
     await fsp.mkdir(path.dirname(settingsPath), { recursive: true });
-    await fsp.writeFile(settingsPath, JSON.stringify(settings, null, 2), 'utf8');
+    await writeFileAtomic(settingsPath, JSON.stringify(settings, null, 2));
     return getStorageInfo();
   }
 
@@ -140,6 +141,7 @@ function createBookStorageService({
 
   return {
     getBooksRoot,
+    isDefaultRoot: () => !!settings.useDefault,
     getStorageInfo,
     chooseStorageLocation,
     useDefaultStorageLocation,

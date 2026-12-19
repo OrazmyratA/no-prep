@@ -67,6 +67,7 @@ function registerBookTransferIpc({
 
   ipcMain.handle('books:import-folder', async () => {
     const operationId = createId('import');
+    let unfinishedFolder = '';
     try {
       const selected = await dialog.showOpenDialog(getMainWindow(), {
         title: 'Import Book Folder',
@@ -96,6 +97,7 @@ function registerBookTransferIpc({
         totalBytes
       };
       sendBookProgress(operation);
+      unfinishedFolder = destinationFolder;
       await copyDirectoryWithProgress(sourceFolder, destinationFolder, operation);
 
       const now = new Date().toISOString();
@@ -115,6 +117,9 @@ function registerBookTransferIpc({
       sendBookProgress(null);
       return operationResult(item);
     } catch (error) {
+      if (unfinishedFolder) {
+        await fsp.rm(unfinishedFolder, { recursive: true, force: true }).catch(() => {});
+      }
       sendBookProgress(null);
       console.error('books:import-folder error:', error);
       return operationError('IMPORT_FAILED', error?.message || 'Could not import this book.');
@@ -167,6 +172,7 @@ function registerBookTransferIpc({
           totalBytes
         };
         sendBookProgress(operation);
+        tempFolder = destinationFolder;
         await copyDirectoryWithProgress(sourcePath, destinationFolder, operation);
 
         const now = new Date().toISOString();

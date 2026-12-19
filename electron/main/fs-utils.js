@@ -12,6 +12,27 @@ async function pathExists(filePath) {
   }
 }
 
+/** Saves a text file whole or not at all: a power cut or a full disk never leaves half a file. */
+async function writeFileAtomic(filePath, content) {
+  const tempPath = `${filePath}.${process.pid}-${Date.now()}.tmp`;
+  try {
+    await fsp.writeFile(tempPath, content, 'utf8');
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await fsp.rename(tempPath, filePath);
+        return;
+      } catch (error) {
+        // Windows refuses while an antivirus or OneDrive is looking at the old file.
+        if (attempt >= 5 || !['EPERM', 'EACCES', 'EBUSY'].includes(error?.code)) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 80 * (attempt + 1)));
+      }
+    }
+  } catch (error) {
+    await fsp.rm(tempPath, { force: true }).catch(() => undefined);
+    throw error;
+  }
+}
+
 function isPathInside(parentPath, childPath) {
   const relative = path.relative(path.resolve(parentPath), path.resolve(childPath));
   return !!relative && !relative.startsWith('..') && !path.isAbsolute(relative);
@@ -123,6 +144,7 @@ function formatBytesForDialog(bytes) {
 
 module.exports = {
   pathExists,
+  writeFileAtomic,
   isPathInside,
   getDirectorySize,
   getAvailableBytes,

@@ -5413,6 +5413,19 @@ export const CORE_TRANSLATIONS: TranslationDictionary = {
   vi: 'Giọng ChatGPT không đọc đúng văn bản nên chưa lưu âm thanh. Hãy thử lại hoặc chọn giọng khác.',
 },
 
+'whatsNew_1_29_1': {
+  en: '• 📚 The Books page now shows every book in your storage folder by itself. There is also a ↻ button to look again.\n• 🖼️ Book covers now appear on every laptop.\n• ⬆️ The update percentage now moves by itself while it downloads.',
+  tk: '• 📚 Kitaplar sahypasy indi saklanýan bukjaňyzdaky ähli kitaplary özi görkezýär. Täzeden gözlemek üçin ↻ düwmesi hem bar.\n• 🖼️ Kitaplaryň daşky sahypasy indi her noutbukda görünýär.\n• ⬆️ Täzelenme ýüklenýärkä göterimi indi özi üýtgeýär.',
+  ru: '• 📚 Страница книг теперь сама показывает все книги из вашей папки хранения. Есть и кнопка ↻, чтобы поискать ещё раз.\n• 🖼️ Обложки книг теперь видны на любом ноутбуке.\n• ⬆️ Процент загрузки обновления теперь меняется сам.',
+  cn: '• 📚 图书页面现在会自动显示存储文件夹中的所有图书，还可以点 ↻ 按钮重新查找。\n• 🖼️ 图书封面现在在每台笔记本电脑上都能显示。\n• ⬆️ 下载更新时，百分比现在会自动变化。',
+  cde: '• 📚 Die Bücherseite zeigt jetzt von selbst alle Bücher aus Ihrem Speicherordner. Mit der Schaltfläche ↻ können Sie erneut suchen.\n• 🖼️ Buchcover erscheinen jetzt auf jedem Laptop.\n• ⬆️ Die Prozentanzeige beim Herunterladen eines Updates läuft jetzt von selbst weiter.',
+  es: '• 📚 La página de libros ahora muestra por sí sola todos los libros de tu carpeta de almacenamiento. También hay un botón ↻ para volver a buscar.\n• 🖼️ Las portadas de los libros ahora aparecen en todos los portátiles.\n• ⬆️ El porcentaje de la actualización ahora avanza solo mientras se descarga.',
+  fr: '• 📚 La page des livres affiche maintenant d’elle-même tous les livres de votre dossier de stockage. Un bouton ↻ permet aussi de relancer la recherche.\n• 🖼️ Les couvertures des livres s’affichent maintenant sur tous les ordinateurs portables.\n• ⬆️ Le pourcentage de la mise à jour avance maintenant tout seul pendant le téléchargement.',
+  kr: '• 📚 이제 책 페이지에 저장 폴더의 모든 책이 자동으로 표시돼요. ↻ 버튼으로 다시 찾을 수도 있어요.\n• 🖼️ 이제 모든 노트북에서 책 표지가 보여요.\n• ⬆️ 업데이트를 내려받는 동안 퍼센트가 저절로 바뀌어요.',
+  sa: '• 📚 تعرض صفحة الكتب الآن تلقائيًا كل الكتب الموجودة في مجلد التخزين. وهناك أيضًا زر ↻ للبحث من جديد.\n• 🖼️ تظهر أغلفة الكتب الآن على كل حاسوب محمول.\n• ⬆️ تتحرك نسبة تنزيل التحديث الآن من تلقاء نفسها.',
+  vi: '• 📚 Trang Sách giờ tự hiển thị mọi cuốn sách trong thư mục lưu trữ của bạn. Có thêm nút ↻ để tìm lại.\n• 🖼️ Bìa sách giờ hiện trên mọi máy tính xách tay.\n• ⬆️ Phần trăm tải bản cập nhật giờ tự chạy.',
+},
+
 'whatsNew_1_29_0': {
   en: '• 🌳 Make teams with the apple tree: students hang as apples, pull the "Shake!" sign and they fall into the team baskets. Or split the class with one click.\n• 🏆 Bigger leaderboard, and the wheel mixes the students on every reset.\n• 🎉 New game sounds and a winner podium.\n• 📚 A game or PPT icon in a book can open up to 8 topics or presentations.\n• 💬 Story Talk opens right after saving, so you can place the speech bubbles.',
   tk: '• 🌳 Toparlary alma agajy bilen düzüň: okuwçylar alma bolup asylýar, "Silkele!" ýazgysyny çekiň, olar topar sebetlerine gaçýar. Ýa-da synpy bir basyşda bölüň.\n• 🏆 Liderler tagtasy ulaldy, tigir her täzelenende okuwçylary garyşdyrýar.\n• 🎉 Oýunlarda täze sesler we ýeňijiler münberi.\n• 📚 Kitapdaky oýun ýa-da PPT nyşany 8-e çenli tema ýa-da prezentasiýa açyp bilýär.\n• 💬 Story Talk ýatda saklanandan soň derrew açylýar, gepleşik düwmelerini ýerleşdirip bilersiňiz.',
